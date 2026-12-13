@@ -47,6 +47,7 @@
 
 <main class="wrap">
   <section class="teaser" aria-labelledby="teaser-title">
+    <img class="teaser__mark" src="./assets/img/veil-mark.png" alt="" aria-hidden="true">
     <p class="teaser__tag">Preview build &middot; not live</p>
     <h1 class="teaser__title" id="teaser-title">The archive opens soon</h1>
     <p class="teaser__dek">A Voice Beyond the Veil is the public face of Phiber Wire. This build shows every page layout with invented examples, so you can try the tools before the game exists. Nothing here is a live record, and no game is running.</p>
@@ -75,6 +76,59 @@
         <p class="form__hint" style="margin-top:10px">No date is fixed. The build order is in the project plan.</p>
       </div>
     </div>
+  </section>
+
+  <section class="desk" id="desk" aria-labelledby="desk-title">
+    <div class="desk__head">
+      <h2 class="desk__title" id="desk-title">The desk &middot; widget key</h2>
+      <span class="desk__state" data-desk-state>Tumbler 0 of 4</span>
+    </div>
+    <p class="desk__intro">Four widgets are loose on the desk. Put them in the docker strip in the order the office works. The strip is the lock. The right order opens a door that is not on the menu.</p>
+
+    <div class="widgets" data-widgets>
+      <button class="widget" type="button" data-key="radio" aria-pressed="false" draggable="true">
+        <span class="widget__screen" aria-hidden="true">
+          <img src="./assets/img/radio-frame.png" alt="">
+          <span class="widget__freq">88.1</span>
+        </span>
+        <span class="widget__name">Radio</span>
+        <span class="widget__note">Line 04 &middot; carrier 88.1</span>
+      </button>
+      <button class="widget" type="button" data-key="news" aria-pressed="false" draggable="true">
+        <svg class="widget__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8 M8 13h8 M8 17h5"/></svg>
+        <span class="widget__name">News</span>
+        <span class="widget__note">Dispatches &amp; notices</span>
+      </button>
+      <button class="widget" type="button" data-key="tools" aria-pressed="false" draggable="true">
+        <svg class="widget__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M7 10l2 2-2 2 M11 14h4"/></svg>
+        <span class="widget__name">Tools</span>
+        <span class="widget__note">Appz &middot; not fitted</span>
+      </button>
+      <button class="widget" type="button" data-key="help" aria-pressed="false" draggable="true">
+        <svg class="widget__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.7.4-1 .9-1 1.6"/><path d="M12 17v.5"/></svg>
+        <span class="widget__name">Help</span>
+        <span class="widget__note">Field notes</span>
+      </button>
+    </div>
+
+    <div class="docker" data-docker>
+      <div class="docker__head"><span>Docker strip &middot; key line</span><span><b>4</b> tumblers</span></div>
+      <div class="slots" data-slots>
+        <div class="slot" data-slot="0" role="button" tabindex="0"><span class="slot__num">01</span><span data-slot-label>empty</span></div>
+        <div class="slot" data-slot="1" role="button" tabindex="0"><span class="slot__num">02</span><span data-slot-label>empty</span></div>
+        <div class="slot" data-slot="2" role="button" tabindex="0"><span class="slot__num">03</span><span data-slot-label>empty</span></div>
+        <div class="slot" data-slot="3" role="button" tabindex="0"><span class="slot__num">04</span><span data-slot-label>empty</span></div>
+      </div>
+    </div>
+
+    <div class="lock" data-lock>
+      <svg class="lock__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2 M6 10h12v9H6z M12 13v3"/></svg>
+      <p class="lock__text" data-lock-text><b>The Layr is locked.</b> 0 of 4 keys are in the strip.</p>
+      <a class="lock__go" data-lock-go href="./layr.html" aria-disabled="true">Access the Layr</a>
+    </div>
+
+    <p class="desk__msg" data-desk-msg role="status" aria-live="polite"></p>
+    <p class="desk__hint">Field note, fourth ward: <b>listen first, then read, then act, then ask.</b> Click a widget to place it. Click a tumbler to take it back.</p>
   </section>
 
   <div class="layout">
@@ -171,5 +225,6 @@
 
 <script src="./assets/site.js" defer></script>
 <script src="./assets/gate.js" defer></script>
+<script src="./assets/layr.js" defer></script>
 </body>
 </html>
