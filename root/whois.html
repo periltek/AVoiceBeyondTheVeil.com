@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhoIs - A Voice Beyond the Veil</title>
+<meta name="description" content="Domain lookup for the invented web of the game.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="./assets/site.css">
+</head>
+<body class="page page--whois">
+
+<div class="trail">
+  <div class="wrap">
+    <span class="trail__dim">A Voice Beyond the Veil is a work of fiction.</span>
+    <a href="./disclosure.html">Read the disclosure</a>
+    <span class="trail__dim">No real agency, person or telephone number appears on this site.</span>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap masthead__top">
+    <a class="brand" href="./index.html">
+      <span class="brand__name">A Voice Beyond<br>the Veil</span>
+      <span class="brand__strap">Public record and transmissions &middot; since 1974</span>
+    </a>
+    <div class="masthead__meta">
+      <span>Tool &middot; WhoIs</span><br>
+      <span>Example set &middot; 5 names</span><br>
+      <span>Kessler County Records Office</span>
+    </div>
+  </div>
+  <nav class="nav wrap" aria-label="Sections">
+    <a href="./index.html">Front page</a>
+    <a href="./article.html">Dispatches</a>
+    <a href="./notice.html">Notices</a>
+    <a href="./registry.html">Registries</a>
+    <a href="./casefile.html">Case files</a>
+    <a href="./archive.html">Archive</a>
+    <a href="./glossary.html">Glossary</a>
+    <a href="./whois.html" aria-current="page">WhoIs</a>
+    <a class="nav__end" href="./disclosure.html">About this site</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <div class="main">
+      <p class="kicker">Tool &middot; Name records &middot; Preview copy</p>
+      <h1 class="headline">WhoIs lookup</h1>
+      <p class="dek">Every name on the invented web has a holder, a date and a status. Enter a name to read the record. This page reads five example records and looks up nothing outside this site.</p>
+
+      <form class="form" data-whois>
+        <label for="domain">Name</label>
+        <div class="form__row">
+          <input type="text" id="domain" name="domain" placeholder="vantage-recovery.kc" autocomplete="off" spellcheck="false">
+          <button type="submit">Look up name</button>
+        </div>
+        <p class="form__hint">Examples: <a href="#" data-name="kesslerrecords.kc">kesslerrecords.kc</a> &middot; <a href="#" data-name="vantage-recovery.kc">vantage-recovery.kc</a> &middot; <a href="#" data-name="curators.kc">curators.kc</a>.</p>
+      </form>
+
+      <div class="result" data-whois-result aria-live="polite"></div>
+
+      <h3 class="subhead">How the record reads</h3>
+      <div class="prose">
+        <p>A record gives the holder, the date the name was taken and the date it last changed. A name that changed holder keeps both dates, because a change of holder is a fact a player can use.</p>
+        <p>A name held by a dissolved company stays published. The office marks it closed to amendment. A name with no public holder returns a short answer and nothing more.</p>
+      </div>
+
+      <div class="notice-box">
+        <strong>For the build, not for players</strong>
+        This is the eleventh page type. The lookup runs on this device with a small list in <span class="mono">assets/site.js</span>. A real build reads the same fields from the content pack. Keep the fields, change the records.
+      </div>
+    </div>
+
+    <aside class="side">
+      <section class="card">
+        <h2 class="card__title">Fields</h2>
+        <dl class="meta-grid">
+          <dt>Name</dt><dd>The address as typed</dd>
+          <dt>Holder</dt><dd>Who holds it</dd>
+          <dt>Taken</dt><dd>First record</dd>
+          <dt>Changed</dt><dd>Last change</dd>
+          <dt>Status</dt><dd>Active or closed</dd>
+          <dt>Nameservers</dt><dd>Where it points</dd>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h2 class="card__title">Related</h2>
+        <ul>
+          <li><a href="./glossary.html">Glossary</a></li>
+          <li><a href="./registry.html">Vehicle registry</a></li>
+          <li><a href="./casefile.html">Case 01-4471</a></li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <p class="footer__note">A Voice Beyond the Veil is a work of fiction. The Kessler County Records Office does not exist, and neither do the people, companies and documents on this site.</p>
+    <p class="footer__meta">Published for a game. Every telephone number is a 555 number. Do not contact anyone named here. <a href="./disclosure.html">Disclosure and safety</a>.</p>
+    <p class="footer__small"><a href="./disclosure.html">Disclosure</a><a href="./glossary.html">Glossary</a><a href="./whois.html">WhoIs</a><span style="float:right">Preview build</span></p>
+  </div>
+</footer>
+
+<script src="./assets/site.js" defer></script>
+<script src="./assets/gate.js" defer></script>
+</body>
+</html>

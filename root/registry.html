@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vehicle registry - A Voice Beyond the Veil</title>
+<meta name="description" content="Kessler County vehicle registry, August extract.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="./assets/site.css">
+</head>
+<body class="page page--registry">
+
+<div class="trail">
+  <div class="wrap">
+    <span class="trail__dim">A Voice Beyond the Veil is a work of fiction.</span>
+    <a href="./disclosure.html">Read the disclosure</a>
+    <span class="trail__dim">No real agency, person or telephone number appears on this site.</span>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap masthead__top">
+    <a class="brand" href="./index.html">
+      <span class="brand__name">A Voice Beyond<br>the Veil</span>
+      <span class="brand__strap">Public record and transmissions &middot; since 1974</span>
+    </a>
+    <div class="masthead__meta">
+      <span>Vol. LII &middot; No. 214</span><br>
+      <span>Kessler County Records Office</span><br>
+      <span>Tuesday, 14 August 2001</span>
+    </div>
+  </div>
+  <nav class="nav wrap" aria-label="Sections">
+    <a href="./index.html">Front page</a>
+    <a href="./article.html">Dispatches</a>
+    <a href="./notice.html">Notices</a>
+    <a href="./registry.html" aria-current="page">Registries</a>
+    <a href="./casefile.html">Case files</a>
+    <a href="./archive.html">Archive</a>
+    <a href="./glossary.html">Glossary</a>
+    <a href="./whois.html">WhoIs</a>
+    <a class="nav__end" href="./disclosure.html">About this site</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <div class="main">
+      <p class="kicker">Registry &middot; Vehicles &middot; Extract of 13 August 2001</p>
+      <h1 class="headline">Vehicle registry</h1>
+      <p class="dek">Search by VIN or plate. Records are held for vehicles of 1996 or later. A lien recorded against a vehicle is shown with the record, not with the keeper.</p>
+
+      <form class="form" data-registry>
+        <label for="vin">VIN or plate</label>
+        <div class="form__row">
+          <input type="text" id="vin" name="vin" placeholder="1KX2218M4VE008441" autocomplete="off" spellcheck="false">
+          <button type="submit">Search registry</button>
+        </div>
+        <p class="form__hint">Example records: <a href="#" data-sample="1KX2218M4VE008441">1KX2218M4VE008441</a> &middot; <a href="#" data-sample="CIV-2210">CIV-2210</a>. This page is a layout sample. It reads three invented records.</p>
+      </form>
+
+      <div class="result" data-registry-result aria-live="polite"></div>
+
+      <h3 class="subhead">About this extract</h3>
+      <div class="prose">
+        <p>The extract is published on the second Monday of each month and covers the county only. It lists the registered keeper and the current status of each record. It does not list the driver, the insurer or the location of the vehicle.</p>
+        <p>A record marked "lapsed" stays on the register until the vehicle is re-registered or scrapped. A lapsed record against a dissolved company is closed to amendment and passes to the county for disposal.</p>
+      </div>
+
+      <h3 class="subhead">Filed this month</h3>
+      <table class="table">
+        <thead>
+          <tr><th>Plate</th><th>Keeper</th><th>Status</th><th>Filed</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">MUN-4471</td><td>Vantage Recovery Group</td><td>Lapsed</td><td>13 Aug</td></tr>
+          <tr><td class="mono">CIV-2210</td><td>Halloway &amp; Sons Haulage</td><td>Active, lien</td><td>13 Aug</td></tr>
+          <tr><td class="mono">MUN-0192</td><td>City of Kessler, Fleet Services</td><td>Active, transfer</td><td>09 Aug</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="side">
+      <section class="card">
+        <h2 class="card__title">Registry rules</h2>
+        <p>A record is public. A record's attachments are not. Orders held against a vehicle are published only when they are filed with the office, and then only page one.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card__title">Not in the extract</h2>
+        <ul>
+          <li>Vehicles before 1996</li>
+          <li>Sealed records</li>
+          <li>Records under appeal</li>
+        </ul>
+        <p>Sealed records are listed by number only, for the purpose of objection.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card__title">Office line</h2>
+        <p class="mono" style="font-size:12px">555-0143</p>
+        <p>Monday to Friday, 09:00 to 16:00. Calls are recorded.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <p class="footer__note">A Voice Beyond the Veil is a work of fiction. The Kessler County Records Office does not exist, and neither do the people, companies and documents on this site.</p>
+    <p class="footer__meta">Published for a game. Every telephone number is a 555 number. Do not contact anyone named here. <a href="./disclosure.html">Disclosure and safety</a>.</p>
+    <p class="footer__small"><a href="./disclosure.html">Disclosure</a><a href="./archive.html">Archive</a><a href="./notice.html">Notices</a><span style="float:right">Page 1 of 1</span></p>
+  </div>
+</footer>
+
+<script src="./assets/site.js" defer></script>
+<script src="./assets/gate.js" defer></script>
+<script>
+  document.querySelectorAll("[data-sample]").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      const input = document.querySelector('input[name="vin"]');
+      input.value = a.dataset.sample;
+      document.querySelector("[data-registry]").requestSubmit();
+    });
+  });
+</script>
+</body>
+</html>
