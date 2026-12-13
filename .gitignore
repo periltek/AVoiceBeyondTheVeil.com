@@ -1,0 +1,9 @@
+# Local design notes. Not part of the published site.
+Game Concept.odt
+
+# LibreOffice lock files
+.~lock.*#
+
+# Editor and operating system files
+Thumbs.db
+.DS_Store
