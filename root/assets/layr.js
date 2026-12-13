@@ -146,7 +146,15 @@
       var used2 = slots.filter(Boolean).length;
       if (stateEl) stateEl.textContent = open ? "Tumbler open · 4 of 4" : "Tumbler " + used2 + " of 4";
 
-      if (open) return;
+      if (open) {
+        if (lockEl) lockEl.classList.add("is-open");
+        if (go) {
+          go.classList.add("is-live");
+          go.removeAttribute("aria-disabled");
+        }
+        if (lockText) lockText.innerHTML = "<b>The Layr is open.</b> The door stays open in this browser for four weeks.";
+        return;
+      }
 
       if (used2 < 4) {
         if (lockText) lockText.innerHTML = "<b>The Layr is locked.</b> " + used2 + " of 4 keys are in the strip.";
