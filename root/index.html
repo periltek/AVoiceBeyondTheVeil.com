@@ -65,7 +65,8 @@
   </div>
 </div>
 
-<!-- Tool panels. The tool widgets enabled on the Tool bar options page open these. -->
+<!-- Decoder panel. The tool widgets enabled on the Tool bar options page open these.
+     The Encoder is no longer a tool bar widget. It lives in the Layr. -->
 <section class="wpanel" data-panel="decoder" data-cipher="decode" hidden aria-label="Decoder">
   <div class="wpanel__bar">
     <span>Decoder &middot; letter shift</span>
@@ -90,29 +91,6 @@
   </div>
 </section>
 
-<section class="wpanel" data-panel="encoder" data-cipher="encode" hidden aria-label="Encoder">
-  <div class="wpanel__bar">
-    <span>Encoder &middot; letter shift</span>
-    <button class="wpanel__close" type="button" data-panel-close>Close</button>
-  </div>
-  <div class="wpanel__body">
-    <label class="wpanel__label" for="encoder-in">Plain line</label>
-    <textarea class="wpanel__field" id="encoder-in" rows="3" spellcheck="false" autocomplete="off" placeholder="Type a message to code." data-cipher-in></textarea>
-    <div class="wheel" role="group" aria-label="Shift">
-      <button class="wheel__btn" type="button" data-step="-1" aria-label="Shift back one place">&larr;</button>
-      <input class="wheel__range" type="range" min="0" max="25" step="1" value="0" data-cipher-shift aria-label="Shift, 0 to 25">
-      <button class="wheel__btn" type="button" data-step="1" aria-label="Shift on one place">&rarr;</button>
-      <span class="wheel__out" data-shift-out>Shift 0</span>
-    </div>
-    <p class="wpanel__label" id="encoder-out-label">Coded line</p>
-    <div class="wpanel__field wpanel__field--out" id="encoder-out" aria-labelledby="encoder-out-label" data-cipher-out></div>
-    <p class="wpanel__hint">Each letter moves along the alphabet by the shift. Copy the coded line into a video description. The reader needs the shift to open it.</p>
-    <div class="wpanel__acts">
-      <button class="wpanel__btn" type="button" data-copy>Copy coded line</button>
-      <span class="wpanel__note" data-cipher-status role="status"></span>
-    </div>
-  </div>
-</section>
 
 <main class="wrap">
   <section class="teaser" aria-labelledby="teaser-title">

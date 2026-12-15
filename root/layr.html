@@ -43,6 +43,46 @@
   </nav>
 </header>
 
+<!-- Layr tool panels. The tools list and the console open these. -->
+<section class="wpanel" data-panel="encoder" data-cipher="encode" hidden aria-label="Encoder">
+  <div class="wpanel__bar">
+    <span>Encoder &middot; letter shift</span>
+    <button class="wpanel__close" type="button" data-panel-close>Close</button>
+  </div>
+  <div class="wpanel__body">
+    <label class="wpanel__label" for="encoder-in">Plain line</label>
+    <textarea class="wpanel__field" id="encoder-in" rows="3" spellcheck="false" autocomplete="off" placeholder="Type a message to code." data-cipher-in></textarea>
+    <div class="wheel" role="group" aria-label="Shift">
+      <button class="wheel__btn" type="button" data-step="-1" aria-label="Shift back one place">&larr;</button>
+      <input class="wheel__range" type="range" min="0" max="25" step="1" value="0" data-cipher-shift aria-label="Shift, 0 to 25">
+      <button class="wheel__btn" type="button" data-step="1" aria-label="Shift on one place">&rarr;</button>
+      <span class="wheel__out" data-shift-out>Shift 0</span>
+    </div>
+    <p class="wpanel__label" id="encoder-out-label">Coded line</p>
+    <div class="wpanel__field wpanel__field--out" id="encoder-out" aria-labelledby="encoder-out-label" data-cipher-out></div>
+    <p class="wpanel__hint">Each letter moves along the alphabet by the shift. Copy the coded line into a video description. The reader needs the shift to open it.</p>
+    <div class="wpanel__acts">
+      <button class="wpanel__btn" type="button" data-copy>Copy coded line</button>
+      <span class="wpanel__note" data-cipher-status role="status"></span>
+    </div>
+  </div>
+</section>
+
+<section class="wpanel wpanel--wide" data-panel="nnv" hidden aria-label="Network node viewer">
+  <div class="wpanel__bar">
+    <span>Network node viewer</span>
+    <button class="wpanel__close" type="button" data-panel-close>Close</button>
+  </div>
+  <div class="wpanel__body">
+    <p class="nnv__count" data-nnv-count></p>
+    <div class="nnv">
+      <div class="nnv__map" data-nnv-map></div>
+      <div class="nnv__detail" data-nnv-detail></div>
+    </div>
+    <p class="wpanel__hint">Pick a node to read its file. Pick a stitch to jump to the other end.</p>
+  </div>
+</section>
+
 <main class="wrap">
   <div class="layout">
     <div class="main">
@@ -57,7 +97,7 @@
         </div>
         <div class="term__body" data-term-body></div>
         <form class="term__input" data-term-form>
-          <span>curator@layr:~$</span>
+          <span>curator@layr:<span data-term-prompt>~$</span></span>
           <input type="text" data-term-input name="cmd" autocomplete="off" spellcheck="false" aria-label="Command">
         </form>
       </div>
@@ -75,11 +115,22 @@
 
         <section class="card">
           <h2 class="card__title">Fitted to this node</h2>
-          <ul>
-            <li><b>tuner</b> &mdash; read a carrier on line 04 <span class="tag tag--muted">test</span></li>
-            <li><b>indexer</b> &mdash; search the public record <span class="tag tag--muted">test</span></li>
-            <li><b>tracewatch</b> &mdash; watch an agent follow a line <span class="tag tag--muted">test</span></li>
-            <li><b>decoder</b> &mdash; read a redacted sheet <span class="tag tag--muted">not fitted</span></li>
+          <ul class="ntools">
+            <li>
+              <button class="ntool" type="button" data-open-tool="nnv">
+                <span class="ntool__name">nnv <span class="tag">works now</span></span>
+                <span class="ntool__what">Network node viewer. Explore the static world as it is built: every node, and every stitch between them.</span>
+              </button>
+            </li>
+            <li>
+              <button class="ntool" type="button" data-open-tool="encoder">
+                <span class="ntool__name">encoder <span class="tag">kept in the Layr</span></span>
+                <span class="ntool__what">Write a coded line for the decoder, then copy it into a video description.</span>
+              </button>
+            </li>
+            <li class="ntool ntool--off"><span class="ntool__name">tuner <span class="tag tag--muted">test</span></span><span class="ntool__what">Read a carrier on line 04. Not fitted in this build.</span></li>
+            <li class="ntool ntool--off"><span class="ntool__name">indexer <span class="tag tag--muted">test</span></span><span class="ntool__what">Search the public record. Not fitted in this build.</span></li>
+            <li class="ntool ntool--off"><span class="ntool__name">tracewatch <span class="tag tag--muted">test</span></span><span class="ntool__what">Watch an agent follow a line. Not fitted in this build.</span></li>
           </ul>
         </section>
       </div>
@@ -88,12 +139,12 @@
       <div class="prose">
         <p>The <b>PhiberWire</b> publishes here. It is the hacker newspaper, and the name is one word. Say "the Wire". It carries what the Curators print: a lead, a name, a file that did not survive the official record.</p>
         <p>Hints for the current chapter, a tools panel that starts the desktop programs, and the steps for the beta. The node keeps a record of what a player reads, so a hint can arrive before it is needed.</p>
-        <p>None of this runs in the preview. The console above answers six commands to show the shape of the thing. The tools list is a list, not a launcher.</p>
+        <p>Some of this runs now. The tools list starts the network node viewer and the encoder. The console above answers the command list: <span class="mono">ls</span> lists the paths, and <span class="mono">cd</span> opens a page or starts a tool. Try <span class="mono">cd //article</span>. The rest arrives with the episodes.</p>
       </div>
 
       <div class="notice-box">
         <strong>For the build, not for players</strong>
-        This is the twelfth page type. The tool bar on the front page opens it. Fit the four widgets in the order the field notes give, and the door tool appears. The answer is kept in the browser for four weeks. Change the order in <span class="mono">assets/layr.js</span> (the <span class="mono">ORDER</span> list) and in the field notes. The widget list lives in <span class="mono">assets/widgets.js</span>, and <span class="mono">toolbar-options.html</span> chooses which widgets sit in the tray.
+        This is the twelfth page type. The tool bar on the front page opens it. Fit the four widgets in the order the field notes give, and the door tool appears. The answer is kept in the browser for four weeks. Change the order in <span class="mono">assets/layr.js</span> (the <span class="mono">ORDER</span> list) and in the field notes. The widget list lives in <span class="mono">assets/widgets.js</span>, and <span class="mono">toolbar-options.html</span> chooses which widgets sit in the tray. The encoder is a Layr tool, so it stays off the tool bar. The map in the nnv comes from <span class="mono">assets/nnv-data.js</span>: add a node or a stitch there, and the viewer follows. The console paths live in <span class="mono">assets/layr.js</span>.
       </div>
 
       <p><a href="./index.html#tools">&larr; Back to the front page</a> &middot; <a href="./disclosure.html">Disclosure</a></p>
@@ -129,6 +180,9 @@
 
 <script src="./assets/site.js" defer></script>
 <script src="./assets/gate.js" defer></script>
+<script src="./assets/widgets.js" defer></script>
+<script src="./assets/nnv-data.js" defer></script>
+<script src="./assets/nnv.js" defer></script>
 <script src="./assets/layr.js" defer></script>
 </body>
 </html>

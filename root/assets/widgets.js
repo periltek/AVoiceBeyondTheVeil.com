@@ -4,10 +4,12 @@
 
 (function () {
   var KEY = "avbv.bar.v1";
-  var DEFAULTS = ["radio", "news", "tools", "help", "decoder", "encoder"];
+  var DEFAULTS = ["radio", "news", "tools", "help", "decoder"];
 
   // state: "works now" opens a tool panel. "at launch" is a placeholder.
   // tool: true means the widget opens a tool panel instead of fitting the strip.
+  // secret: true keeps the widget off the public tool bar and the options page.
+  // The Encoder lives in the Layr, so it carries the secret flag.
   var WIDGETS = [
     {
       id: "radio", name: "Radio", state: "at launch",
@@ -35,7 +37,7 @@
       icon: '<circle cx="8" cy="12" r="3.4"/><path d="M11.4 12H21"/><path d="M17 12v4"/><path d="M20 12v3"/>',
     },
     {
-      id: "encoder", name: "Encoder", state: "works now", tool: true,
+      id: "encoder", name: "Encoder", state: "works now", tool: true, secret: true,
       what: "Writes a line for the decoder. Type a message, turn the wheel, then copy the coded line into a video description.",
       icon: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
     },
@@ -84,7 +86,8 @@
       if (!Array.isArray(list)) return DEFAULTS.slice();
       var out = [];
       list.forEach(function (id) {
-        if (widget(id) && out.indexOf(id) === -1) out.push(id);
+        var w = widget(id);
+        if (w && !w.secret && out.indexOf(id) === -1) out.push(id);
       });
       return out;
     } catch (e) {
@@ -120,7 +123,7 @@
     var on = load();
     tray.textContent = "";
     WIDGETS.forEach(function (w) {
-      if (on.indexOf(w.id) === -1) return;
+      if (w.secret || on.indexOf(w.id) === -1) return;
       var b = document.createElement("button");
       b.className = "tool";
       b.type = "button";
@@ -150,8 +153,9 @@
 
     function draw() {
       var on = load();
+      var shown = WIDGETS.filter(function (w) { return !w.secret; });
       list.textContent = "";
-      WIDGETS.forEach(function (w) {
+      shown.forEach(function (w) {
         var isOn = on.indexOf(w.id) !== -1;
 
         var li = document.createElement("li");
@@ -191,7 +195,7 @@
         li.appendChild(btn);
         list.appendChild(li);
       });
-      if (count) count.textContent = on.length + " of " + WIDGETS.length + " widgets sit on your tool bar.";
+      if (count) count.textContent = on.length + " of " + shown.length + " widgets sit on your tool bar.";
     }
 
     function toggle(w) {
@@ -406,10 +410,19 @@
   renderTray();
   renderOptions();
 
-  each(document.querySelectorAll("[data-panel][data-cipher]"), function (panel) {
-    wireCipher(panel);
+  each(document.querySelectorAll("[data-panel]"), function (panel) {
     each(panel.querySelectorAll("[data-panel-close]"), function (btn) {
       btn.addEventListener("click", closePanel);
+    });
+  });
+
+  each(document.querySelectorAll("[data-panel][data-cipher]"), function (panel) {
+    wireCipher(panel);
+  });
+
+  each(document.querySelectorAll("[data-open-tool]"), function (btn) {
+    btn.addEventListener("click", function () {
+      toggleTool(btn.dataset.openTool);
     });
   });
 
