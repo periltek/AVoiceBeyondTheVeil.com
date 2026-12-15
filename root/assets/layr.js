@@ -54,11 +54,15 @@
     var sayTimer = 0;
     var hitTimers = {};
 
+    function byKey(id) {
+      for (var i = 0; i < tools.length; i++) if (tools[i].dataset.key === id) return tools[i];
+      return null;
+    }
+
     // A shortcut can hold any widget on the tray, except a tool widget.
     function allowed(id) {
-      return tools.some(function (t) {
-        return t.dataset.key === id && t.dataset.tool !== "1";
-      });
+      var t = byKey(id);
+      return !!t && t.dataset.tool !== "1";
     }
 
     // The last shortcut list stays in this browser. An older solver keeps the door.
@@ -123,6 +127,12 @@
         say("Shortcut " + (i + 1) + " is empty.");
         return;
       }
+      // A shortcut for a widget that works now opens its panel.
+      var t = byKey(key);
+      if (t && t.dataset.works === "1" && window.AVBVWidgets) {
+        window.AVBVWidgets.toggle(key);
+        return;
+      }
       say(label(key) + " is not fitted in this build. It arrives at launch.");
     }
 
@@ -135,6 +145,11 @@
         }
         var at = slots.indexOf(t.dataset.key);
         if (at !== -1) {
+          // A fitted widget that works now opens its panel from the tray.
+          if (t.dataset.works === "1" && window.AVBVWidgets) {
+            window.AVBVWidgets.toggle(t.dataset.key);
+            return;
+          }
           slots[at] = null;
           render();
           return;
@@ -236,7 +251,7 @@
           ? "Shortcut " + (i + 1) + ", " + label(key) + ". Press " + (i + 1) + " to run it, click to remove."
           : "Shortcut " + (i + 1) + ", empty");
         el.setAttribute("title", key
-          ? "Shortcut " + (i + 1) + ": " + label(key) + ". Drag to move. Click to remove."
+          ? "Shortcut " + (i + 1) + ": " + label(key) + ". Press " + (i + 1) + " to run it. Drag to move. Click to remove."
           : "Shortcut " + (i + 1) + ": empty");
       });
 
@@ -245,7 +260,9 @@
         var used = slots.indexOf(t.dataset.key) !== -1;
         t.setAttribute("aria-pressed", used ? "true" : "false");
         t.title = used
-          ? "Remove " + label(t.dataset.key) + " from the shortcuts."
+          ? (t.dataset.works === "1"
+            ? "Open " + label(t.dataset.key) + "."
+            : "Remove " + label(t.dataset.key) + " from the shortcuts.")
           : label(t.dataset.key) + ": click to add to the shortcuts.";
       });
 

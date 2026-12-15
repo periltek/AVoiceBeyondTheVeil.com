@@ -12,8 +12,8 @@
   // The Encoder lives in the Layr, so it carries the secret flag.
   var WIDGETS = [
     {
-      id: "radio", name: "Radio", state: "at launch",
-      what: "Streams the soundtrack. Spit on It is the first track. More tracks follow with each chapter.",
+      id: "radio", name: "Radio", state: "works now",
+      what: "Plays the soundtrack from the channel. Spit on It is the first track. Use the arrows to move along the list.",
       img: "./assets/img/radio-frame.png",
     },
     {
@@ -136,6 +136,7 @@
       } else {
         b.setAttribute("aria-pressed", "false");
         b.setAttribute("draggable", "true");
+        if (w.state === "works now") b.dataset.works = "1";
         b.title = w.name + ": click to fit into the strip.";
       }
       b.innerHTML = iconHtml(w) + '<span class="tool__name"></span>';
@@ -235,6 +236,7 @@
 
   function closePanel() {
     each(document.querySelectorAll("[data-panel]"), function (p) {
+      if (!p.hidden && typeof p._onClose === "function") p._onClose();
       p.hidden = true;
     });
     if (openKey) setExpanded(openKey, false);
@@ -253,6 +255,7 @@
     openKey = key;
     setExpanded(key, true);
     placePanel(panel);
+    if (typeof panel._onOpen === "function") panel._onOpen();
     var input = panel.querySelector("[data-cipher-in]");
     if (input) input.focus();
   }
@@ -407,8 +410,72 @@
     show(false);
   }
 
+  // ------------------------------------------------------------- the radio
+  // The radio plays a list of YouTube embeds. Add one line to grow the list.
+  // The player loads on the first tune in, and the sound stops when the panel closes.
+  var RADIO = [
+    { id: "6r0_s1OUMrY", title: "Spit on It - The Veil OST" },
+  ];
+  var radioAt = 0;
+
+  function wireRadio(panel) {
+    var frame = panel.querySelector("[data-radio-frame]");
+    var now = panel.querySelector("[data-radio-now]");
+    var count = panel.querySelector("[data-radio-count]");
+    var steps = panel.querySelectorAll("[data-radio-step]");
+    if (!frame || !RADIO.length) return;
+    var live = false;
+
+    function url(at) {
+      return "https://www.youtube.com/embed/" + RADIO[at].id + "?rel=0";
+    }
+
+    function draw() {
+      var item = RADIO[radioAt];
+      if (now) now.textContent = item.title;
+      if (count) count.textContent = (radioAt + 1) + " / " + RADIO.length;
+      each(steps, function (btn) {
+        btn.disabled = RADIO.length < 2;
+        var back = parseInt(btn.dataset.radioStep, 10) < 0;
+        btn.title = back ? "Previous embed" : "Next embed";
+      });
+    }
+
+    each(steps, function (btn) {
+      btn.addEventListener("click", function () {
+        if (RADIO.length < 2) return;
+        var step = parseInt(btn.dataset.radioStep, 10) || 0;
+        radioAt = (radioAt + step + RADIO.length) % RADIO.length;
+        frame.src = url(radioAt);
+        live = true;
+        draw();
+      });
+    });
+
+    // Tune in when the panel opens. A video keeps its place while the panel stays open.
+    panel._onOpen = function () {
+      if (!live) {
+        frame.src = url(radioAt);
+        live = true;
+      }
+      draw();
+    };
+
+    // Stop the sound when the panel closes.
+    panel._onClose = function () {
+      if (!live) return;
+      live = false;
+      frame.src = "about:blank";
+    };
+
+    draw();
+  }
+
   renderTray();
   renderOptions();
+
+  var radioPanel = document.querySelector('[data-panel="radio"]');
+  if (radioPanel) wireRadio(radioPanel);
 
   each(document.querySelectorAll("[data-panel]"), function (panel) {
     each(panel.querySelectorAll("[data-panel-close]"), function (btn) {

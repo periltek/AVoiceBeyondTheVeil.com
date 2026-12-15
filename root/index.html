@@ -66,6 +66,28 @@
   </div>
 </div>
 
+<!-- Radio panel. Press the number key of a shortcut that holds Radio, or click
+     Radio in the tray again, to tune in. The embed list lives in assets/widgets.js
+     (the RADIO list). The frame loads only while the panel is open. -->
+<section class="wpanel" data-panel="radio" hidden aria-label="Radio">
+  <div class="wpanel__bar">
+    <span>Radio &middot; AVBTV</span>
+    <button class="wpanel__close" type="button" data-panel-close>Close</button>
+  </div>
+  <div class="wpanel__body">
+    <div class="radio__screen">
+      <iframe class="radio__frame" data-radio-frame title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+    <div class="radio__row">
+      <button class="wheel__btn" type="button" data-radio-step="-1" aria-label="Previous embed" title="Previous embed">&larr;</button>
+      <button class="wheel__btn" type="button" data-radio-step="1" aria-label="Next embed" title="Next embed">&rarr;</button>
+      <span class="radio__now" data-radio-now role="status"></span>
+      <span class="wheel__out" data-radio-count></span>
+    </div>
+    <p class="wpanel__hint">Spit on It is the first track on the channel. More tracks join the list with each chapter. The arrows move along the list.</p>
+  </div>
+</section>
+
 <!-- Decoder panel. The tool widgets enabled on the Tool bar options page open these.
      The Encoder is no longer a tool bar widget. It lives in the Layr. -->
 <section class="wpanel" data-panel="decoder" data-cipher="decode" hidden aria-label="Decoder">
