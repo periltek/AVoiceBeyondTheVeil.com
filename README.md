@@ -48,3 +48,29 @@ website and the newsletter. That is the project name, not the game name.
   as links until those tools exist. Change `STEG_PLACEHOLDERS` in
   `assets/widgets.js`, the Tool bar options build note and the editor/wizard entry
   together.
+- The Warez library is `warez.html`. It lists 10 common tool types from the old
+  scene and 20 invented packages (10 Appz and 10 Warez) from `assets/warez-data.js`,
+  drawn by `assets/warez.js`. Curators use a base-set of tools for all common jobs,
+  and the library is there for them to use as needed. It stays open after
+  re-education. Each package has a `hook` and an empty `download` field. Set
+  `download` to the secret in-game download page path when that page exists, so the
+  detail button skips discovery and opens the page. Register the package id with the
+  software crafting list at the same time. The library is in the top menu, the front
+  page example list, the Tools widget (`TOOLS` in `assets/widgets.js`) and the Layr
+  console (`cd //warez`).
+- Warez library packages are data only in this preview. No download page exists yet,
+  and no file is sent. Change `assets/warez-data.js`, the `warez.html` build note and
+  the editor/wizard entry together.
+
+## Editor/wizard list
+
+Keep these entries on the editor/wizard list so they are updated when the real pages
+and tools exist:
+
+- Steganography: Hide: placeholder link to `https://periltek.com/`
+  (`STEG_PLACEHOLDERS` in `assets/widgets.js`).
+- Steganography: Read: placeholder link to
+  `https://www.youtube.com/watch?v=6r0_s1OUMrY`.
+- Warez library: all 20 packages in `assets/warez-data.js`. Each package has an
+  empty `download` field and a `hook` (`warez/download/<id>`). Set `download` to the
+  secret in-game download page and add the package id to the software crafting list.

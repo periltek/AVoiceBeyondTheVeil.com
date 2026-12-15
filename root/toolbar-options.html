@@ -68,6 +68,7 @@
     <a href="./registry.html">Vehicle Registry</a>
     <a href="./casefile.html">Case files</a>
     <a href="./archive.html">Archive</a>
+    <a href="./warez.html">Warez</a>
     <a href="./glossary.html">Glossary</a>
     <a href="./whois.html">WhoIs</a>
     <a class="nav__end" href="./disclosure.html">About this site</a>
@@ -103,7 +104,9 @@
         <strong>For the build, not for players</strong>
         This page writes the tool bar choice. The widget list, the labels, the decoder wheel and the radio embed list (RADIO, with its description lines) live in assets/widgets.js. The transitions switch lives in assets/fx.js, under avbv.fx.v1. The CRT tube page change is the crt-tube-in and crt-tube-out animations in assets/site.css, and its link handling and navigate() helper are in assets/fx.js. The PC base, its boot overlay, power redirect and Warez floppy drive live in assets/machine.js; their styles are in assets/site.css under PC BASE. The Periltek badge image is assets/img/periltek-badge.webp. The Layr boot text is LAYR_BOOT in assets/layr.js. The key for the Layr is still the strip order in assets/layr.js and in the field notes. The encoder is kept in the Layr, so it is not on this page. Change both together.
         <br><br>
-        The Tools widget opens the tools list from the TOOLS list in assets/widgets.js: Vehicle Registry, WhoIs, Archive and Inbox open their pages. The two Steganography tools are placeholder promotional links for now: one points to Periltek.com and one to the Spit on It video on YouTube. Add both to the editor/wizard list so they are easy to find and replace later, or change them to open real tools when those tools exist. Change the list, this note and the editor/wizard entry together.
+        The Tools widget opens the tools list from the TOOLS list in assets/widgets.js: Vehicle Registry, WhoIs, Archive, Inbox and the Warez Library open their pages. The two Steganography tools are placeholder promotional links for now: one points to Periltek.com and one to the Spit on It video on YouTube. Add both to the editor/wizard list so they are easy to find and replace later, or change them to open real tools when those tools exist. Change the list, this note and the editor/wizard entry together.
+        <br><br>
+        The Warez Library page reads assets/warez-data.js (AVBV_WAREZ) through assets/warez.js. It lists 10 tool types and 20 invented packages. Each package has an empty download field and a hook name. Set download to the secret in-game download page path when it exists; the package detail button then opens it. Add every package and hook to the editor/wizard list so none are forgotten.
       </div>
 
       <p><a href="./index.html#tools">&larr; Back to the tool bar</a> &middot; <a href="./disclosure.html">Disclosure</a></p>

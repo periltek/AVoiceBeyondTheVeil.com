@@ -1091,6 +1091,107 @@ button.ntool .ntool__name::after {
 .nnv__link:not(.nnv__link--flat) .nnv__stitch { color: var(--accent); }
 .nnv__fact { display: block; margin-bottom: 4px; font: 13px/1.5 var(--serif); color: #cfe3d5; }
 
+/* ============================================================ WAREZ LIBRARY */
+/* The library lists Appz and Warez by type. Cards open the package detail
+   panel on the glass. The list and its data live in assets/warez-data.js and
+   assets/warez.js. */
+.warez-filters {
+  margin: 22px 0 6px; padding: 12px 14px;
+  border: 1px solid var(--rule); background: #070d09; font-family: var(--mono);
+}
+.warez-filter__row { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.warez-search {
+  flex: 1 1 210px; min-width: 0; font: 12px/1 var(--mono); padding: 11px 12px;
+  background: #040a06; border: 1px solid var(--rule); color: var(--ink);
+}
+.warez-search::placeholder { color: #5c7565; }
+.warez-search:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px rgba(127,227,164,.3); }
+.warez-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.warez-pill {
+  font: 9px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+  padding: 8px 9px; border: 1px solid var(--rule); background: #0a110d; color: var(--muted); cursor: pointer;
+}
+.warez-pill:hover { color: var(--ink); border-color: var(--accent-dim); }
+.warez-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.warez-pill[aria-pressed="true"] { background: var(--accent); color: #05100a; border-color: var(--accent); }
+.warez-count { margin: 12px 0 0; font: 9.5px/1.6 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.warez-cat { margin-top: 28px; scroll-margin-top: 12px; }
+.warez-cat__head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap;
+  border-top: 1px solid var(--accent-dim); padding-top: 10px; margin-bottom: 5px;
+}
+.warez-cat__title { margin: 0; font: 700 13px/1.4 var(--mono); letter-spacing: .13em; text-transform: uppercase; color: var(--accent); }
+.warez-cat__title span { color: var(--muted); margin-right: 8px; font-weight: 400; }
+.warez-cat__kind { font: 8.5px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.warez-cat__what { margin: 0 0 12px; font: italic 14px/1.55 var(--serif); color: #b9c9bd; max-width: 38rem; }
+.warez-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.wcard {
+  display: flex; flex-direction: column; gap: 7px; width: 100%; padding: 13px 14px 12px;
+  text-align: left; border: 1px solid var(--rule);
+  background: linear-gradient(180deg, #0b140f, #070d09); color: inherit; font-family: var(--mono);
+  cursor: pointer; position: relative;
+  transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.wcard::after {
+  content: "READ \2192"; position: absolute; right: 12px; bottom: 12px;
+  font: 8px/1 var(--mono); letter-spacing: .16em; color: var(--accent); opacity: .7;
+}
+.wcard:hover, .wcard:focus-visible {
+  border-color: var(--accent); outline: none; transform: translateY(-1px);
+  box-shadow: inset 0 0 0 1px rgba(127,227,164,.12), 0 10px 26px -16px rgba(0,0,0,.9);
+}
+.wcard:hover::after, .wcard:focus-visible::after { opacity: 1; }
+.wcard__top { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; padding-right: 12px; }
+.wcard__name { font: 700 15px/1.2 var(--mono); letter-spacing: .03em; color: var(--ink); }
+.wcard__kind {
+  font: 8px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+  padding: 2px 6px; border: 1px solid var(--accent-dim); color: var(--accent);
+}
+.wcard__kind[data-kind="Warez"] { border-color: #6b4a32; color: #ffb35c; background: rgba(255,179,92,.06); }
+.wcard__fn { font: 13.5px/1.55 var(--serif); color: #c9d8cc; padding-right: 4px; }
+.wcard__meta {
+  margin-top: auto; padding: 8px 62px 0 0; border-top: 1px solid var(--rule-soft);
+  display: flex; gap: 4px 10px; flex-wrap: wrap;
+  font: 8px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+}
+.wcard__file { color: var(--accent); }
+.warez-empty {
+  margin: 24px 0 0; padding: 26px 18px; border: 1px dashed var(--rule);
+  font: 12px/1.7 var(--mono); color: var(--muted); text-align: center;
+}
+.warez-empty[hidden] { display: none; }
+
+.wdetail__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.wdetail__name { margin: 0; font: 700 22px/1.15 var(--mono); letter-spacing: .05em; color: var(--ink); }
+.wdetail__file { margin: 4px 0 0; font: 9.5px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.wdetail__tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.wdetail__tags .tag { margin: 0; }
+.wdetail__fn {
+  margin: 0 0 12px; padding: 9px 12px; border-left: 2px solid var(--accent);
+  background: rgba(127,227,164,.05); font: 13px/1.65 var(--mono); color: #d9f2e2;
+}
+.wdetail__desc { margin: 0 0 11px; font: 15px/1.65 var(--serif); color: #d6e3d9; max-width: 44rem; }
+.wdetail__note { margin: 0 0 13px; font: 12px/1.7 var(--mono); color: #a9c4b3; }
+.wdetail__note b {
+  display: block; margin-bottom: 3px; font: 9px/1.5 var(--mono); font-weight: 400;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+}
+.wdetail__meta {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px;
+  margin: 0 0 14px; padding: 10px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+}
+.wdetail__meta dt { font: 8px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.wdetail__meta dd { margin: 2px 0 0; font: 11.5px/1.5 var(--mono); color: #d9f2e2; overflow-wrap: anywhere; }
+.wdetail__acts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.wdetail__hint { margin: 10px 0 0; font: 10px/1.65 var(--mono); color: var(--muted); }
+.wdetail__hint:empty { display: none; }
+
+@media (max-width: 620px) {
+  .warez-grid { grid-template-columns: 1fr; }
+  .wdetail__meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .warez-filter__row .wpanel__label { width: 100%; }
+}
+
 /* --------------------------------------------------------------- toast */
 .toast {
   position: fixed; left: 50%; bottom: 24px; z-index: 60;

@@ -312,6 +312,7 @@
       ["registry", "registry.html", "Vehicle Registry"],
       ["casefile", "casefile.html", "Case files"],
       ["archive", "archive.html", "Archive"],
+      ["warez", "warez.html", "Warez library"],
       ["glossary", "glossary.html", "Glossary"],
       ["whois", "whois.html", "WhoIs"],
       ["options", "toolbar-options.html", "Tool bar options"],

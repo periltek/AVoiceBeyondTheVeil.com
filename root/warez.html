@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warez library - A Voice Beyond the Veil</title>
+<meta name="description" content="The Warez library: homebrew Appz and Warez for the Curators, listed by tool type and function, with a download hook for each package.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="./assets/site.css">
+<script>try{if(localStorage.getItem("avbv.fx.v1")==="0"||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.classList.add("no-fx")}catch(e){}</script>
+</head>
+<body class="page page--warez page--crt">
+
+<!-- SVG filters for the CRT screen. The stylesheet points at these ids:
+     #crt-bend  a low, wavy glass push on the page text
+     #crt-haze  a soft cloudy smudge for the reflective glass layer -->
+<svg class="crt-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="crt-bend" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0018 0.0028" numOctaves="1" seed="7" result="bend"/>
+      <feDisplacementMap in="SourceGraphic" in2="bend" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="crt-haze" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.026 0.04" numOctaves="2" seed="11" result="noise"/>
+      <feColorMatrix in="noise" type="matrix"
+        values="0 0 0 0 0.42
+                0 0 0 0 0.9
+                0 0 0 0 0.62
+                0.22 0.22 0.22 0 -0.34" result="tint"/>
+      <feGaussianBlur in="tint" stdDeviation="0.8"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- Retro monitor. The bezel holds the curved glass screen (.crt). Everything on
+     this page sits on that screen, and the package panel stays fixed to the glass. -->
+<div class="monitor">
+  <div class="crt">
+    <div class="crt__scroll">
+
+<div class="trail">
+  <div class="wrap">
+    <span class="trail__dim">A Voice Beyond the Veil is a work of fiction.</span>
+    <a href="./disclosure.html">Read the disclosure</a>
+    <span class="trail__dim">No real tool, system or agency appears on this site.</span>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap masthead__top">
+    <a class="brand" href="./index.html">
+      <span class="brand__name">A Voice Beyond<br>the Veil</span>
+      <span class="brand__strap">Public record and transmissions &middot; since 1974</span>
+    </a>
+    <div class="masthead__meta">
+      <span>AVBTV &middot; Curator cache</span><br>
+      <span>Warez library &middot; preview set</span><br>
+      <span>Kessler County Records Office</span>
+    </div>
+  </div>
+  <nav class="nav wrap" aria-label="Sections">
+    <a href="./index.html">Front page</a>
+    <a href="./article.html">Dispatches</a>
+    <a href="./notice.html">Inbox</a>
+    <a href="./registry.html">Vehicle Registry</a>
+    <a href="./casefile.html">Case files</a>
+    <a href="./archive.html">Archive</a>
+    <a href="./warez.html" aria-current="page">Warez</a>
+    <a href="./glossary.html">Glossary</a>
+    <a href="./whois.html">WhoIs</a>
+    <a class="nav__end" href="./disclosure.html">About this site</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <div class="main">
+      <p class="kicker">Warez library &middot; Curator cache &middot; Appz and Warez</p>
+      <h1 class="headline">The Warez library</h1>
+      <p class="dek">Homebrew Appz and Warez for the desk and the field. Ten common tool types from the old scene, with two invented packages of each. Pick a package to read its function and open its download hook.</p>
+
+      <div class="notice-box">
+        <strong>How the library fits</strong>
+        Curators use a base-set of tools for all common jobs, and the warez library is there for them to utilize as needed. Available even after re-education.
+      </div>
+
+      <div class="warez-filters" data-warez-filters role="search">
+        <div class="warez-filter__row">
+          <label class="wpanel__label" for="warez-search" style="margin:0">Search the cache</label>
+          <input class="warez-search" id="warez-search" type="search" name="q" placeholder="Title, function or file name" autocomplete="off" spellcheck="false" data-warez-search>
+          <div class="warez-pills" role="group" aria-label="Package kind">
+            <button class="warez-pill" type="button" data-kind-filter="all" aria-pressed="true">All</button>
+            <button class="warez-pill" type="button" data-kind-filter="Appz" aria-pressed="false">Appz</button>
+            <button class="warez-pill" type="button" data-kind-filter="Warez" aria-pressed="false">Warez</button>
+          </div>
+        </div>
+        <div class="warez-pills" role="group" aria-label="Tool type" data-type-pills></div>
+        <p class="warez-count" data-warez-count role="status" aria-live="polite"></p>
+      </div>
+
+      <!-- The type sections and package cards are drawn by assets/warez.js from
+           the TYPES and PACKAGES lists in assets/warez-data.js. -->
+      <div data-warez-list></div>
+      <p class="warez-empty" data-warez-empty hidden>No package matches this filter. Clear the search or pick another type.</p>
+
+      <div class="notice-box">
+        <strong>For the build, not for players</strong>
+        This page reads <span class="mono">assets/warez-data.js</span> (AVBV_WAREZ: <span class="mono">types</span> and <span class="mono">packages</span>) and draws the cards, filters and detail panel from <span class="mono">assets/warez.js</span>. Each package has a unique <span class="mono">id</span>, a type, a kind (Appz or Warez), a <span class="mono">hook</span> and an empty <span class="mono">download</span> field. The detail button opens <span class="mono">download</span> with AVBVFX.navigate() when it is set. Set it to the secret in-game download page for that package, and register the package id with the software crafting list, so a player who picks it skips discovery and gets the starter recipe. Keep every package and its hook on the editor/wizard list until those pages exist. Change the data file, this note and the editor/wizard entry together.
+      </div>
+
+      <p><a href="./index.html#tools">&larr; Back to the tool bar</a> &middot; <a href="./toolbar-options.html">Tool bar options</a> &middot; <a href="./glossary.html">Glossary</a></p>
+    </div>
+
+    <aside class="side">
+      <section class="card">
+        <h2 class="card__title">In the game</h2>
+        <p>Every package has a download hook. Pick one in the game to open its secret in-game download page and add the package to your software crafting list. That skips the search for this tool and gives a head start.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card__title">The two kinds</h2>
+        <p><b>Appz</b> are small apps that do one job well. <b>Warez</b> are the heavier packages, built to hold a longer route or a larger secret.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card__title">After re-education</h2>
+        <p>The library does not close. A Curator who loses tools or standing can come back and pull the same package again. The base-set covers common jobs; the library covers the rest.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card__title">Reminder</h2>
+        <p>These packages are props for the story. Every name, file and description is invented. Nothing here touches a real machine, and no file is sent.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <p class="footer__note">A Voice Beyond the Veil is a work of fiction. The Kessler County Records Office does not exist, and neither do the people, companies and documents on this site.</p>
+    <p class="footer__meta">Published for a game. Every telephone number is a 555 number. Do not contact anyone named here. <a href="./disclosure.html">Disclosure and safety</a>.</p>
+    <p class="footer__small"><a href="./disclosure.html">Disclosure</a><a href="./warez.html">Warez</a><a href="./glossary.html">Glossary</a><span style="float:right">Preview build</span></p>
+  </div>
+</footer>
+
+    </div>
+
+    <!-- Screen layers. They take no clicks. -->
+    <div class="crt__glow" aria-hidden="true"></div>
+    <div class="crt__haze" aria-hidden="true"></div>
+    <div class="crt__scan" aria-hidden="true"></div>
+    <div class="crt__glass" aria-hidden="true"></div>
+    <div class="crt__vignette" aria-hidden="true"></div>
+
+    <!-- Package detail panel. A card opens it. It sits on the glass, above the
+         scrolling page and under the scanline, glass and vignette layers. -->
+    <section class="wpanel wpanel--wide wpanel--warez" data-panel="warez" hidden aria-label="Package details" role="dialog" aria-modal="false">
+      <div class="wpanel__bar">
+        <span data-warez-bar>Package</span>
+        <button class="wpanel__close" type="button" data-warez-close>Close</button>
+      </div>
+      <div class="wpanel__body" data-warez-detail></div>
+    </section>
+
+  </div>
+
+  <div class="monitor__plate" aria-hidden="true">
+    <span>AVBTV <b>// warez library</b></span>
+    <span class="monitor__led"></span>
+  </div>
+</div>
+
+<!-- PC base. The monitor sits on this case. The badge brands the machine.
+     Drag the Warez floppy from the tool bar to the disc drive, or click it.
+     The power button shuts down to shutdown.html and powers up from there. -->
+<div class="pcbase" data-pcbase>
+  <div class="pcbase__front">
+    <div class="pcbase__badge">
+      <img src="./assets/img/periltek-badge.webp" alt="Periltek">
+    </div>
+    <div class="pcbase__id" aria-hidden="true">
+      <span>PERILTEK <b>PT-04</b></span>
+      <small>RECORDS TERMINAL &middot; 1996</small>
+    </div>
+    <div class="pcbase__bay">
+      <div class="pcbase__drive" data-floppy-drive title="3.5 inch disc drive">
+        <span class="pcbase__drive-label">FDD 3.5</span>
+        <span class="pcbase__slot" aria-hidden="true"></span>
+        <span class="pcbase__drive-led" data-drive-led aria-hidden="true"></span>
+        <button class="pcbase__eject" type="button" data-floppy-eject aria-label="Eject Warez disk" title="Eject disk">&uarr;</button>
+        <span class="pcbase__disk" data-floppy-disk aria-hidden="true">
+          <span class="pcbase__disk-shutter"></span>
+          <span class="pcbase__disk-label">Warez</span>
+        </span>
+      </div>
+      <span class="pcbase__lcd" data-floppy-lcd aria-live="polite">A:</span>
+    </div>
+    <div class="pcbase__power-wrap">
+      <span class="pcbase__power-led" aria-hidden="true"></span>
+      <button class="pcbase__power" type="button" data-power aria-label="Shut down the PC" title="Shut down the PC">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/></svg>
+      </button>
+      <span class="pcbase__power-txt" aria-hidden="true">PWR</span>
+    </div>
+  </div>
+</div>
+
+<script src="./assets/site.js" defer></script>
+<script src="./assets/gate.js" defer></script>
+<script src="./assets/fx.js" defer></script>
+<script src="./assets/machine.js" defer></script>
+<script src="./assets/warez-data.js" defer></script>
+<script src="./assets/warez.js" defer></script>
+</body>
+</html>

@@ -8,3 +8,6 @@
 - Make the Tools widget open the tools list: Vehicle Registry, WhoIs, Archive and Inbox.
 - Add two Steganography tools as placeholder promotional links: periltek.com and the direct Spit on It YouTube video.
 - Note for the build: add both Steganography placeholders to the editor/wizard list so they are updated to real tools later if needed.
+- Add the Warez library (warez.html): a filterable database of 10 common 90s hacker tool types with 20 invented Appz and Warez packages. Each package lists its title, function, details and a secret in-game download hook placeholder. The library stays available after re-education and gives a software crafting head start.
+- Link the Warez library from the top menu on every page, the front page examples, the Tools widget and the Layr console.
+- Note for the build: keep every Warez library package and its download hook on the editor/wizard list until the secret in-game download pages and software crafting hooks exist.
