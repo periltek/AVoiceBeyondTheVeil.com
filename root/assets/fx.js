@@ -36,8 +36,11 @@
     if (!log) return false;
 
     var r = host.getBoundingClientRect();
-    el.style.left = Math.round(r.left) + "px";
-    el.style.top = Math.round(r.top) + "px";
+    // The box is fixed inside .crt, so its origin is the CRT screen, not the window.
+    var crt = host.closest(".crt");
+    var o = crt ? crt.getBoundingClientRect() : { left: 0, top: 0 };
+    el.style.left = Math.round(r.left - o.left) + "px";
+    el.style.top = Math.round(r.top - o.top) + "px";
     el.style.width = Math.round(r.width) + "px";
     el.style.height = Math.round(r.height) + "px";
     el.hidden = false;

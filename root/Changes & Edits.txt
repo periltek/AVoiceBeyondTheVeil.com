@@ -1,0 +1,6 @@
+15 December 2026
+- Wrap the front page and all other pages in the retro monitor skin.
+- Rename Notices to Inbox in the title and menu only. Rename Registries to Vehicle Registry in the menu.
+- Make the Tools widget open the tools list: Vehicle Registry, WhoIs, Archive and Inbox.
+- Add two Steganography tools as placeholder promotional links: periltek.com and the direct Spit on It YouTube video.
+- Note for the build: add both Steganography placeholders to the editor/wizard list so they are updated to real tools later if needed.

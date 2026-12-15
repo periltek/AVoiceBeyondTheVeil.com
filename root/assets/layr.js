@@ -308,8 +308,8 @@
     var PAGES = [
       ["index", "index.html", "the front page"],
       ["article", "article.html", "Dispatches"],
-      ["notice", "notice.html", "Notices"],
-      ["registry", "registry.html", "Registries"],
+      ["notice", "notice.html", "Inbox"],
+      ["registry", "registry.html", "Vehicle Registry"],
       ["casefile", "casefile.html", "Case files"],
       ["archive", "archive.html", "Archive"],
       ["glossary", "glossary.html", "Glossary"],

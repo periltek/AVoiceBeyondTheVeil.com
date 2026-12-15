@@ -447,7 +447,7 @@ h3.subhead::before { content: "▚ "; color: var(--accent-dim); }
      7. .crt__vignette dark curved edges
    The tube shape comes from an oval border-radius, inset shadows and a small 3D tilt.
    The SVG filters live in layr.html (svg.crt-defs). */
-body.page--layr {
+body.page--crt {
   --ink: #d9f2e2;
   --accent: #7fe3a4;
   --accent-dim: #3f7a58;
@@ -459,7 +459,7 @@ body.page--layr {
   overflow: hidden;
   background: radial-gradient(90% 85% at 50% 46%, #0b110d 0%, #050806 46%, #020302 100%);
 }
-body.page--layr::after { display: none; }
+body.page--crt::after { display: none; }
 .crt-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 .monitor {
@@ -564,28 +564,28 @@ body.page--layr::after { display: none; }
     inset 0 -36px 60px -30px rgba(0,0,0,.75);
 }
 
-body.page--layr .masthead { background: linear-gradient(180deg, #07120c, #050b08); border-bottom-color: #2c5c40; }
-body.page--layr .masthead::before { background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: .5; }
-body.page--layr .brand__name { font-family: var(--mono); letter-spacing: .12em; font-size: 26px; }
-body.page--layr .trail { border-bottom-color: #1d3326; }
-body.page--layr .card { background: #081009; border-color: #1d3326; }
-body.page--layr .doc { background: #070e0a; border-color: #1d3326; }
+body.page--crt .masthead { background: linear-gradient(180deg, #07120c, #050b08); border-bottom-color: #2c5c40; }
+body.page--crt .masthead::before { background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: .5; }
+body.page--crt .brand__name { font-family: var(--mono); letter-spacing: .12em; font-size: 26px; }
+body.page--crt .trail { border-bottom-color: #1d3326; }
+body.page--crt .card { background: #081009; border-color: #1d3326; }
+body.page--crt .doc { background: #070e0a; border-color: #1d3326; }
 
 /* Layr tool panels sit on the glass, not on the page. */
-body.page--layr .wpanel {
+body.page--crt .wpanel {
   width: min(560px, calc(100% - 20px));
   top: clamp(48px, 10%, 110px);
   background: linear-gradient(180deg, #0b1710, #060e09);
   border-color: #2c5c40; border-top-color: var(--accent);
   box-shadow: 0 0 0 1px #030604, 0 26px 60px -22px #000, 0 0 30px rgba(127,227,164,.12);
 }
-body.page--layr .wpanel--wide { width: min(760px, calc(100% - 20px)); }
-body.page--layr .wpanel--wide .wpanel__body { max-height: calc(100vh - 260px); }
-body.page--layr .wpanel__bar { background: #07120c; }
-body.page--layr .wpanel__field { background: #040a06; }
+body.page--crt .wpanel--wide { width: min(760px, calc(100% - 20px)); }
+body.page--crt .wpanel--wide .wpanel__body { max-height: calc(100vh - 260px); }
+body.page--crt .wpanel__bar { background: #07120c; }
+body.page--crt .wpanel__field { background: #040a06; }
 
 /* The fiction reminder bar sits on the bezel, not in the page flow. */
-body.page--layr .gate-bar {
+body.page--crt .gate-bar {
   position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
   z-index: 120; width: max-content; max-width: calc(100vw - 40px);
   padding: 6px 12px; text-align: left;
@@ -600,9 +600,9 @@ body.page--layr .gate-bar {
   .crt__scroll { padding: 6px 8px 58px; transform: none; }
   .monitor__plate { min-height: 10px; font-size: 8px; letter-spacing: .18em; justify-content: flex-end; }
   .monitor__plate span:first-child { display: none; }
-  body.page--layr .wpanel { top: 40px; }
-  body.page--layr .wpanel--wide .wpanel__body { max-height: calc(100vh - 150px); }
-  body.page--layr .gate-bar { bottom: 8px; max-width: calc(100vw - 20px); font-size: 9.5px; }
+  body.page--crt .wpanel { top: 40px; }
+  body.page--crt .wpanel--wide .wpanel__body { max-height: calc(100vh - 150px); }
+  body.page--crt .gate-bar { bottom: 8px; max-width: calc(100vw - 20px); font-size: 9.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -741,6 +741,7 @@ textarea.wpanel__field { resize: vertical; }
   border: 1px solid var(--accent-dim); color: var(--accent); background: rgba(200,162,94,.06);
 }
 .opt__btn:hover, .opt__btn:focus-visible { background: var(--accent); color: #0a0a08; border-color: var(--accent); outline: none; }
+a.opt__btn { text-decoration: none; display: inline-block; }
 .opt__btn[data-on="1"] { border-color: var(--rule); color: var(--muted); background: transparent; }
 .opt__btn[data-on="1"]:hover, .opt__btn[data-on="1"]:focus-visible {
   background: transparent; color: #e8c9c3; border-color: var(--alert);

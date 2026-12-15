@@ -22,8 +22,8 @@
       icon: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8 M8 13h8 M8 17h5"/>',
     },
     {
-      id: "tools", name: "Tools", state: "at launch",
-      what: "Opens the tools you have unlocked in the story.",
+      id: "tools", name: "Tools", state: "works now",
+      what: "Opens the tools list: Vehicle Registry, WhoIs, Archive, Inbox and the Steganography tools.",
       icon: '<path d="M4 6h16v12H4z"/><path d="M7 10l2 2-2 2 M11 14h4"/>',
     },
     {
@@ -72,6 +72,53 @@
       icon: '<path d="M4 5h16v14H4z"/><path d="M9 5v14"/><path d="M4 10h16"/>',
     },
   ];
+
+  // The tools list opened by the Tools widget. The four site tools open their
+  // pages. The two Steganography entries are placeholder promotional links for
+  // now: one points to Periltek.com, the other to the Spit on It video on
+  // YouTube. For the build: keep both on the editor/wizard list so they are easy
+  // to find and replace with real tools later if they cannot be built now.
+  var STEG_PLACEHOLDERS = [
+    {
+      id: "steg-hide", name: "Steganography: Hide", promo: true, external: true,
+      what: "Hides a message inside an image file.",
+      href: "https://periltek.com/",
+      icon: '<path d="M4 5h16v14H4z"/><circle cx="9" cy="10" r="1.4"/><path d="M4 17l5-4 4 3 3-2 4 3"/>',
+    },
+    {
+      id: "steg-read", name: "Steganography: Read", promo: true, external: true,
+      what: "Reads a hidden message out of an image file.",
+      href: "https://www.youtube.com/watch?v=6r0_s1OUMrY",
+      icon: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+    },
+  ];
+
+  var TOOLS = [
+    {
+      id: "vehicle-registry", name: "Vehicle Registry",
+      what: "Looks up a vehicle by VIN or plate in the August extract.",
+      href: "./registry.html",
+      icon: '<path d="M4 14l1.6-4.2A2 2 0 0 1 7.5 8h9a2 2 0 0 1 1.9 1.8L20 14v4h-2v-2H6v2H4z"/><circle cx="7.5" cy="14" r="1"/><circle cx="16.5" cy="14" r="1"/>',
+    },
+    {
+      id: "whois", name: "WhoIs",
+      what: "Looks up who holds a name on the invented web.",
+      href: "./whois.html",
+      icon: '<circle cx="12" cy="12" r="9"/><path d="M3.5 12h17 M12 3.5c2.5 2.4 3.8 5.2 3.8 8.5S14.5 18.1 12 20.5c-2.5-2.4-3.8-5.2-3.8-8.5S9.5 5.9 12 3.5z"/>',
+    },
+    {
+      id: "archive", name: "Archive",
+      what: "Lists everything the office has published, newest first.",
+      href: "./archive.html",
+      icon: '<path d="M4 5h16v4H4z"/><path d="M6 9v10h12V9"/><path d="M10 13h4"/>',
+    },
+    {
+      id: "inbox", name: "Inbox",
+      what: "Reads notices from the office. This replaces the Notices title only.",
+      href: "./notice.html",
+      icon: '<path d="M4 5h16v14H4z"/><path d="M4 13h5l1.2 2h3.6L15 13h5"/>',
+    },
+  ].concat(STEG_PLACEHOLDERS);
 
   function widget(id) {
     for (var i = 0; i < WIDGETS.length; i++) if (WIDGETS[i].id === id) return WIDGETS[i];
@@ -142,6 +189,49 @@
       b.innerHTML = iconHtml(w) + '<span class="tool__name"></span>';
       b.querySelector(".tool__name").textContent = w.name;
       tray.appendChild(b);
+    });
+  }
+
+  // ------------------------------------------------------------ tools list
+  function renderTools() {
+    var list = document.querySelector("[data-tool-list]");
+    if (!list) return;
+    list.textContent = "";
+    TOOLS.forEach(function (t) {
+      var li = document.createElement("li");
+      li.className = "opt";
+
+      var ic = document.createElement("span");
+      ic.className = "opt__icon";
+      ic.innerHTML = iconHtml(t);
+
+      var body = document.createElement("div");
+      var name = document.createElement("p");
+      name.className = "opt__name";
+      name.textContent = t.name + " ";
+      var tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = "works now";
+      name.appendChild(tag);
+      var what = document.createElement("p");
+      what.className = "opt__what";
+      what.textContent = t.what;
+      body.appendChild(name);
+      body.appendChild(what);
+
+      var go = document.createElement("a");
+      go.className = "opt__btn";
+      go.href = t.href;
+      go.textContent = "Open";
+      if (t.external) {
+        go.target = "_blank";
+        go.rel = "noopener";
+      }
+
+      li.appendChild(ic);
+      li.appendChild(body);
+      li.appendChild(go);
+      list.appendChild(li);
     });
   }
 
@@ -224,8 +314,11 @@
   function placePanel(panel) {
     var bar = document.querySelector("[data-desk]");
     if (!bar) return;
-    var top = bar.getBoundingClientRect().bottom + 8;
-    top = Math.max(8, Math.min(top, window.innerHeight - 140));
+    // Panels are fixed inside .crt, so measure the bar against the CRT screen.
+    var crt = document.querySelector(".crt");
+    var box = crt ? crt.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+    var top = bar.getBoundingClientRect().bottom - box.top + 8;
+    top = Math.max(8, Math.min(top, box.bottom - box.top - 140));
     panel.style.top = top + "px";
   }
 
@@ -517,6 +610,7 @@
   }
 
   renderTray();
+  renderTools();
   renderOptions();
 
   var radioPanel = document.querySelector('[data-panel="radio"]');

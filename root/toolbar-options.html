@@ -8,7 +8,37 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="./assets/site.css">
 </head>
-<body class="page page--options">
+<body class="page page--options page--crt">
+
+
+
+<!-- SVG filters for the CRT screen. The stylesheet points at these ids:
+     #crt-bend  a low, wavy glass push on the page text
+     #crt-haze  a soft cloudy smudge for the reflective glass layer -->
+<svg class="crt-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="crt-bend" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0018 0.0028" numOctaves="1" seed="7" result="bend"/>
+      <feDisplacementMap in="SourceGraphic" in2="bend" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="crt-haze" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.026 0.04" numOctaves="2" seed="11" result="noise"/>
+      <feColorMatrix in="noise" type="matrix"
+        values="0 0 0 0 0.42
+                0 0 0 0 0.9
+                0 0 0 0 0.62
+                0.22 0.22 0.22 0 -0.34" result="tint"/>
+      <feGaussianBlur in="tint" stdDeviation="0.8"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- Retro monitor. The bezel holds the curved glass screen (.crt). Everything on
+     this page sits on that screen, and tool panels stay fixed to the glass. -->
+<div class="monitor">
+  <div class="crt">
+    <div class="crt__scroll">
+
 
 <div class="trail">
   <div class="wrap">
@@ -33,8 +63,8 @@
   <nav class="nav wrap" aria-label="Sections">
     <a href="./index.html">Front page</a>
     <a href="./article.html">Dispatches</a>
-    <a href="./notice.html">Notices</a>
-    <a href="./registry.html">Registries</a>
+    <a href="./notice.html">Inbox</a>
+    <a href="./registry.html">Vehicle Registry</a>
     <a href="./casefile.html">Case files</a>
     <a href="./archive.html">Archive</a>
     <a href="./glossary.html">Glossary</a>
@@ -48,7 +78,7 @@
     <div class="main">
       <p class="kicker">Tool bar &middot; options</p>
       <h1 class="headline">Tool bar options</h1>
-      <p class="dek">Choose the widgets that sit on your tool bar. Each widget is a small tool. The Decoder and the Radio work now. The rest are placeholders for tools that arrive at launch.</p>
+      <p class="dek">Choose the widgets that sit on your tool bar. Each widget is a small tool. The Decoder, the Radio and the Tools widget work now. The rest are placeholders for tools that arrive at launch.</p>
 
       <p class="form__hint" data-bar-count style="margin:18px 0 0"></p>
       <ul class="opt-list" data-widget-list></ul>
@@ -56,7 +86,7 @@
 
       <div class="notice-box">
         <strong>How the tool bar works</strong>
-        Your choice stays in this browser. The tool bar on the front page shows it the next time the page loads. A chosen widget waits in the tray. Add it to a shortcut on the front page. To run a shortcut, press its number key, or click the widget in the tray again. The Radio and the Decoder open their panels this way.
+        Your choice stays in this browser. The tool bar on the front page shows it the next time the page loads. A chosen widget waits in the tray. Add it to a shortcut on the front page. To run a shortcut, press its number key, or click the widget in the tray again. The Radio, the Decoder and the Tools widget open their panels this way.
       </div>
 
       <div class="notice-box" data-fx-box>
@@ -71,6 +101,8 @@
       <div class="notice-box">
         <strong>For the build, not for players</strong>
         This page writes the tool bar choice. The widget list, the labels, the decoder wheel and the radio embed list (RADIO, with its description lines) live in assets/widgets.js. The transitions switch lives in assets/fx.js, under avbv.fx.v1. The Layr boot text is LAYR_BOOT in assets/layr.js. The key for the Layr is still the strip order in assets/layr.js and in the field notes. The encoder is kept in the Layr, so it is not on this page. Change both together.
+        <br><br>
+        The Tools widget opens the tools list from the TOOLS list in assets/widgets.js: Vehicle Registry, WhoIs, Archive and Inbox open their pages. The two Steganography tools are placeholder promotional links for now: one points to Periltek.com and one to the Spit on It video on YouTube. Add both to the editor/wizard list so they are easy to find and replace later, or change them to open real tools when those tools exist. Change the list, this note and the editor/wizard entry together.
       </div>
 
       <p><a href="./index.html#tools">&larr; Back to the tool bar</a> &middot; <a href="./disclosure.html">Disclosure</a></p>
@@ -107,6 +139,23 @@
     <p class="footer__small"><a href="./disclosure.html">Disclosure</a><a href="./glossary.html">Glossary</a><a href="./whois.html">WhoIs</a><span style="float:right">Preview build</span></p>
   </div>
 </footer>
+
+    </div>
+
+    <!-- Screen layers. They take no clicks. -->
+    <div class="crt__glow" aria-hidden="true"></div>
+    <div class="crt__haze" aria-hidden="true"></div>
+    <div class="crt__scan" aria-hidden="true"></div>
+    <div class="crt__glass" aria-hidden="true"></div>
+    <div class="crt__vignette" aria-hidden="true"></div>
+
+  </div>
+
+  <div class="monitor__plate" aria-hidden="true">
+    <span>AVBTV <b>// tool bar options</b></span>
+    <span class="monitor__led"></span>
+  </div>
+</div>
 
 <script src="./assets/site.js" defer></script>
 <script src="./assets/gate.js" defer></script>
