@@ -1,4 +1,4 @@
-// Transitions: the satellite map page change, the radio tune box and the Layr boot window.
+// Transitions: the CRT tube page change, the radio tune box and the Layr boot window.
 // One switch turns both off. The choice stays in this browser.
 // The system "reduce motion" setting wins until the player picks a side.
 
@@ -135,39 +135,10 @@
     return true;
   }
 
-  // ------------------------------------------------------- satellite change
-  // Page moves use the Kessler County map JPG. The map opens from a square
-  // crop around Kessler County to the full view, then the page shows.
-  // The choice follows the Transitions switch. With reduced motion, pages open at once.
-  function satLayer(kind) {
-    var crt = document.querySelector(".crt");
-    if (!crt) return null;
-    var el = document.createElement("div");
-    el.className = "satturn satturn--" + kind;
-    el.setAttribute("aria-hidden", "true");
-    el.innerHTML =
-      '<div class="satturn__map">' +
-        '<svg viewBox="605 256 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
-          '<image href="./assets/img/world-map.jpg" x="0" y="0" width="1248" height="832"/>' +
-        '</svg>' +
-      '</div>' +
-      '<span class="satturn__tag">KESSLER COUNTY // SAT LINK</span>';
-    crt.appendChild(el);
-    if (document.body) document.body.classList.add("is-sat-turn");
-    return el;
-  }
-
-  function satIn() {
-    if (!on() || reduced()) return;
-    if (document.body && document.body.classList.contains("page--shutdown")) return;
-    var el = satLayer("in");
-    if (!el) return;
-    setTimeout(function () {
-      if (el.parentNode) el.parentNode.removeChild(el);
-      if (!document.querySelector(".satturn") && document.body) document.body.classList.remove("is-sat-turn");
-    }, 740);
-  }
-
+  // ------------------------------------------------------- CRT page change
+  // Page moves fold the CRT screen to a bright line, then the next page opens
+  // from that line. The choice follows the Transitions switch. With reduced
+  // motion, pages open at once. The Satellite tool has its own map zoom.
   function navigate(url) {
     var crt = document.querySelector(".crt");
     if (!crt || !on() || reduced()) {
@@ -177,10 +148,11 @@
     if (leaving) return;
     leaving = true;
     crt.classList.add("is-turning");
-    satLayer("out");
+    var monitor = crt.closest(".monitor");
+    if (monitor) monitor.classList.add("is-turning");
     setTimeout(function () {
       location.href = url;
-    }, 430);
+    }, 360);
   }
 
   document.addEventListener("click", function (ev) {
@@ -208,10 +180,8 @@
     leaving = false;
     var crt = document.querySelector(".crt");
     if (crt) crt.classList.remove("is-turning");
-    Array.prototype.forEach.call(document.querySelectorAll(".satturn"), function (el) {
-      if (el.parentNode) el.parentNode.removeChild(el);
-    });
-    if (document.body) document.body.classList.remove("is-sat-turn");
+    var monitor = document.querySelector(".monitor");
+    if (monitor) monitor.classList.remove("is-turning");
   });
 
   // ------------------------------------------------------------ options page
@@ -234,7 +204,7 @@
     var msg = document.querySelector("[data-fx-msg]");
     if (msg) {
       msg.textContent = value
-        ? "Transitions on. Page changes use the satellite map zoom, and the Radio tune box and the Layr boot window play."
+        ? "Transitions on. Page changes fold the CRT screen to a line, and the Radio tune box and the Layr boot window play."
         : "Transitions off. Page changes, the Radio and the Layr open at once.";
     }
   }
@@ -245,7 +215,6 @@
     });
   });
   drawToggle();
-  satIn();
 
   window.AVBVFX = { on: on, set: set, box: box, page: page, navigate: navigate };
 })();

@@ -59,6 +59,11 @@
       what: "Lists everything the office has published, newest first.",
       icon: '<path d="M4 5h16v4H4z"/><path d="M6 9v10h12V9"/><path d="M10 13h4"/>',
     },
+    {
+      id: "sat", name: "Satellite", state: "works now", href: "./sat.html",
+      what: "Opens the SubLayr satellite map. Zoom into Kessler County, then out to the other city hubs still linked to SubLayr Networks.",
+      icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2.5v3 M12 18.5v3 M2.5 12h3 M18.5 12h3"/>',
+    },
   ];
 
   var LAYR_WIDGETS = [
@@ -164,6 +169,12 @@
       what: "Reads notices from the office. This replaces the Notices title only.",
       href: "./notice.html",
       icon: '<path d="M4 5h16v14H4z"/><path d="M4 13h5l1.2 2h3.6L15 13h5"/>',
+    },
+    {
+      id: "sat", name: "Satellite",
+      what: "Opens the SubLayr satellite map. Zoom into Kessler County, then out to the other city hubs still linked to SubLayr Networks.",
+      href: "./sat.html",
+      icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2.5v3 M12 18.5v3 M2.5 12h3 M18.5 12h3"/>',
     },
   ].concat(STEG_PLACEHOLDERS);
 

@@ -21,12 +21,21 @@ website and the newsletter. That is the project name, not the game name.
 - All public pages sit inside the retro monitor skin from `layr.html`. The wrapper,
   the SVG filters and the `.crt` layers are repeated in each page; the shared styles
   live in `assets/site.css` under `body.page--crt`.
-- Page changes use a satellite transition on the Kessler County map: a square crop
-  opens to the full map view, then the page shows. The styles are `.satturn` and
-  `satturn-in` / `satturn-out` in `assets/site.css`, using the site JPG copy at
-  `assets/img/world-map.jpg`. The link handling, `satLayer()` and `navigate()` helpers
-  live in `assets/fx.js`. The page `<head>` script adds `no-fx` when Transitions are
-  off, so pages open at once. The Transitions switch controls it.
+- Page changes use the CRT tube transition: the screen folds to a bright line inside
+  the monitor, and the next page opens from that line. The styles are `.crt`,
+  `.crt.is-turning`, `.monitor::after` and the `crt-wake`, `crt-off`, `crt-line-in`
+  and `crt-line-out` keyframes in `assets/site.css`. The link handling and
+  `navigate()` helper live in `assets/fx.js`. The page `<head>` script adds `no-fx`
+  when Transitions are off, so pages open at once. The Transitions switch controls it.
+- The Satellite agency tool at `sat.html` has its own transition inside the page: it
+  zooms smoothly into Kessler County, then lets the player pull back, pan and pick
+  other connected city hubs. The map, hubs and SubLayr trunks live in
+  `assets/sat-data.js` (`window.SAT`); the view, zoom, pan and detail live in
+  `assets/sat.js`. Kessler County is the active hub; Chicago, New York, Atlanta,
+  Dallas, Denver, Los Angeles and Seattle are placeholder city hubs in canon. Any hub
+  still connected to SubLayr Networks is canon and feeds the node system on the web
+  and in the game. The same open trunks hide the Layr back door in Kessler County.
+  Satellite is addable to the county tool bar and appears in the Tools list.
 - The map source files live in `Assets/_Environments/`: `World Map - Large.png`
   (4096x2731, sharpened source for the game and for future copies) and `World Map.jpg`
   (1248x832). The game uses the PNG for the full satellite simulation and FX. The site
@@ -50,7 +59,7 @@ website and the newsletter. That is the project name, not the game name.
   switch and reduced-motion setting control the boot overlay.
 - The system has two tool bars. The county tool bar sits on `index.html`
   (`data-desk="county"`) and holds the Kessler County desk tools: Help, News, Radio,
-  Tools, Inbox, Veh. Registry, WhoIs and Archive. `COUNTY_WIDGETS` in
+  Tools, Inbox, Veh. Registry, WhoIs, Archive and Satellite. `COUNTY_WIDGETS` in
   `assets/widgets.js` defines it. `DEFAULTS` is empty, so every county tool starts
   removed from the tool bar. `toolbar-options.html` adds them: the first four added
   fill hotkeys 1 to 4 in order, and later ones wait in the tray. Removing a widget
@@ -82,8 +91,8 @@ website and the newsletter. That is the project name, not the game name.
   (shift 3) and the Decoder after each pass. The story message comes later; keep
   the value and the card in step when it changes.
 - The Tools widget opens the tools list from `TOOLS` in `assets/widgets.js`. Vehicle
-  Registry, WhoIs, Archive and Inbox open their pages. Inbox replaces Notices in the
-  title only; the page content is still the notice page.
+  Registry, WhoIs, Archive, Inbox and Satellite open their pages. Inbox replaces
+  Notices in the title only; the page content is still the notice page.
 - The two Steganography tools are placeholder promotional links for now: one opens
   `https://periltek.com/` and one opens the direct Spit on It video on YouTube
   (`https://www.youtube.com/watch?v=6r0_s1OUMrY`). Add both to the editor/wizard
@@ -131,9 +140,16 @@ and tools exist:
   `Welcome - Enc/Dec Calibration Tested & Working`. Use it to test the Encoder and
   Decoder. Replace it with the later story hint when that pass is ready, and keep
   the door value, the Layr card and this note in step.
+- SubLayr hubs: `assets/sat-data.js` holds the eight city hubs and SubLayr trunks for
+  the Satellite tool. Kessler County is the active hub; the other seven are
+  placeholder cities. Any hub still connected to SubLayr is canon and feeds the node
+  system; keep the hub list, the node lists and the Satellite copy in step. Add the
+  real city networks when their chapters are ready, and cut a hub from SubLayr when it
+  must leave canon.
 - World map: `Assets/_Environments/World Map - Large.png` is the 4096x2731
   sharpened source. `Assets/_Environments/World Map.jpg` is the 1248x832 site copy
   at `root/assets/img/world-map.jpg`. The game uses the PNG for full satellite
-  simulation and FX; the site uses the JPG for the page transition and NNV map.
+  simulation and FX; the site uses the JPG for the Satellite tool and NNV map.
   Update the PNG first, then export the JPG and copy it into the site. Keep the NNV
-  crop, Kessler County location and placeholder trackers in step with the map.
+  crop, Satellite hubs, Kessler County location and placeholder trackers in step with
+  the map.
