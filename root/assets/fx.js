@@ -145,8 +145,15 @@
     var el = document.createElement("div");
     el.className = "satturn satturn--" + kind;
     el.setAttribute("aria-hidden", "true");
-    el.innerHTML = '<div class="satturn__map"></div><div class="satturn__frame"></div><span class="satturn__tag">KESSLER COUNTY // SAT LINK</span>';
+    el.innerHTML =
+      '<div class="satturn__map">' +
+        '<svg viewBox="605 256 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
+          '<image href="./assets/img/world-map.jpg" x="0" y="0" width="1248" height="832"/>' +
+        '</svg>' +
+      '</div>' +
+      '<span class="satturn__tag">KESSLER COUNTY // SAT LINK</span>';
     crt.appendChild(el);
+    if (document.body) document.body.classList.add("is-sat-turn");
     return el;
   }
 
@@ -157,6 +164,7 @@
     if (!el) return;
     setTimeout(function () {
       if (el.parentNode) el.parentNode.removeChild(el);
+      if (!document.querySelector(".satturn") && document.body) document.body.classList.remove("is-sat-turn");
     }, 740);
   }
 
@@ -203,6 +211,7 @@
     Array.prototype.forEach.call(document.querySelectorAll(".satturn"), function (el) {
       if (el.parentNode) el.parentNode.removeChild(el);
     });
+    if (document.body) document.body.classList.remove("is-sat-turn");
   });
 
   // ------------------------------------------------------------ options page

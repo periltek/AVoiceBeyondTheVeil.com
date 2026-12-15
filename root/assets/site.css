@@ -588,48 +588,49 @@ body.page--crt::after { display: none; }
     inset 0 -36px 60px -30px rgba(0,0,0,.75);
 }
 
-/* Satellite page transition. Each page move shows the Kessler County satellite
-   map. A square crop around the county opens to the full map view, like a
-   satellite pull-back. The map is the site JPG copy at assets/img/world-map.jpg.
-   The sharpened PNG stays the game source. */
+/* Satellite page transition. Each page move shows the Kessler County crop of
+   assets/img/world-map.jpg inside the CRT glass. The crop opens from a centered
+   square to the full screen, like a satellite pull-back. The sharpened PNG in
+   Assets/_Environments stays the game source. */
 .crt { animation: none; }
 .crt::after { content: none; display: none; }
 .crt.is-turning { pointer-events: none; }
+body.is-sat-turn .gate-bar { opacity: 0; }
 .satturn {
-  position: absolute; inset: 0; z-index: 49; pointer-events: none; overflow: hidden;
-  background: #020604; will-change: clip-path, opacity;
+  position: absolute; inset: 0; z-index: 42; pointer-events: none; overflow: hidden;
+  background: #020604; will-change: opacity;
 }
 .satturn__map {
-  position: absolute; inset: 0;
-  background: #08120b url("./img/world-map.jpg") 72.5% 55% / cover no-repeat;
-  transform-origin: 72.5% 55%;
-  filter: saturate(.75) brightness(.7) contrast(1.1);
+  position: absolute; inset: 0; overflow: hidden; background: #08120b;
+  transform-origin: 50% 50%; will-change: clip-path, transform;
 }
-.satturn__frame {
-  position: absolute; inset: 0; pointer-events: none;
-  border: 1px solid rgba(127,227,164,.25);
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,.4), inset 0 0 80px rgba(0,0,0,.5);
-}
+.satturn__map svg { display: block; width: 100%; height: 100%; }
+.satturn__map image { filter: saturate(.82) brightness(.78) contrast(1.1); }
+@keyframes satturn-out { 0% { opacity: 1; } 100% { opacity: 1; } }
 .satturn__tag {
   position: absolute; right: 14px; bottom: 12px; padding: 3px 6px;
   background: rgba(3,9,6,.78); border: 1px solid rgba(127,227,164,.4);
   font: 8px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent);
 }
-@keyframes satturn-out {
-  0% { opacity: 0; clip-path: inset(0 0 0 0); }
-  18% { opacity: 1; clip-path: inset(0 0 0 0); }
-  100% { opacity: 1; clip-path: inset(42% 14.5% 32% 59.5%); }
+@keyframes satturn-in { 0% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes satturn-in-map {
+  0% {
+    clip-path: inset(calc(50% - 13.5vmin) calc(50% - 13.5vmin) calc(50% - 13.5vmin) calc(50% - 13.5vmin));
+    transform: scale(1.7);
+  }
+  72% { clip-path: inset(0 0 0 0); transform: scale(1); }
+  100% { clip-path: inset(0 0 0 0); transform: scale(1); }
 }
-@keyframes satturn-out-map { 0% { transform: scale(1); } 100% { transform: scale(7); } }
-@keyframes satturn-in {
-  0% { opacity: 1; clip-path: inset(42% 14.5% 32% 59.5%); }
-  55% { opacity: 1; clip-path: inset(0 0 0 0); }
-  100% { opacity: 0; clip-path: inset(0 0 0 0); }
+@keyframes satturn-out-map {
+  0% { clip-path: inset(0 0 0 0); transform: scale(1); }
+  100% {
+    clip-path: inset(calc(50% - 13.5vmin) calc(50% - 13.5vmin) calc(50% - 13.5vmin) calc(50% - 13.5vmin));
+    transform: scale(1.7);
+  }
 }
-@keyframes satturn-in-map { 0% { transform: scale(7); } 55% { transform: scale(1.12); } 100% { transform: scale(1); } }
-.satturn--out { animation: satturn-out 420ms cubic-bezier(.3,.7,.3,1) both; }
-.satturn--out .satturn__map { animation: satturn-out-map 420ms cubic-bezier(.3,.7,.3,1) both; }
-.satturn--in { animation: satturn-in 700ms cubic-bezier(.2,.7,.2,1) both; }
+.satturn--out { animation: satturn-out 420ms linear both; }
+.satturn--out .satturn__map { animation: satturn-out-map 420ms cubic-bezier(.4,0,.2,1) both; }
+.satturn--in { animation: satturn-in 700ms ease both; }
 .satturn--in .satturn__map { animation: satturn-in-map 700ms cubic-bezier(.2,.7,.2,1) both; }
 html.no-fx .satturn { display: none; }
 
