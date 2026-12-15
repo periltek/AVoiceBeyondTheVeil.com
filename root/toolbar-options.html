@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tool bar options - A Voice Beyond the Veil</title>
-<meta name="description" content="Choose the widgets that sit on your tool bar. The Decoder and the Radio work in this preview.">
+<meta name="description" content="Choose the Kessler County widgets that sit on your tool bar. The Radio and the Tools widget work in this preview.">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="./assets/site.css">
 <script>try{if(localStorage.getItem("avbv.fx.v1")==="0"||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.classList.add("no-fx")}catch(e){}</script>
@@ -79,7 +79,7 @@
     <div class="main">
       <p class="kicker">Tool bar &middot; options</p>
       <h1 class="headline">Tool bar options</h1>
-      <p class="dek">Choose the widgets that sit on your tool bar. Each widget is a small tool. The Decoder, the Radio and the Tools widget work now. The rest are placeholders for tools that arrive at launch.</p>
+      <p class="dek">Choose the Kessler County widgets that sit on the county tool bar. Each widget is a small tool. The Radio, the Tools widget and the page tools work now. The rest are placeholders for tools that arrive at launch. The Layr has its own tool bar, with its own tools.</p>
 
       <p class="form__hint" data-bar-count style="margin:18px 0 0"></p>
       <ul class="opt-list" data-widget-list></ul>
@@ -87,7 +87,7 @@
 
       <div class="notice-box">
         <strong>How the tool bar works</strong>
-        Your choice stays in this browser. The tool bar on the front page shows it the next time the page loads. A chosen widget waits in the tray. Add it to a shortcut on the front page. To run a shortcut, press its number key, or click the widget in the tray again. The Radio, the Decoder and the Tools widget open their panels this way.
+        Your choice stays in this browser. Every county tool starts removed from the tool bar. Add one here: the first four tools you add fill hotkeys 1 to 4 in order. More tools wait in the tray. On the front page, press a hotkey's number key or click a tool in the tray to fill a free hotkey. Drag one filled hotkey onto another to swap them. The Radio and the Tools widget open their panels. Inbox, Veh. Registry, Archive and WhoIs open their pages. On a phone or tablet, the strip works as a floating hot bar.
       </div>
 
       <div class="notice-box" data-fx-box>
@@ -101,11 +101,11 @@
 
       <div class="notice-box">
         <strong>For the build, not for players</strong>
-        This page writes the tool bar choice. The widget list, the labels, the decoder wheel and the radio embed list (RADIO, with its description lines) live in assets/widgets.js. The transitions switch lives in assets/fx.js, under avbv.fx.v1. The CRT tube page change is the crt-tube-in and crt-tube-out animations in assets/site.css, and its link handling and navigate() helper are in assets/fx.js. The PC base, its boot overlay, power redirect and Warez floppy drive live in assets/machine.js; their styles are in assets/site.css under PC BASE. The Periltek badge image is assets/img/periltek-badge.webp. The Layr boot text is LAYR_BOOT in assets/layr.js. The key for the Layr is still the strip order in assets/layr.js and in the field notes. The encoder is kept in the Layr, so it is not on this page. Change both together.
+        This page writes the county tool bar choice under <span class="mono">avbv.bar.v3</span>. The county widget list (COUNTY_WIDGETS, with an empty DEFAULTS) and the Layr widget list (LAYR_WIDGETS), the labels, the decoder wheel and the radio embed list (RADIO, with its description lines) live in assets/widgets.js. Every county widget starts removed from the tool bar. Adding one here fills the first free hotkey (1 to 4); later additions wait in the tray. Removing one clears its hotkey and its tray button. The transitions switch lives in assets/fx.js, under avbv.fx.v1. The CRT tube page change is the crt-tube-in and crt-tube-out animations in assets/site.css, and its link handling and navigate() helper are in assets/fx.js. The PC base, its boot overlay, power redirect and Warez floppy drive live in assets/machine.js; their styles are in assets/site.css under PC BASE. The Periltek badge image is assets/img/periltek-badge.webp. The Layr boot text is LAYR_BOOT in assets/layr.js. The county key for the Layr is the hotkey order in assets/layr.js (ORDER: Help, WhoIs, Radio, News) and in the field notes. The Encoder, the Decoder, the Radio panel and the Warez floppy are Layr tools, on the Layr tool bar; they are not on this page. The county hotkey strip is kept under <span class="mono">avbv.bar.slots.v3</span>. The Layr hotkey strip is kept under <span class="mono">avbv.bar.slots.layr.v1</span>. The tray and hotkey drag code lives in assets/layr.js. Change both together.
         <br><br>
         The Tools widget opens the tools list from the TOOLS list in assets/widgets.js: Vehicle Registry, WhoIs, Archive and Inbox open their pages. The two Steganography tools are placeholder promotional links for now: one points to Periltek.com and one to the Spit on It video on YouTube. Add both to the editor/wizard list so they are easy to find and replace later, or change them to open real tools when those tools exist. Change the list, this note and the editor/wizard entry together.
         <br><br>
-        The Warez library is a hidden Layr page, not a public tool. The front page Warez floppy reads the disk and opens it. In the Layr, the warez tool button plays the floppy read and opens a DOS window that lists the Appz and Warez; the warez library entry opens warez.html. The page reads assets/warez-data.js (AVBV_WAREZ) through assets/warez.js. It lists 10 tool types and 20 invented packages. Each package has an empty download field and a hook name. Set download to the secret in-game download page path when it exists; the package detail button then opens it. The Layr DOS window runs from assets/warez-dos.js and the floppy animation from AVBVFloppy in assets/machine.js. Add every package and hook to the editor/wizard list so none are forgotten.
+        The Warez library is a hidden Layr page, not a public tool. The Warez floppy sits on the Layr tool bar only. It plays the floppy read and opens the Layr DOS window that lists the Appz and Warez; the warez library entry and the console command cd //warez open warez.html. The page reads assets/warez-data.js (AVBV_WAREZ) through assets/warez.js. It lists 10 tool types and 20 invented packages. Each package has an empty download field and a hook name. Set download to the secret in-game download page path when it exists; the package detail button then opens it. The Layr DOS window runs from assets/warez-dos.js and the floppy animation from AVBVFloppy in assets/machine.js. Add every package and hook to the editor/wizard list so none are forgotten. The Layr card and the console command cd //tools/* print the coded door value Zhofrph - Hqf/Ghf Fdoleudwlrq Whvwhg & Zrunlqj. The Layr decoder at shift 3 turns it into the calibration line Welcome - Enc/Dec Calibration Tested & Working. Use it to test the Encoder and Decoder after each pass. Keep the value and the card in step.
       </div>
 
       <p><a href="./index.html#tools">&larr; Back to the tool bar</a> &middot; <a href="./disclosure.html">Disclosure</a></p>
@@ -113,18 +113,23 @@
 
     <aside class="side">
       <section class="card">
-        <h2 class="card__title">The Decoder</h2>
-        <p>Add the Decoder to the shortcuts, then press its number key, or click Decoder in the tray again. Paste a coded line into the Coded line box. Turn the wheel until the letters make words.</p>
+        <h2 class="card__title">WhoIs</h2>
+        <p>Add WhoIs here like any county tool. It takes the next free hotkey, or waits in the tray. The county desk order uses Help, WhoIs, Radio and News.</p>
       </section>
 
       <section class="card">
         <h2 class="card__title">The Radio</h2>
-        <p>Add the Radio to the shortcuts, then press its number key to tune in. Or click Radio in the tray again. A short tune box streams the video description first. The arrows move along the list of embeds. One embed sits on the list for now.</p>
+        <p>Add the Radio here, then press its hotkey number to tune in. A short tune box streams the video description first. The arrows move along the list of embeds. One embed sits on the list for now.</p>
       </section>
 
       <section class="card">
         <h2 class="card__title">The strip</h2>
-        <p>Click a widget on the front page to add it to the first free shortcut. Click a filled shortcut to remove it. Drag one shortcut onto another to swap them. Number keys 1 to 4 run a shortcut.</p>
+        <p>Add widgets here: the first four fill the hotkeys 1 to 4. Drag one filled hotkey onto another to swap them. Click a filled hotkey to clear it. Number keys 1 to 4 run the hotkey, or tap it as a hot bar on a touch screen. Extra widgets wait in the tray; click one to fill a free hotkey, or drag it onto a hotkey.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card__title">Layr tools</h2>
+        <p>The Encoder, the Decoder, the Radio and the Warez floppy are Layr tools. They sit on the Layr tool bar, not on this one.</p>
       </section>
 
       <section class="card">
@@ -161,7 +166,7 @@
 </div>
 
 <!-- PC base. The monitor sits on this case. The badge brands the machine.
-     Drag the Warez floppy from the tool bar to the disc drive, or click it.
+     The county desk has no floppy tool. The Layr tool bar holds the Warez floppy.
      The power button shuts down to shutdown.html and powers up from there. -->
 <div class="pcbase" data-pcbase>
   <div class="pcbase__front">

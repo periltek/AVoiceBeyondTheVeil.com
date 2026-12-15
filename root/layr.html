@@ -80,6 +80,33 @@
         </nav>
       </header>
 
+      <!-- Layr tool bar. The Curator side of the system. It works like the county
+           bar: a hotkey strip of four places on keys 1 to 4 with a hot bar for
+           mobile, and a tray of Layr tools from assets/widgets.js (LAYR_WIDGETS):
+           NNV, Encoder, Decoder, Radio, Tuner, Indexer, Tracewatch, Wire, Beacon
+           and Ledger. The Warez floppy sits here only. Its click and the PC base
+           drive open the Warez DOS panel. There is no door on this bar. -->
+      <div class="toolbar" id="tools" data-desk="layr">
+        <div class="wrap toolbar__in">
+          <span class="toolbar__tag">LAYR <b>/ tools</b></span>
+          <span class="toolbar__note" title="Assign tools to number keys 1 to 4 on a keyboard. On a phone or tablet this strip is a floating hot bar.">
+            <span>Hotkeys <b>1&ndash;4</b></span>
+            <span>Hot bar &middot; mobile</span>
+          </span>
+          <div class="toolbar__dock" role="group" aria-label="Hotkeys 1 to 4">
+            <div class="slot" data-slot="0" role="button" tabindex="0" aria-label="Shortcut 1, empty"><kbd class="slot__key">1</kbd><span class="slot__name" data-slot-label>&mdash;</span></div>
+            <div class="slot" data-slot="1" role="button" tabindex="0" aria-label="Shortcut 2, empty"><kbd class="slot__key">2</kbd><span class="slot__name" data-slot-label>&mdash;</span></div>
+            <div class="slot" data-slot="2" role="button" tabindex="0" aria-label="Shortcut 3, empty"><kbd class="slot__key">3</kbd><span class="slot__name" data-slot-label>&mdash;</span></div>
+            <div class="slot" data-slot="3" role="button" tabindex="0" aria-label="Shortcut 4, empty"><kbd class="slot__key">4</kbd><span class="slot__name" data-slot-label>&mdash;</span></div>
+          </div>
+          <button class="tool tool--floppy" type="button" draggable="true" data-warez aria-pressed="false" title="Warez: click to read the disk and open the Warez DOS window, or drag it to the disc drive." aria-label="Warez floppy disk. Opens the Layr Warez DOS window.">
+            <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h13l3 3v15H4z"/><path d="M8 3v6h8V3"/><path d="M7 14h10v6H7z"/></svg>
+            <span class="tool__name">Warez</span>
+          </button>
+          <div class="toolbar__tray" role="group" aria-label="Layr tools" data-tray></div>
+        </div>
+      </div>
+
       <main class="wrap">
         <div class="layout">
           <div class="main">
@@ -103,7 +130,7 @@
               <section class="card">
                 <h2 class="card__title">Field notes</h2>
                 <ul>
-                  <li>The office works in one order: ask for help first, decode the answer, read the news, then take up the tools.</li>
+                  <li>The county desk works in one order: ask for help first, check who is on the line, tune the radio, then read the news.</li>
                   <li>A tow ticket that the office does not issue is still a tow ticket the office filed.</li>
                   <li>Compare the header date with the notice date. One page is always older.</li>
                   <li>A name that changed holder keeps both dates. The gap is the story.</li>
@@ -123,6 +150,12 @@
                     <button class="ntool" type="button" data-open-tool="encoder">
                       <span class="ntool__name">encoder <span class="tag">kept in the Layr</span></span>
                       <span class="ntool__what">Write a coded line for the decoder, then copy it into a video description.</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button class="ntool" type="button" data-open-tool="decoder">
+                      <span class="ntool__name">decoder <span class="tag">kept in the Layr</span></span>
+                      <span class="ntool__what">Reads a line that was shifted along the alphabet. Turn the wheel until the letters make words.</span>
                     </button>
                   </li>
                   <li>
@@ -149,18 +182,24 @@
               <p>The <b>PhiberWire</b> publishes here. It is the hacker newspaper, and the name is one word. Say "the Wire". It carries what the Curators print: a lead, a name, a file that did not survive the official record.</p>
               <p>The <b>Warez cache</b> hides here too. It is a backdoor the Curators installed inside the county's own records network. No outside host, no strange address. To the Records Office it looks like one more terminal on the floor, so there is nothing to suspect.</p>
               <p>Hints for the current chapter, a tools panel that starts the desktop programs, and the steps for the beta. The node keeps a record of what a player reads, so a hint can arrive before it is needed.</p>
-              <p>Some of this runs now. The tools list starts the network node viewer, the encoder, the hidden warez cache and the warez library page. The console above answers the command list: <span class="mono">ls</span> lists the paths, and <span class="mono">cd</span> opens a page or starts a tool. Try <span class="mono">cd //article</span> or <span class="mono">cd //tools/warez</span>. The rest arrives with the episodes.</p>
+              <p>Some of this runs now. The Layr tool bar starts the network node viewer, the encoder, the decoder, the radio and the hidden warez cache. The warez library page sits behind the cache. The console above answers the command list: <span class="mono">ls</span> lists the paths, and <span class="mono">cd</span> opens a page or starts a tool. Try <span class="mono">cd //article</span> or <span class="mono">cd //tools/warez</span>. The rest arrives with the episodes.</p>
             </div>
 
             <div class="notice-box">
               <strong>For the build, not for players</strong>
-              This is the twelfth page type. The tool bar on the front page opens it. The strip is a shortcut list on number keys 1 to 4: add or remove shortcuts, or drag one onto another to swap them. When the four shortcuts hold the order the field notes give, the door tool appears. Remove one, and the door goes. Put the order back, and the door returns. The Layr key is kept in the browser for four weeks. The shortcut list is kept under <span class="mono">avbv.bar.slots.v1</span>. Change the order in <span class="mono">assets/layr.js</span> (the <span class="mono">ORDER</span> list) and in the field notes. The widget list lives in <span class="mono">assets/widgets.js</span>, and <span class="mono">toolbar-options.html</span> chooses which widgets sit in the tray. The encoder is a Layr tool, so it stays off the tool bar. The radio embed list lives in <span class="mono">assets/widgets.js</span> (the <span class="mono">RADIO</span> list); it loads only while the radio panel is open. The map in the nnv comes from <span class="mono">assets/nnv-data.js</span>: add a node or a stitch there, and the viewer follows. The console paths live in <span class="mono">assets/layr.js</span>. The Layr warez tool panel lives in this page and runs from <span class="mono">assets/warez-dos.js</span> with data from <span class="mono">assets/warez-data.js</span>. It plays the base floppy read through <span class="mono">AVBVFloppy</span> in <span class="mono">assets/machine.js</span>, then lists Appz and Warez as DOS output. The warez library entry opens the hidden page <span class="mono">warez.html</span>. Change both together. The boot text is the <span class="mono">LAYR_BOOT</span> list in <span class="mono">assets/layr.js</span>. The radio tune text is the <span class="mono">desc</span> lines in <span class="mono">assets/widgets.js</span>. The transitions switch lives in <span class="mono">assets/fx.js</span> under <span class="mono">avbv.fx.v1</span>; it is on the Tool bar options page. That switch also controls the CRT tube page change: <span class="mono">crt-tube-in</span> and <span class="mono">crt-tube-out</span> in <span class="mono">assets/site.css</span>, with link handling and <span class="mono">navigate()</span> in <span class="mono">assets/fx.js</span>. The retro monitor skin (bezel, curved glass, scanlines, SVG filters) lives in <span class="mono">assets/site.css</span> under THE LAYR (now <span class="mono">body.page--crt</span>) and in the <span class="mono">.crt</span> layers of every page; the filters are the <span class="mono">crt-defs</span> SVG at the top. The Tools widget opens the <span class="mono">TOOLS</span> list in <span class="mono">assets/widgets.js</span>: Vehicle Registry, WhoIs, Archive, Inbox and two Steganography placeholder links. Add the two placeholder links to the editor/wizard list so they are replaced with real tools later.
+              This is the twelfth page type. The county tool bar on the front page opens it. All county widgets start removed from the tool bar. <span class="mono">toolbar-options.html</span> adds them: the first four added fill hotkeys 1 to 4, and later ones wait in the tray. The county strip is a hotkey list on number keys 1 to 4, with a floating hot bar on mobile: drag one filled hotkey onto another to swap them. When the four hotkeys hold the county order, Help, WhoIs, Radio and News, the door tool appears. Remove one, and the door goes. Put the order back, and the door returns. The Layr key is kept in the browser for four weeks. The county hotkey strip is kept under <span class="mono">avbv.bar.slots.v3</span>. Change the order in <span class="mono">assets/layr.js</span> (the <span class="mono">ORDER</span> list) and in the field notes. The county widget list lives in <span class="mono">assets/widgets.js</span> (COUNTY_WIDGETS, with an empty DEFAULTS), and <span class="mono">toolbar-options.html</span> chooses which county widgets sit on the bar. This page has its own Layr tool bar, drawn from LAYR_WIDGETS in the same file; it holds the NNV, the Encoder, the Decoder, the Radio and the placeholder Curator tools. The Warez floppy sits on the Layr bar only. Its click and the PC base drive open the Warez DOS panel. The Layr hotkey strip is kept under <span class="mono">avbv.bar.slots.layr.v1</span>. The coded door value sits in the card on the right and in the console under <span class="mono">cd //tools/*</span>. Decode it with the Layr decoder. The radio embed list lives in <span class="mono">assets/widgets.js</span> (the <span class="mono">RADIO</span> list); it loads only while the radio panel is open. The map in the nnv comes from <span class="mono">assets/nnv-data.js</span>: add a node or a stitch there, and the viewer follows. The console paths live in <span class="mono">assets/layr.js</span>. The Layr warez tool panel lives in this page and runs from <span class="mono">assets/warez-dos.js</span> with data from <span class="mono">assets/warez-data.js</span>. It plays the base floppy read through <span class="mono">AVBVFloppy</span> in <span class="mono">assets/machine.js</span>, then lists Appz and Warez as DOS output. The warez library entry opens the hidden page <span class="mono">warez.html</span>. Change both together. The boot text is the <span class="mono">LAYR_BOOT</span> list in <span class="mono">assets/layr.js</span>. The radio tune text is the <span class="mono">desc</span> lines in <span class="mono">assets/widgets.js</span>. The transitions switch lives in <span class="mono">assets/fx.js</span> under <span class="mono">avbv.fx.v1</span>; it is on the Tool bar options page. That switch also controls the CRT tube page change: <span class="mono">crt-tube-in</span> and <span class="mono">crt-tube-out</span> in <span class="mono">assets/site.css</span>, with link handling and <span class="mono">navigate()</span> in <span class="mono">assets/fx.js</span>. The retro monitor skin (bezel, curved glass, scanlines, SVG filters) lives in <span class="mono">assets/site.css</span> under THE LAYR (now <span class="mono">body.page--crt</span>) and in the <span class="mono">.crt</span> layers of every page; the filters are the <span class="mono">crt-defs</span> SVG at the top. The Tools widget opens the <span class="mono">TOOLS</span> list in <span class="mono">assets/widgets.js</span>: Vehicle Registry, WhoIs, Archive, Inbox and two Steganography placeholder links. Add the two placeholder links to the editor/wizard list so they are replaced with real tools later.
             </div>
 
             <p><a href="./index.html#tools">&larr; Back to the front page</a> &middot; <a href="./disclosure.html">Disclosure</a></p>
           </div>
 
           <aside class="side">
+            <section class="card">
+              <h2 class="card__title">Inside the door</h2>
+              <p class="mono" style="font-size:12px;color:var(--accent)">Zhofrph - Hqf/Ghf Fdoleudwlrq Whvwhg &amp; Zrunlqj</p>
+              <p>One coded line came with the backdoor. The Layr decoder reads it. Turn the wheel until it makes words.</p>
+            </section>
+
             <section class="card">
               <h2 class="card__title">Node state</h2>
               <dl class="kv">
@@ -199,6 +238,53 @@
 
     <!-- Layr tool panels. They sit on the glass, above the scrolling page and
          under the scanline, glass and vignette layers. -->
+    <!-- Radio panel. Same list as the county radio. The embed list lives in
+         assets/widgets.js (RADIO). The frame loads only while the panel is open. -->
+    <section class="wpanel" data-panel="radio" data-boot="1" hidden aria-label="Radio">
+      <div class="wpanel__bar">
+        <span>Radio &middot; LAYR</span>
+        <button class="wpanel__close" type="button" data-panel-close>Close</button>
+      </div>
+      <div class="wpanel__body">
+        <div class="radio__screen">
+          <iframe class="radio__frame" data-radio-frame title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="radio__row">
+          <button class="wheel__btn" type="button" data-radio-step="-1" aria-label="Previous embed" title="Previous embed">&larr;</button>
+          <button class="wheel__btn" type="button" data-radio-step="1" aria-label="Next embed" title="Next embed">&rarr;</button>
+          <span class="radio__now" data-radio-now role="status"></span>
+          <span class="wheel__out" data-radio-count></span>
+        </div>
+        <p class="wpanel__hint">Spit on It is the first track on the channel. More tracks join the list with each chapter. The arrows move along the list.</p>
+      </div>
+    </section>
+
+    <!-- Decoder panel. The Decoder is a Layr tool. The county desk does not
+         carry it. Paste a coded line and turn the wheel until it reads. -->
+    <section class="wpanel" data-panel="decoder" data-cipher="decode" hidden aria-label="Decoder">
+      <div class="wpanel__bar">
+        <span>Decoder &middot; letter shift</span>
+        <button class="wpanel__close" type="button" data-panel-close>Close</button>
+      </div>
+      <div class="wpanel__body">
+        <label class="wpanel__label" for="decoder-in">Coded line</label>
+        <textarea class="wpanel__field" id="decoder-in" rows="3" spellcheck="false" autocomplete="off" placeholder="Paste the door value, or a line from a video description." data-cipher-in></textarea>
+        <div class="wheel" role="group" aria-label="Shift">
+          <button class="wheel__btn" type="button" data-step="-1" aria-label="Shift back one place">&larr;</button>
+          <input class="wheel__range" type="range" min="0" max="25" step="1" value="0" data-cipher-shift aria-label="Shift, 0 to 25">
+          <button class="wheel__btn" type="button" data-step="1" aria-label="Shift on one place">&rarr;</button>
+          <span class="wheel__out" data-shift-out>Shift 0</span>
+        </div>
+        <p class="wpanel__label" id="decoder-out-label">Plain line</p>
+        <div class="wpanel__field wpanel__field--out" id="decoder-out" aria-labelledby="decoder-out-label" data-cipher-out></div>
+        <p class="wpanel__hint">Each letter moves along the alphabet by the shift. The wheel has 26 places. Shift 0 leaves the line as written.</p>
+        <div class="wpanel__acts">
+          <button class="wpanel__btn" type="button" data-copy>Copy plain line</button>
+          <span class="wpanel__note" data-cipher-status role="status"></span>
+        </div>
+      </div>
+    </section>
+
     <section class="wpanel" data-panel="encoder" data-cipher="encode" hidden aria-label="Encoder">
       <div class="wpanel__bar">
         <span>Encoder &middot; letter shift</span>
@@ -267,7 +353,7 @@
 </div>
 
 <!-- PC base. The monitor sits on this case. The badge brands the machine.
-     Drag the Warez floppy from the tool bar to the disc drive, or click it.
+     Drag the Warez floppy from the Layr tool bar to the disc drive, or click it.
      The power button shuts down to shutdown.html and powers up from there. -->
 <div class="pcbase" data-pcbase>
   <div class="pcbase__front">

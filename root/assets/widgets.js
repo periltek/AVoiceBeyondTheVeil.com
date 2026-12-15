@@ -1,20 +1,28 @@
-// The tool bar widgets, the Tool bar options page, and the two working tools.
-// One list defines every widget. The front page tray and the options page both
-// read that list. The choice stays in this browser. Nothing is sent anywhere.
+// The county and Layr tool bars, the Tool bar options page, and the working tools.
+// COUNTY_WIDGETS defines the county desk bar: the front page tray and the options
+// page read that list. LAYR_WIDGETS defines the Layr bar on layr.html. The choice
+// stays in this browser. Nothing is sent anywhere.
 
 (function () {
-  var KEY = "avbv.bar.v1";
-  var DEFAULTS = ["radio", "news", "tools", "help", "decoder"];
+  var KEY = "avbv.bar.v3";
+  var SLOTS_KEY = "avbv.bar.slots.v3";
+  var LAYR_SLOTS_KEY = "avbv.bar.slots.layr.v1";
+  var SLOT_COUNT = 4;
+  var DEFAULTS = [];
 
-  // state: "works now" opens a tool panel. "at launch" is a placeholder.
-  // tool: true means the widget opens a tool panel instead of fitting the strip.
-  // secret: true keeps the widget off the public tool bar and the options page.
-  // The Encoder lives in the Layr, so it carries the secret flag.
-  var WIDGETS = [
+  // Each side of the system has its own tool bar.
+  // COUNTY_WIDGETS: the Kessler County desk. The options page reads this list.
+  // All county widgets start removed from the tool bar. The options page adds
+  // them: the first four added fill hotkeys 1 to 4, and later ones wait in the
+  // tray. LAYR_WIDGETS: the Curator tools. The Layr page shows all of them.
+  // state: "works now" opens a tool panel or a page. "at launch" is a placeholder.
+  // tool: true means the widget opens a tool panel. It can still hold a hotkey.
+  // href: the widget opens its page when its hotkey runs.
+  var COUNTY_WIDGETS = [
     {
-      id: "radio", name: "Radio", state: "works now",
-      what: "Plays the soundtrack from the channel. Spit on It is the first track. Use the arrows to move along the list.",
-      img: "./assets/img/radio-frame.png",
+      id: "help", name: "Help", state: "at launch",
+      what: "How to play, command examples, and short guides written as news reports.",
+      icon: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.8 2.8 0 1 1 3.9 2.5c-.8.4-1.3 1-1.3 1.9"/><path d="M12 17.2h.01"/>',
     },
     {
       id: "news", name: "News", state: "at launch",
@@ -22,24 +30,57 @@
       icon: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8 M8 13h8 M8 17h5"/>',
     },
     {
-      id: "tools", name: "Tools", state: "works now",
+      id: "radio", name: "Radio", state: "works now",
+      what: "Plays the soundtrack from the channel. Spit on It is the first track. Use the arrows to move along the list.",
+      img: "./assets/img/radio-frame.png",
+    },
+    {
+      id: "tools", name: "Tools", state: "works now", tool: true,
       what: "Opens the tools list: Vehicle Registry, WhoIs, Archive, Inbox and the Steganography tools.",
       icon: '<path d="M4 6h16v12H4z"/><path d="M7 10l2 2-2 2 M11 14h4"/>',
     },
     {
-      id: "help", name: "Help", state: "at launch",
-      what: "How to play, command examples, and short guides written as news reports.",
-      icon: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.8 2.8 0 1 1 3.9 2.5c-.8.4-1.3 1-1.3 1.9"/><path d="M12 17.2h.01"/>',
+      id: "inbox", name: "Inbox", state: "works now", href: "./notice.html",
+      what: "Reads notices from the office. This replaces the Notices title only.",
+      icon: '<path d="M4 5h16v14H4z"/><path d="M4 13h5l1.2 2h3.6L15 13h5"/>',
     },
     {
-      id: "decoder", name: "Decoder", state: "works now",
-      what: "Reads a line that was shifted along the alphabet. Paste a coded line from a video description, then turn the wheel until the letters make words.",
+      id: "vehicle-registry", name: "Veh. Registry", state: "works now", href: "./registry.html",
+      what: "Looks up a vehicle by VIN or plate in the August extract.",
+      icon: '<path d="M4 14l1.6-4.2A2 2 0 0 1 7.5 8h9a2 2 0 0 1 1.9 1.8L20 14v4h-2v-2H6v2H4z"/><circle cx="7.5" cy="14" r="1"/><circle cx="16.5" cy="14" r="1"/>',
+    },
+    {
+      id: "whois", name: "WhoIs", state: "works now", href: "./whois.html",
+      what: "Looks up who holds a name on the invented web.",
+      icon: '<circle cx="12" cy="12" r="9"/><path d="M3.5 12h17 M12 3.5c2.5 2.4 3.8 5.2 3.8 8.5S14.5 18.1 12 20.5c-2.5-2.4-3.8-5.2-3.8-8.5S9.5 5.9 12 3.5z"/>',
+    },
+    {
+      id: "archive", name: "Archive", state: "works now", href: "./archive.html",
+      what: "Lists everything the office has published, newest first.",
+      icon: '<path d="M4 5h16v4H4z"/><path d="M6 9v10h12V9"/><path d="M10 13h4"/>',
+    },
+  ];
+
+  var LAYR_WIDGETS = [
+    {
+      id: "nnv", name: "NNV", state: "works now", tool: true,
+      what: "Network node viewer. Explore the static world as it is built: every node, and every stitch between them.",
+      icon: '<circle cx="6" cy="7" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="12" cy="17" r="2"/><path d="M8 7h8 M7 9l4 6 M17 9l-4 6"/>',
+    },
+    {
+      id: "encoder", name: "Encoder", state: "works now", tool: true,
+      what: "Writes a line for the decoder. Type a message, turn the wheel, then copy the coded line into a video description.",
+      icon: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+    },
+    {
+      id: "decoder", name: "Decoder", state: "works now", tool: true,
+      what: "Reads a line that was shifted along the alphabet. Paste a coded line, then turn the wheel until the letters make words.",
       icon: '<circle cx="8" cy="12" r="3.4"/><path d="M11.4 12H21"/><path d="M17 12v4"/><path d="M20 12v3"/>',
     },
     {
-      id: "encoder", name: "Encoder", state: "works now", tool: true, secret: true,
-      what: "Writes a line for the decoder. Type a message, turn the wheel, then copy the coded line into a video description.",
-      icon: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+      id: "radio", name: "Radio", state: "works now",
+      what: "Plays the soundtrack from the channel. Spit on It is the first track. Use the arrows to move along the list.",
+      img: "./assets/img/radio-frame.png",
     },
     {
       id: "tuner", name: "Tuner", state: "at launch",
@@ -72,6 +113,11 @@
       icon: '<path d="M4 5h16v14H4z"/><path d="M9 5v14"/><path d="M4 10h16"/>',
     },
   ];
+
+  function deskSide() {
+    var bar = document.querySelector("[data-desk]");
+    return bar && bar.dataset.desk === "layr" ? "layr" : "county";
+  }
 
   // The tools list opened by the Tools widget. The site tools open their pages.
   // The two Steganography entries are placeholder promotional links for now: one
@@ -122,7 +168,7 @@
   ].concat(STEG_PLACEHOLDERS);
 
   function widget(id) {
-    for (var i = 0; i < WIDGETS.length; i++) if (WIDGETS[i].id === id) return WIDGETS[i];
+    for (var i = 0; i < COUNTY_WIDGETS.length; i++) if (COUNTY_WIDGETS[i].id === id) return COUNTY_WIDGETS[i];
     return null;
   }
 
@@ -135,7 +181,7 @@
       var out = [];
       list.forEach(function (id) {
         var w = widget(id);
-        if (w && !w.secret && out.indexOf(id) === -1) out.push(id);
+        if (w && out.indexOf(id) === -1) out.push(id);
       });
       return out;
     } catch (e) {
@@ -146,6 +192,31 @@
   function store(list) {
     try {
       localStorage.setItem(KEY, JSON.stringify(list));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function readSlots(key) {
+    var out = new Array(SLOT_COUNT).fill(null);
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return out;
+      var list = JSON.parse(raw);
+      if (!Array.isArray(list)) return out;
+      list.slice(0, SLOT_COUNT).forEach(function (id, i) {
+        if (typeof id === "string" && out.indexOf(id) === -1) out[i] = id;
+      });
+      return out;
+    } catch (e) {
+      return out;
+    }
+  }
+
+  function writeSlots(key, list) {
+    try {
+      localStorage.setItem(key, JSON.stringify(list));
       return true;
     } catch (e) {
       return false;
@@ -164,31 +235,37 @@
     Array.prototype.forEach.call(list, fn);
   }
 
-  // ------------------------------------------------------------- front page
+  // ------------------------------------------------------------- tool bar tray
   function renderTray() {
     var tray = document.querySelector("[data-tray]");
     if (!tray) return;
-    var on = load();
+    var side = deskSide();
+    var list = side === "layr" ? LAYR_WIDGETS : COUNTY_WIDGETS;
+    var on = side === "layr" ? null : load();
+    var slots = readSlots(side === "layr" ? LAYR_SLOTS_KEY : SLOTS_KEY);
     tray.textContent = "";
-    WIDGETS.forEach(function (w) {
-      if (w.secret || on.indexOf(w.id) === -1) return;
+    list.forEach(function (w) {
+      if (side !== "layr" && on.indexOf(w.id) === -1) return;
       var b = document.createElement("button");
       b.className = "tool";
       b.type = "button";
       b.dataset.key = w.id;
       b.dataset.label = w.name;
+      if (w.href) b.dataset.href = w.href;
       if (w.tool) {
         b.dataset.tool = "1";
+        if (w.state === "works now") b.dataset.works = "1";
         b.setAttribute("aria-expanded", "false");
         b.title = w.name + ": click to open the tool.";
       } else {
         b.setAttribute("aria-pressed", "false");
         b.setAttribute("draggable", "true");
         if (w.state === "works now") b.dataset.works = "1";
-        b.title = w.name + ": click to fit into the strip.";
+        b.title = w.name + (side === "layr" ? ": click to fit into the strip." : ": click to fit into the county strip.");
       }
       b.innerHTML = iconHtml(w) + '<span class="tool__name"></span>';
       b.querySelector(".tool__name").textContent = w.name;
+      if (slots.indexOf(w.id) !== -1) b.hidden = true;
       tray.appendChild(b);
     });
   }
@@ -245,7 +322,7 @@
 
     function draw() {
       var on = load();
-      var shown = WIDGETS.filter(function (w) { return !w.secret; });
+      var shown = COUNTY_WIDGETS;
       list.textContent = "";
       shown.forEach(function (w) {
         var isOn = on.indexOf(w.id) !== -1;
@@ -287,19 +364,42 @@
         li.appendChild(btn);
         list.appendChild(li);
       });
-      if (count) count.textContent = on.length + " of " + shown.length + " widgets sit on your tool bar.";
+      if (count) count.textContent = on.length + " of " + shown.length + " county widgets sit on your tool bar.";
     }
 
     function toggle(w) {
       var on = load();
       var at = on.indexOf(w.id);
-      if (at === -1) on.push(w.id);
-      else on.splice(at, 1);
-      var saved = store(on);
+      var slots = readSlots(SLOTS_KEY);
+      var where = "";
+      var saved = false;
+      if (at === -1) {
+        on.push(w.id);
+        var free = slots.indexOf(null);
+        if (free !== -1) {
+          slots[free] = w.id;
+          where = "hotkey " + (free + 1);
+        } else {
+          where = "the tray";
+        }
+        saved = writeSlots(SLOTS_KEY, slots) && store(on);
+      } else {
+        on.splice(at, 1);
+        var wasAt = -1;
+        for (var i = 0; i < slots.length; i++) {
+          if (slots[i] === w.id) {
+            slots[i] = null;
+            wasAt = i;
+          }
+        }
+        where = wasAt !== -1 ? "hotkey " + (wasAt + 1) : "the tool bar";
+        var slotsOk = writeSlots(SLOTS_KEY, slots);
+        saved = store(on) && slotsOk;
+      }
       draw();
       if (msg) {
         msg.textContent =
-          (at === -1 ? w.name + " added to your tool bar." : w.name + " removed from your tool bar.") +
+          (at === -1 ? w.name + " added to " + where + "." : w.name + " removed from " + where + ".") +
           (saved ? " The front page shows it the next time it loads." : " This browser blocks storage, so the change lasts for this visit only.");
       }
       var again = list.querySelector('[data-add="' + w.id + '"]');
@@ -318,9 +418,15 @@
     // Panels are fixed inside .crt, so measure the bar against the CRT screen.
     var crt = document.querySelector(".crt");
     var box = crt ? crt.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
-    var top = bar.getBoundingClientRect().bottom - box.top + 8;
-    top = Math.max(8, Math.min(top, box.bottom - box.top - 140));
+    var height = box.bottom - box.top;
+    var below = bar.getBoundingClientRect().bottom - box.top + 8;
+    // On a short screen the tool bar sits near the bottom of the glass.
+    // Put the panel at the top of the glass instead, so the wheel and the
+    // output stay inside the screen. A long panel scrolls inside its body.
+    var top = height - below < 260 ? 10 : below;
+    top = Math.max(6, Math.min(top, height - 120));
     panel.style.top = top + "px";
+    panel.style.maxHeight = Math.max(120, height - top - 36) + "px";
   }
 
   function setExpanded(key, isOpen) {

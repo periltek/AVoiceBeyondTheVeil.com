@@ -1,21 +1,26 @@
-// The tool bar, the Layr, and the Layr console.
-// The strip is a shortcut list: four places, number keys 1 to 4.
-// The door shows while the four shortcuts hold the right order. Remove one,
-// and the door goes. Put the order back, and the door returns.
-// Tool widgets open their own panel. The Layr key is kept in this browser
-// for four weeks, the same as the fiction answer. Nothing is sent anywhere.
+// The county tool bar, the Layr tool bar, the Layr, and the Layr console.
+// Each tool bar has a hotkey strip: four places, number keys 1 to 4. On mobile
+// the same strip is a floating hot bar.
+// County desk: every county tool starts removed. The first four added fill the
+// hotkeys. The door shows while the four hotkeys hold the county order
+// (Help, WhoIs, Radio, News). Remove one, and the door goes. Put the order
+// back, and the door returns. Drag a filled hotkey onto another to swap them.
+// Layr desk: the Layr has its own bar of Curator tools and no door.
+// Tool widgets open their own panel. Page widgets open their page.
+// The Layr key is kept in this browser for four weeks. Nothing is sent anywhere.
 
 (function () {
   var KEY = "avbv.layr.v2";
-  var SLOTS_KEY = "avbv.bar.slots.v1";
-  var ORDER = ["help", "decoder", "news", "tools"];
+  var SLOTS_KEY = "avbv.bar.slots.v3";
+  var LAYR_SLOTS_KEY = "avbv.bar.slots.layr.v1";
+  var ORDER = ["help", "whois", "radio", "news"];
   // Boot text for the Layr window. One line each, printed in order.
   var LAYR_BOOT = [
     "KESSLER COUNTY RECORDS OFFICE",
     "AVBTV TERMINAL // NODE 04",
     "system check ........ ok",
     "letter shift wheel .. 26 places",
-    "shortcut list ....... loaded",
+    "hotkey list ......... loaded",
     "node map ............ 8 nodes, 16 stitches",
     "console ............. // paths live",
     "mounting //layr .....",
@@ -43,24 +48,29 @@
     }
   }
 
+  var bar = document.querySelector("[data-desk]");
+
   if (page === "layr.html") {
     if (!unlocked()) {
       location.replace("./index.html#tools");
       return;
     }
+    if (bar) wireBar();
     wireConsole();
     if (window.AVBVFX && window.AVBVFX.on()) window.AVBVFX.page(LAYR_BOOT);
     return;
   }
 
-  var bar = document.querySelector("[data-desk]");
   if (!bar) return;
   wireBar();
 
   function wireBar() {
+    var desk = bar.dataset.desk === "layr" ? "layr" : "county";
+    var isCounty = desk === "county";
+    var slotsKey = isCounty ? SLOTS_KEY : LAYR_SLOTS_KEY;
     var tools = Array.prototype.slice.call(document.querySelectorAll("[data-key]"));
     var slotEls = Array.prototype.slice.call(document.querySelectorAll("[data-slot]"));
-    var door = document.querySelector("[data-door]");
+    var door = isCounty ? document.querySelector("[data-door]") : null;
     var toast = document.querySelector("[data-toast]");
     var slots = new Array(ORDER.length).fill(null);
     var doorShown = false;
@@ -72,19 +82,18 @@
       return null;
     }
 
-    // A shortcut can hold any widget on the tray, except a tool widget.
+    // A hotkey can hold any widget on the tray, including a tool widget.
     function allowed(id) {
-      var t = byKey(id);
-      return !!t && t.dataset.tool !== "1";
+      return !!byKey(id);
     }
 
-    // The last shortcut list stays in this browser. An older solver keeps the door.
+    // The last hotkey list stays in this browser. An older solver keeps the door.
     function loadSlots() {
       var out = new Array(ORDER.length).fill(null);
       var raw = null;
       var list = null;
       try {
-        raw = localStorage.getItem(SLOTS_KEY);
+        raw = localStorage.getItem(slotsKey);
       } catch (e) {
         raw = null;
       }
@@ -94,7 +103,7 @@
         } catch (e) {
           list = null;
         }
-      } else if (unlocked()) {
+      } else if (isCounty && unlocked()) {
         list = ORDER.slice();
       }
       if (Array.isArray(list)) {
@@ -107,7 +116,7 @@
 
     function saveSlots() {
       try {
-        localStorage.setItem(SLOTS_KEY, JSON.stringify(slots));
+        localStorage.setItem(slotsKey, JSON.stringify(slots));
       } catch (e) {
         // Storage blocked: the shortcuts last for this visit only.
       }
@@ -121,6 +130,25 @@
       sayTimer = setTimeout(function () {
         toast.classList.remove("is-show");
       }, 2600);
+    }
+
+    function go(url) {
+      if (window.AVBVFX && window.AVBVFX.navigate) window.AVBVFX.navigate(url);
+      else location.href = url;
+    }
+
+    // Run a widget: a page widget opens its page, a tool opens its panel.
+    function run(t) {
+      if (!t) return false;
+      if (t.dataset.href) {
+        go(t.dataset.href);
+        return true;
+      }
+      if (t.dataset.works === "1" && window.AVBVWidgets) {
+        window.AVBVWidgets.toggle(t.dataset.key);
+        return true;
+      }
+      return false;
     }
 
     // Pressing a number key 1 to 4 runs the shortcut in that place.
@@ -137,39 +165,33 @@
 
       var key = slots[i];
       if (!key) {
-        say("Shortcut " + (i + 1) + " is empty.");
+        say("Hotkey " + (i + 1) + " is empty.");
         return;
       }
-      // A shortcut for a widget that works now opens its panel.
+      // A hotkey for a widget that works now opens its panel or its page.
       var t = byKey(key);
-      if (t && t.dataset.works === "1" && window.AVBVWidgets) {
-        window.AVBVWidgets.toggle(key);
-        return;
-      }
+      if (run(t)) return;
       say(label(key) + " is not fitted in this build. It arrives at launch.");
     }
 
     tools.forEach(function (t) {
       t.addEventListener("click", function () {
-        // A tool widget opens its panel. Other widgets go on the shortcut list.
+        // A tool widget opens its panel from the tray. Other widgets go on a hotkey.
         if (t.dataset.tool === "1") {
           if (window.AVBVWidgets) window.AVBVWidgets.toggle(t.dataset.key);
           return;
         }
         var at = slots.indexOf(t.dataset.key);
         if (at !== -1) {
-          // A fitted widget that works now opens its panel from the tray.
-          if (t.dataset.works === "1" && window.AVBVWidgets) {
-            window.AVBVWidgets.toggle(t.dataset.key);
-            return;
-          }
+          // A widget in a hotkey that works now opens its panel or page.
+          if (run(t)) return;
           slots[at] = null;
           render();
           return;
         }
         var free = slots.indexOf(null);
         if (free === -1) {
-          say("The shortcut list is full.");
+          say("The hotkey strip is full.");
           return;
         }
         slots[free] = t.dataset.key;
@@ -177,10 +199,6 @@
       });
 
       t.addEventListener("dragstart", function (ev) {
-        if (t.dataset.tool === "1") {
-          ev.preventDefault();
-          return;
-        }
         ev.dataTransfer.setData("text/plain", t.dataset.key);
         ev.dataTransfer.effectAllowed = "move";
       });
@@ -199,7 +217,7 @@
         el.click();
       });
 
-      // A filled shortcut can be dragged onto another place to swap the two.
+      // A filled hotkey can be dragged onto another place to swap the two.
       el.addEventListener("dragstart", function (ev) {
         if (!slots[i]) {
           ev.preventDefault();
@@ -261,29 +279,35 @@
         el.setAttribute("draggable", key ? "true" : "false");
         el.querySelector("[data-slot-label]").textContent = key ? label(key) : "—";
         el.setAttribute("aria-label", key
-          ? "Shortcut " + (i + 1) + ", " + label(key) + ". Press " + (i + 1) + " to run it, click to remove."
-          : "Shortcut " + (i + 1) + ", empty");
+          ? "Hotkey " + (i + 1) + ", " + label(key) + ". Press " + (i + 1) + " to run it, click to remove."
+          : "Hotkey " + (i + 1) + ", empty");
         el.setAttribute("title", key
-          ? "Shortcut " + (i + 1) + ": " + label(key) + ". Press " + (i + 1) + " to run it. Drag to move. Click to remove."
-          : "Shortcut " + (i + 1) + ": empty");
+          ? "Hotkey " + (i + 1) + ": " + label(key) + ". Press " + (i + 1) + " to run it. Drag onto another hotkey to swap. Click to remove."
+          : "Hotkey " + (i + 1) + ": empty. Add a tool on the Tool bar options page.");
       });
 
       tools.forEach(function (t) {
-        if (t.dataset.tool === "1") return;
         var used = slots.indexOf(t.dataset.key) !== -1;
+        t.hidden = used;
         t.setAttribute("aria-pressed", used ? "true" : "false");
+        if (t.dataset.tool === "1") {
+          t.title = t.dataset.label + ": click to open the tool.";
+          return;
+        }
         t.title = used
           ? (t.dataset.works === "1"
             ? "Open " + label(t.dataset.key) + "."
-            : "Remove " + label(t.dataset.key) + " from the shortcuts.")
-          : label(t.dataset.key) + ": click to add to the shortcuts.";
+            : "Remove " + label(t.dataset.key) + " from the hotkeys.")
+          : label(t.dataset.key) + ": click to add to the hotkeys.";
       });
 
-      var match = slots.every(function (k, i) { return k === ORDER[i]; });
-      if (match && !doorShown) saveOpen();
-      doorShown = match;
-      if (door) door.hidden = !match;
-      bar.classList.toggle("is-open", match);
+      if (isCounty) {
+        var match = slots.every(function (k, i) { return k === ORDER[i]; });
+        if (match && !doorShown) saveOpen();
+        doorShown = match;
+        if (door) door.hidden = !match;
+        bar.classList.toggle("is-open", match);
+      }
       saveSlots();
     }
   }
@@ -321,17 +345,23 @@
     var NODE_TOOLS = [
       ["nnv", "view the static networks", true],
       ["encoder", "write a coded line for the decoder", true],
+      ["decoder", "read a line that was shifted along the alphabet", true],
       ["warez", "load the hidden warez cache on drive A", true],
+      ["radio", "play the soundtrack from the channel", true],
       ["tuner", "read a carrier on line 04", false],
       ["indexer", "search the public record", false],
       ["tracewatch", "watch an agent follow a line", false],
+      ["wire", "read the PhiberWire newspaper", false],
+      ["beacon", "mark the next drop on the channel", false],
+      ["ledger", "add up a public account", false],
     ];
     var SECRET = "All the tools in all the right places.";
+    var DOOR_VALUE = "Zhofrph - Hqf/Ghf Fdoleudwlrq Whvwhg & Zrunlqj";
     var cwd = "//";
     var hintAt = 0;
 
     var hints = [
-      "The office works in one order: ask for help first, decode the answer, read the news, then take up the tools.",
+      "The county desk works in one order: ask for help first, check who is on the line, tune the radio, then read the news.",
       "A tow ticket that the office does not issue is still a tow ticket the office filed.",
       "Compare the header date with the notice date. One page is always older.",
       "A name that changed holder keeps both dates. The gap is the story.",
@@ -467,15 +497,12 @@
       }
       if (target === "//tools/*") {
         line(SECRET, "secret");
-        line("The strip on the front page is the first lock. The map is the next.", "dim");
+        line("Door value: " + DOOR_VALUE, "secret");
+        line("The county strip is the first lock. The decoder is the next.", "dim");
         return;
       }
       if (target.indexOf("//tools/") === 0) {
         var name = target.slice(8);
-        if (name === "decoder") {
-          line("The decoder sits in the tool bar shortcuts on the front page. Type cd //index to go there.", "dim");
-          return;
-        }
         var t = toolEntry(name);
         if (!t) {
           line("No such tool on this node: " + target + ". Type ls //tools.", "bad");

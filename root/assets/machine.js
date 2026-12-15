@@ -1,7 +1,8 @@
 // The PC base under the monitor.
 // On first arrival the PC boots inside the tube. The power button shuts down
 // to shutdown.html, and its power button powers the site back up.
-// The Warez floppy tool on the front page tool bar drops onto the disc drive.
+// The Warez floppy tool on the Layr tool bar drops onto the disc drive and opens
+// the Layr Warez DOS window. County pages have no floppy tool.
 // The Transitions switch controls the boot overlay. Nothing is sent anywhere.
 
 (function () {
@@ -126,9 +127,9 @@
   }
 
   // ------------------------------------------------------- Warez floppy drive
-  // Click or drop the floppy to read the disk and open the hidden Warez page.
-  // The Layr warez tool also calls window.AVBVFloppy.insert(cb) to play the read
-  // before it shows the DOS listing. Eject cancels a read.
+  // Click or drop the Layr floppy to read the disk and open the Layr Warez DOS
+  // window. The DOS tool also calls window.AVBVFloppy.insert(cb) to play the read
+  // before it shows the listing. Eject cancels a read.
   var floppy = document.querySelector("[data-warez]");
   var drive = document.querySelector("[data-floppy-drive]");
   var lcd = document.querySelector("[data-floppy-lcd]");
@@ -156,7 +157,7 @@
       floppy.setAttribute("aria-pressed", loaded ? "true" : "false");
       floppy.title = launching
         ? "Reading the Warez disk ..."
-        : "Warez: click to read the disk and open the hidden library, or drag it to the disc drive.";
+        : "Warez: click to read the disk and open the Warez DOS window, or drag it to the disc drive.";
     }
 
     function eject() {
@@ -205,9 +206,15 @@
       return reduced() || (window.AVBVFX && !window.AVBVFX.on());
     }
 
-    // Read the disk, then open the hidden Warez page.
+    // On the Layr, open the Warez DOS window. The window plays the read itself.
+    // Fallback: read the disk, then open the hidden Warez page.
     function launch() {
       if (!floppy || launching) return;
+      var panel = document.querySelector('[data-panel="warez"]');
+      if (panel && window.AVBVWidgets) {
+        if (panel.hidden) window.AVBVWidgets.toggle("warez");
+        return;
+      }
       eject();
       launching = true;
       setButton();

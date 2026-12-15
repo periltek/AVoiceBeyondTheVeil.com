@@ -15,3 +15,16 @@
 - The front page Warez floppy and the PC base drive now play the disk read and then open warez.html. The eject button cancels a read.
 - Add the Layr warez DOS panel: tapping warez plays the floppy read on the PC base, then lists the Appz and Warez like an old DOS directory. The prompt answers DIR, DIR APPZ, DIR WAREZ, TYPE <file>, CLS, VER, VOL and EXIT.
 - Backstory: the Curators installed the cache as a backdoor inside the county's own records network, under the Records Office's nose.
+- Hide the Warez floppy button on the main page. It is a Layr-only tool now.
+- Split the tool bars. The county tool bar on the front page holds the Kessler County desk tools: Help, News, Radio, Tools, Inbox, Veh. Registry, WhoIs and Archive. WhoIs is hidden from the tray by default and is the only county button not added by default; add it on the Tool bar options page.
+- Change the county tool bar password to Help, WhoIs, Radio, News. Update the office habit line, the field notes and the Layr console hint to match.
+- Add a Layr tool bar on layr.html, in the same form as the county bar: four shortcuts on number keys 1 to 4 and a tray of Layr tools (NNV, Encoder, Decoder, Radio, Tuner, Indexer, Tracewatch, Wire, Beacon, Ledger). Move the Decoder and its panel from the front page to the Layr, and add a Radio panel to the Layr.
+- Put the Warez floppy on the Layr tool bar. Its click and the PC base drive open the Layr Warez DOS panel. The warez library entry and the console cd //warez still open warez.html.
+- Add a coded door value to the Layr "Inside the door" card and to the console under cd //tools/*. The Layr Decoder turns it into the calibration line Welcome - Enc/Dec Calibration Tested & Working. Use it to test the Encoder and Decoder. The later story hint waits for a future pass. Add this to the editor/wizard list so the value stays in step with the card.
+- Update the Tool bar options page, glossary, README and build notes for the two tool bars, the new county order and the door value.
+- Make every county tool start removed from the tool bar, so the default county bar shows only the four empty hotkeys and Options. Adding a tool on the options page fills the first free hotkey (1 to 4); more tools wait in the tray. Removing a tool clears its hotkey. Tools in a hotkey are hidden from the tray on both bars.
+- Drag one filled hotkey onto another to swap them. Click a filled hotkey to clear it. Tool widgets can also hold a hotkey now.
+- Add a hotkey / mobile hot bar notation beside the 1 to 4 slots on both tool bars.
+- Move the county tool bar storage to avbv.bar.v3 and avbv.bar.slots.v3. The Layr hotkey strip stays under avbv.bar.slots.layr.v1.
+- Replace the door message with the calibration line Welcome - Enc/Dec Calibration Tested & Working. The coded card value and console door value are Zhofrph - Hqf/Ghf Fdoleudwlrq Whvwhg & Zrunlqj. Remove the old story hint text from the page notes and README for now.
+- Fix the tool panels on short screens: place a panel at the top of the Layr screen when the tool bar sits too low, limit its height to the screen, and scroll the panel body when needed. The Encoder and Decoder wheel, output and copy button stay reachable.

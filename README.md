@@ -34,12 +34,39 @@ website and the newsletter. That is the project name, not the game name.
   power button on that page returns to `index.html` and boots the site again. The
   first arrival in a browser session also plays the PC boot overlay. The Transitions
   switch and reduced-motion setting control the boot overlay.
-- The front page tool bar has a floppy-shaped Warez tool. Click it, or drag it onto
-  the 3.5 inch disc drive on the PC base, to play the disk read. The drive LED and LCD
-  show the read, then the browser opens the hidden `warez.html` page through the CRT
-  tube. The eject button cancels a read. The same drive read is exposed to the Layr as
-  `window.AVBVFloppy` from `assets/machine.js`. Warez covers homebrew applications
+- The system has two tool bars. The county tool bar sits on `index.html`
+  (`data-desk="county"`) and holds the Kessler County desk tools: Help, News, Radio,
+  Tools, Inbox, Veh. Registry, WhoIs and Archive. `COUNTY_WIDGETS` in
+  `assets/widgets.js` defines it. `DEFAULTS` is empty, so every county tool starts
+  removed from the tool bar. `toolbar-options.html` adds them: the first four added
+  fill hotkeys 1 to 4 in order, and later ones wait in the tray. Removing a widget
+  clears its hotkey. Drag one filled hotkey onto another to swap them. The strip has a
+  visible hotkey / mobile hot bar notation. The county tray choice is kept under
+  `avbv.bar.v3`.
+- The county door opens the Layr. The four county hotkeys on number keys 1 to 4 must
+  hold the order Help, WhoIs, Radio, News (`ORDER` in `assets/layr.js`, also in the
+  field notes and the office habit line). When the order matches, the Door tool
+  appears. Remove one, and it goes. The key stays in the browser for four weeks. The
+  county hotkey strip is kept under `avbv.bar.slots.v3`. On both bars, a widget in a
+  hotkey is hidden from the tray; clear the hotkey to send it back to the tray.
+- The Layr has its own tool bar on `layr.html` (`data-desk="layr"`) with the Curator
+  tools from `LAYR_WIDGETS`: NNV, Encoder, Decoder, Radio, Tuner, Indexer, Tracewatch,
+  Wire, Beacon and Ledger. The Layr hotkey strip is kept under
+  `avbv.bar.slots.layr.v1`. There is no door on this bar. The Encoder and Decoder are
+  Layr tools; the county desk does not carry the Decoder.
+- The warez floppy is a Layr-only tool on the Layr tool bar. Click it, or drag it onto
+  the 3.5 inch disc drive on the PC base, to open the Layr Warez DOS window. The DOS
+  window plays the disk read through `window.AVBVFloppy` from `assets/machine.js`; the
+  drive LED and LCD show the read. The warez library entry on `layr.html` and the
+  console command `cd //warez` open the hidden `warez.html` page. The eject button
+  cancels a read. County pages have no floppy tool. Warez covers homebrew applications
   (Appz) and hacker-made software (Warez).
+- The coded door value is `Zhofrph - Hqf/Ghf Fdoleudwlrq Whvwhg & Zrunlqj`. It
+  appears in the Layr "Inside the door" card and in the Layr console under
+  `cd //tools/*`. The Layr Decoder (wheel shift 3) turns it into
+  `Welcome - Enc/Dec Calibration Tested & Working`. Use it to test the Encoder
+  (shift 3) and the Decoder after each pass. The story message comes later; keep
+  the value and the card in step when it changes.
 - The Tools widget opens the tools list from `TOOLS` in `assets/widgets.js`. Vehicle
   Registry, WhoIs, Archive and Inbox open their pages. Inbox replaces Notices in the
   title only; the page content is still the notice page.
@@ -60,8 +87,9 @@ website and the newsletter. That is the project name, not the game name.
   Set `download` to the secret in-game download page path when that page exists, so
   the detail button skips discovery and opens the page. Register the package id with
   the software crafting list at the same time.
-- The Layr exposes the cache as two tools on `layr.html`: the `warez` tool button and
-  the `warez library` hidden-page entry. The `warez` tool opens a DOS window. It plays
+- The Layr exposes the cache as two entries on `layr.html`: the Warez floppy on the
+  Layr tool bar and the `warez library` hidden-page entry. The floppy opens a DOS
+  window. It plays
   the floppy read on the PC base through `AVBVFloppy`, then lists the Appz and Warez
   like an old DOS directory. The prompt answers `DIR`, `DIR APPZ`, `DIR WAREZ`,
   `TYPE <file>`, `CLS`, `VER`, `VOL` and `EXIT`. The logic lives in
@@ -84,3 +112,8 @@ and tools exist:
 - Warez library: all 20 packages in `assets/warez-data.js`. Each package has an
   empty `download` field and a `hook` (`warez/download/<id>`). Set `download` to the
   secret in-game download page and add the package id to the software crafting list.
+- Door calibration line: the Layr door value
+  `Zhofrph - Hqf/Ghf Fdoleudwlrq Whvwhg & Zrunlqj` decodes at shift 3 to
+  `Welcome - Enc/Dec Calibration Tested & Working`. Use it to test the Encoder and
+  Decoder. Replace it with the later story hint when that pass is ready, and keep
+  the door value, the Layr card and this note in step.

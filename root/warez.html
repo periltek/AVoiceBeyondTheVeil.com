@@ -104,7 +104,7 @@
 
       <div class="notice-box">
         <strong>For the build, not for players</strong>
-        This is a hidden Layr page: noindex, nofollow, and no public menu link. The front page Warez floppy reads the disk and opens it. The Layr exposes two tools: the <span class="mono">warez</span> tool button opens the DOS panel in <span class="mono">layr.html</span>, and the <span class="mono">warez library</span> entry opens this page. <span class="mono">assets/warez-dos.js</span> plays the base floppy read through <span class="mono">AVBVFloppy.insert()</span>, then lists Appz and Warez as DOS output and answers DIR, TYPE, CLS, VER, VOL and EXIT. This page reads <span class="mono">assets/warez-data.js</span> (AVBV_WAREZ: <span class="mono">types</span> and <span class="mono">packages</span>) and draws the cards, filters and detail panel from <span class="mono">assets/warez.js</span>. Each package has a unique <span class="mono">id</span>, a type, a kind (Appz or Warez), a <span class="mono">hook</span> and an empty <span class="mono">download</span> field. The detail button opens <span class="mono">download</span> with AVBVFX.navigate() when it is set. Set it to the secret in-game download page for that package, and register the package id with the software crafting list, so a player who picks it skips discovery and gets the starter recipe. Keep every package and its hook on the editor/wizard list until those pages exist. Change the data file, this note and the editor/wizard entry together.
+        This is a hidden Layr page: noindex, nofollow, and no public menu link. The Warez floppy sits on the Layr tool bar only; its click opens the DOS panel in <span class="mono">layr.html</span>, and the <span class="mono">warez library</span> entry and the console command <span class="mono">cd //warez</span> open this page. <span class="mono">assets/warez-dos.js</span> plays the base floppy read through <span class="mono">AVBVFloppy.insert()</span>, then lists Appz and Warez as DOS output and answers DIR, TYPE, CLS, VER, VOL and EXIT. This page reads <span class="mono">assets/warez-data.js</span> (AVBV_WAREZ: <span class="mono">types</span> and <span class="mono">packages</span>) and draws the cards, filters and detail panel from <span class="mono">assets/warez.js</span>. Each package has a unique <span class="mono">id</span>, a type, a kind (Appz or Warez), a <span class="mono">hook</span> and an empty <span class="mono">download</span> field. The detail button opens <span class="mono">download</span> with AVBVFX.navigate() when it is set. Set it to the secret in-game download page for that package, and register the package id with the software crafting list, so a player who picks it skips discovery and gets the starter recipe. Keep every package and its hook on the editor/wizard list until those pages exist. Change the data file, this note and the editor/wizard entry together.
       </div>
 
       <p><a href="./layr.html">&larr; Back to the Layr</a> &middot; <a href="./disclosure.html">Disclosure</a></p>
@@ -175,7 +175,7 @@
 </div>
 
 <!-- PC base. The monitor sits on this case. The badge brands the machine.
-     Drag the Warez floppy from the tool bar to the disc drive, or click it.
+     The Layr tool bar holds the Warez floppy. It opens the Layr DOS panel.
      The power button shuts down to shutdown.html and powers up from there. -->
 <div class="pcbase" data-pcbase>
   <div class="pcbase__front">

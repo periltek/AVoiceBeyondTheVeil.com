@@ -382,6 +382,13 @@ h3.subhead::before { content: "▚ "; color: var(--accent-dim); }
 .toolbar__in { display: flex; align-items: center; gap: 12px; padding: 7px 20px; flex-wrap: wrap; }
 .toolbar__tag { font: 9.5px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: #6f766d; }
 .toolbar__tag b { color: var(--accent); font-weight: 400; }
+.toolbar__note {
+  display: flex; flex-direction: column; gap: 3px; padding-left: 10px;
+  border-left: 1px solid var(--rule-soft);
+  font: 8px/1.15 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  color: #5c6a60; white-space: nowrap;
+}
+.toolbar__note b { color: var(--accent-dim); font-weight: 400; }
 
 .toolbar__dock { display: flex; gap: 5px; padding: 3px; border: 1px solid var(--rule-soft); background: #060a07; }
 .slot {
@@ -925,6 +932,8 @@ body.page--crt .gate-bar {
 /* ============================================================ WIDGET PANELS */
 .wpanel {
   position: fixed; z-index: 40; left: 50%; top: 120px; transform: translateX(-50%);
+  display: flex; flex-direction: column;
+  max-height: calc(100vh - 32px);
   width: min(560px, calc(100vw - 24px));
   border: 1px solid var(--accent-dim); border-top: 2px solid var(--accent);
   background: linear-gradient(180deg, #111612, #0b0f0c);
@@ -949,7 +958,7 @@ body.page--crt .gate-bar {
   padding: 7px 10px; cursor: pointer;
 }
 .wpanel__close:hover, .wpanel__close:focus-visible { color: var(--ink); border-color: var(--accent-dim); outline: none; }
-.wpanel__body { padding: 14px 14px 12px; font-family: var(--mono); }
+.wpanel__body { padding: 14px 14px 12px; font-family: var(--mono); overflow-y: auto; min-height: 0; }
 .wpanel__label {
   display: block; margin: 0 0 6px;
   font: 9.5px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
