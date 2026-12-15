@@ -1,0 +1,167 @@
+// Transitions: the radio tune box and the Layr boot window.
+// One switch turns both off. The choice stays in this browser.
+// The system "reduce motion" setting wins until the player picks a side.
+
+(function () {
+  var KEY = "avbv.fx.v1";
+  var memory = null;
+
+  function reduced() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  function raw() {
+    if (memory !== null) return memory;
+    try {
+      return localStorage.getItem(KEY);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function on() {
+    var v = raw();
+    if (v === "0") return false;
+    if (v === "1") return true;
+    return !reduced();
+  }
+
+  // ------------------------------------------------------- radio tune box
+  // Size the box to the open panel, then print the lines one at a time.
+  // A click skips to the end and calls done.
+  function box(host, lines, done) {
+    var el = document.querySelector("[data-bootbox]");
+    if (!el || !host) return false;
+    var log = el.querySelector("[data-boot-log]");
+    if (!log) return false;
+
+    var r = host.getBoundingClientRect();
+    el.style.left = Math.round(r.left) + "px";
+    el.style.top = Math.round(r.top) + "px";
+    el.style.width = Math.round(r.width) + "px";
+    el.style.height = Math.round(r.height) + "px";
+    el.hidden = false;
+    log.textContent = "";
+
+    var at = 0;
+    var timer = 0;
+    var over = false;
+
+    function clear() {
+      over = true;
+      clearTimeout(timer);
+      el.hidden = true;
+      el.onclick = null;
+      if (host._boot) host._boot = null;
+    }
+
+    function finish() {
+      if (over) return;
+      clear();
+      if (done) done();
+    }
+
+    function step() {
+      if (over) return;
+      if (at >= lines.length) {
+        timer = setTimeout(finish, 260);
+        return;
+      }
+      log.textContent += (at ? "\n" : "") + lines[at];
+      at += 1;
+      timer = setTimeout(step, 190);
+    }
+
+    el.onclick = finish;
+    host._boot = {
+      cancel: function () {
+        if (!over) clear();
+      },
+    };
+    step();
+    return true;
+  }
+
+  // ------------------------------------------------------- Layr boot window
+  // A black window that prints the boot log, then clears for the page.
+  // A click or any key skips to the end.
+  function page(lines) {
+    var el = document.querySelector("[data-boot]");
+    if (!el) return false;
+    var log = el.querySelector("[data-boot-log]");
+    if (!log) return false;
+
+    el.hidden = false;
+    document.documentElement.classList.add("is-booting");
+    log.textContent = "";
+
+    var at = 0;
+    var timer = 0;
+    var over = false;
+
+    function stop() {
+      over = true;
+      clearTimeout(timer);
+      document.removeEventListener("keydown", skip, true);
+      el.onclick = null;
+      document.documentElement.classList.remove("is-booting");
+    }
+
+    function skip() {
+      if (over) return;
+      stop();
+      el.hidden = true;
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }
+
+    function step() {
+      if (over) return;
+      if (at >= lines.length) {
+        timer = setTimeout(skip, 320);
+        return;
+      }
+      log.textContent += (at ? "\n" : "") + lines[at];
+      at += 1;
+      timer = setTimeout(step, 170);
+    }
+
+    el.onclick = skip;
+    document.addEventListener("keydown", skip, true);
+    step();
+    return true;
+  }
+
+  // ------------------------------------------------------------ options page
+  function drawToggle() {
+    var now = on();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-fx-toggle]"), function (btn) {
+      btn.textContent = "Transitions: " + (now ? "on" : "off");
+      btn.setAttribute("aria-pressed", now ? "true" : "false");
+    });
+  }
+
+  function set(value) {
+    memory = value ? "1" : "0";
+    try {
+      localStorage.setItem(KEY, memory);
+    } catch (e) {
+      // Storage blocked: the change lasts for this visit only.
+    }
+    drawToggle();
+    var msg = document.querySelector("[data-fx-msg]");
+    if (msg) {
+      msg.textContent = value
+        ? "Transitions on. The Radio tune box and the Layr boot window play."
+        : "Transitions off. The Radio and the Layr open at once.";
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-fx-toggle]"), function (btn) {
+    btn.addEventListener("click", function () {
+      set(!on());
+    });
+  });
+  drawToggle();
+
+  window.AVBVFX = { on: on, set: set, box: box, page: page };
+})();

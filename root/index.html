@@ -68,8 +68,9 @@
 
 <!-- Radio panel. Press the number key of a shortcut that holds Radio, or click
      Radio in the tray again, to tune in. The embed list lives in assets/widgets.js
-     (the RADIO list). The frame loads only while the panel is open. -->
-<section class="wpanel" data-panel="radio" hidden aria-label="Radio">
+     (the RADIO list). The frame loads only while the panel is open. The data-boot
+     flag plays the tune box first, unless transitions are off. -->
+<section class="wpanel" data-panel="radio" data-boot="1" hidden aria-label="Radio">
   <div class="wpanel__bar">
     <span>Radio &middot; AVBTV</span>
     <button class="wpanel__close" type="button" data-panel-close>Close</button>
@@ -245,8 +246,15 @@
 
 <div class="toast" data-toast role="status"></div>
 
+<!-- Radio tune box. Size and text are set by assets/fx.js when the radio opens. -->
+<div class="bootbox" data-bootbox hidden aria-hidden="true">
+  <pre class="bootbox__log" data-boot-log></pre>
+  <p class="bootbox__skip">Click to skip.</p>
+</div>
+
 <script src="./assets/site.js" defer></script>
 <script src="./assets/gate.js" defer></script>
+<script src="./assets/fx.js" defer></script>
 <script src="./assets/widgets.js" defer></script>
 <script src="./assets/layr.js" defer></script>
 </body>

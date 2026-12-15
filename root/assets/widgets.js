@@ -236,6 +236,11 @@
 
   function closePanel() {
     each(document.querySelectorAll("[data-panel]"), function (p) {
+      if (p._boot) {
+        p._boot.cancel();
+        p._boot = null;
+      }
+      p.classList.remove("is-booting");
       if (!p.hidden && typeof p._onClose === "function") p._onClose();
       p.hidden = true;
     });
@@ -255,9 +260,25 @@
     openKey = key;
     setExpanded(key, true);
     placePanel(panel);
-    if (typeof panel._onOpen === "function") panel._onOpen();
-    var input = panel.querySelector("[data-cipher-in]");
-    if (input) input.focus();
+
+    function openNow() {
+      if (panel._boot) {
+        panel._boot.cancel();
+        panel._boot = null;
+      }
+      panel.classList.remove("is-booting");
+      if (typeof panel._onOpen === "function") panel._onOpen();
+      var input = panel.querySelector("[data-cipher-in]");
+      if (input) input.focus();
+    }
+
+    // A panel marked data-boot plays its tune box first, unless transitions are off.
+    var boot = panel.dataset.boot === "1" ? bootLines(key) : null;
+    if (boot && window.AVBVFX && window.AVBVFX.on() && window.AVBVFX.box(panel, boot, openNow)) {
+      panel.classList.add("is-booting");
+      return;
+    }
+    openNow();
   }
 
   // ------------------------------------------------------------- letter shift
@@ -413,10 +434,34 @@
   // ------------------------------------------------------------- the radio
   // The radio plays a list of YouTube embeds. Add one line to grow the list.
   // The player loads on the first tune in, and the sound stops when the panel closes.
+  // desc holds the video description, one line each. The tune box streams it.
   var RADIO = [
-    { id: "6r0_s1OUMrY", title: "Spit on It - The Veil OST" },
+    {
+      id: "6r0_s1OUMrY",
+      title: "Spit on It - The Veil OST",
+      desc: [
+        'A featured track from the upcoming game "The Veil" currently in the',
+        "design stages and logic creation phases. Learn more about it on our site.",
+        "#music #games #soundtrack",
+      ],
+    },
   ];
   var radioAt = 0;
+
+  // Lines for the radio tune box: a short tuning check, then the description.
+  function bootLines(key) {
+    if (key !== "radio" || !RADIO.length) return null;
+    var item = RADIO[radioAt];
+    var out = ["AVBTV // CARRIER TUNE", "> channel ........ " + item.id, "> signal ......... ok"];
+    if (item.desc && item.desc.length) {
+      out.push("> video description");
+      item.desc.forEach(function (d) {
+        out.push("  " + d);
+      });
+    }
+    out.push("> tuning radio ...");
+    return out;
+  }
 
   function wireRadio(panel) {
     var frame = panel.querySelector("[data-radio-frame]");

@@ -10,6 +10,13 @@
 </head>
 <body class="page page--layr">
 
+<!-- Layr boot window. With transitions on, assets/fx.js prints the boot log here,
+     then clears the window for the page. A click or any key skips it. -->
+<div class="boot" data-boot hidden aria-hidden="true">
+  <pre class="boot__log"><span data-boot-log></span><span class="boot__cursor">&#9612;</span></pre>
+  <p class="boot__skip">Click or press a key to skip.</p>
+</div>
+
 <div class="trail">
   <div class="wrap">
     <span class="trail__dim">A Voice Beyond the Veil is a work of fiction.</span>
@@ -144,7 +151,7 @@
 
       <div class="notice-box">
         <strong>For the build, not for players</strong>
-        This is the twelfth page type. The tool bar on the front page opens it. The strip is a shortcut list on number keys 1 to 4: add or remove shortcuts, or drag one onto another to swap them. When the four shortcuts hold the order the field notes give, the door tool appears. Remove one, and the door goes. Put the order back, and the door returns. The Layr key is kept in the browser for four weeks. The shortcut list is kept under <span class="mono">avbv.bar.slots.v1</span>. Change the order in <span class="mono">assets/layr.js</span> (the <span class="mono">ORDER</span> list) and in the field notes. The widget list lives in <span class="mono">assets/widgets.js</span>, and <span class="mono">toolbar-options.html</span> chooses which widgets sit in the tray. The encoder is a Layr tool, so it stays off the tool bar. The radio embed list lives in <span class="mono">assets/widgets.js</span> (the <span class="mono">RADIO</span> list); it loads only while the radio panel is open. The map in the nnv comes from <span class="mono">assets/nnv-data.js</span>: add a node or a stitch there, and the viewer follows. The console paths live in <span class="mono">assets/layr.js</span>.
+        This is the twelfth page type. The tool bar on the front page opens it. The strip is a shortcut list on number keys 1 to 4: add or remove shortcuts, or drag one onto another to swap them. When the four shortcuts hold the order the field notes give, the door tool appears. Remove one, and the door goes. Put the order back, and the door returns. The Layr key is kept in the browser for four weeks. The shortcut list is kept under <span class="mono">avbv.bar.slots.v1</span>. Change the order in <span class="mono">assets/layr.js</span> (the <span class="mono">ORDER</span> list) and in the field notes. The widget list lives in <span class="mono">assets/widgets.js</span>, and <span class="mono">toolbar-options.html</span> chooses which widgets sit in the tray. The encoder is a Layr tool, so it stays off the tool bar. The radio embed list lives in <span class="mono">assets/widgets.js</span> (the <span class="mono">RADIO</span> list); it loads only while the radio panel is open. The map in the nnv comes from <span class="mono">assets/nnv-data.js</span>: add a node or a stitch there, and the viewer follows. The console paths live in <span class="mono">assets/layr.js</span>. The boot text is the <span class="mono">LAYR_BOOT</span> list in <span class="mono">assets/layr.js</span>. The radio tune text is the <span class="mono">desc</span> lines in <span class="mono">assets/widgets.js</span>. The transitions switch lives in <span class="mono">assets/fx.js</span> under <span class="mono">avbv.fx.v1</span>; it is on the Tool bar options page.
       </div>
 
       <p><a href="./index.html#tools">&larr; Back to the front page</a> &middot; <a href="./disclosure.html">Disclosure</a></p>
@@ -180,6 +187,7 @@
 
 <script src="./assets/site.js" defer></script>
 <script src="./assets/gate.js" defer></script>
+<script src="./assets/fx.js" defer></script>
 <script src="./assets/widgets.js" defer></script>
 <script src="./assets/nnv-data.js" defer></script>
 <script src="./assets/nnv.js" defer></script>

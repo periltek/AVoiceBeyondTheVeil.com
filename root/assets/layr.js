@@ -9,6 +9,18 @@
   var KEY = "avbv.layr.v2";
   var SLOTS_KEY = "avbv.bar.slots.v1";
   var ORDER = ["help", "decoder", "news", "tools"];
+  // Boot text for the Layr window. One line each, printed in order.
+  var LAYR_BOOT = [
+    "KESSLER COUNTY RECORDS OFFICE",
+    "AVBTV TERMINAL // NODE 04",
+    "system check ........ ok",
+    "letter shift wheel .. 26 places",
+    "shortcut list ....... loaded",
+    "node map ............ 8 nodes, 16 stitches",
+    "console ............. // paths live",
+    "mounting //layr .....",
+    "ready.",
+  ];
   var LIFETIME = 4 * 7 * 24 * 60 * 60 * 1000;
   var page = location.pathname.split("/").pop() || "index.html";
 
@@ -37,6 +49,7 @@
       return;
     }
     wireConsole();
+    if (window.AVBVFX && window.AVBVFX.on()) window.AVBVFX.page(LAYR_BOOT);
     return;
   }
 
