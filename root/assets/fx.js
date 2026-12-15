@@ -1,10 +1,11 @@
-// Transitions: the radio tune box and the Layr boot window.
+// Transitions: the CRT tube page change, the radio tune box and the Layr boot window.
 // One switch turns both off. The choice stays in this browser.
 // The system "reduce motion" setting wins until the player picks a side.
 
 (function () {
   var KEY = "avbv.fx.v1";
   var memory = null;
+  var leaving = false;
 
   function reduced() {
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -134,6 +135,50 @@
     return true;
   }
 
+  // ------------------------------------------------------- CRT tube change
+  // Internal links power the tube down, then the next page powers up from a line.
+  // The choice follows the Transitions switch. With reduced motion, pages open at once.
+  function navigate(url) {
+    var crt = document.querySelector(".crt");
+    if (!crt || !on() || reduced()) {
+      location.href = url;
+      return;
+    }
+    if (leaving) return;
+    leaving = true;
+    crt.classList.add("is-turning");
+    setTimeout(function () {
+      location.href = url;
+    }, 260);
+  }
+
+  document.addEventListener("click", function (ev) {
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var el = ev.target;
+    var a = el && el.closest ? el.closest("a[href]") : null;
+    if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+    var href = a.getAttribute("href");
+    if (!href || href.charAt(0) === "#" || /^(mailto|tel|javascript):/i.test(href)) return;
+    var url;
+    try {
+      url = new URL(a.href, location.href);
+    } catch (e) {
+      return;
+    }
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
+    if (!on() || reduced()) return;
+    ev.preventDefault();
+    if (!leaving) navigate(url.href);
+  });
+
+  window.addEventListener("pageshow", function (ev) {
+    if (!ev.persisted) return;
+    leaving = false;
+    var crt = document.querySelector(".crt");
+    if (crt) crt.classList.remove("is-turning");
+  });
+
   // ------------------------------------------------------------ options page
   function drawToggle() {
     var now = on();
@@ -154,8 +199,8 @@
     var msg = document.querySelector("[data-fx-msg]");
     if (msg) {
       msg.textContent = value
-        ? "Transitions on. The Radio tune box and the Layr boot window play."
-        : "Transitions off. The Radio and the Layr open at once.";
+        ? "Transitions on. Page changes use the tube, and the Radio tune box and the Layr boot window play."
+        : "Transitions off. Page changes, the Radio and the Layr open at once.";
     }
   }
 
@@ -166,5 +211,5 @@
   });
   drawToggle();
 
-  window.AVBVFX = { on: on, set: set, box: box, page: page };
+  window.AVBVFX = { on: on, set: set, box: box, page: page, navigate: navigate };
 })();

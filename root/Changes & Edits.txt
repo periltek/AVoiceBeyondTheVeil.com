@@ -1,5 +1,6 @@
 15 December 2026
 - Wrap the front page and all other pages in the retro monitor skin.
+- Add CRT tube page transitions: each page collapses to a bright line inside the monitor and the next page opens from that line. The Transitions switch and reduced-motion setting control it.
 - Rename Notices to Inbox in the title and menu only. Rename Registries to Vehicle Registry in the menu.
 - Make the Tools widget open the tools list: Vehicle Registry, WhoIs, Archive and Inbox.
 - Add two Steganography tools as placeholder promotional links: periltek.com and the direct Spit on It YouTube video.

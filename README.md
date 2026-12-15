@@ -21,6 +21,11 @@ website and the newsletter. That is the project name, not the game name.
 - All public pages sit inside the retro monitor skin from `layr.html`. The wrapper,
   the SVG filters and the `.crt` layers are repeated in each page; the shared styles
   live in `assets/site.css` under `body.page--crt`.
+- Page changes use the CRT tube transition: the current page collapses to a bright line
+  and the next page opens from that line inside the same monitor frame. The animation
+  lives in `assets/site.css` (`crt-tube-in`, `crt-tube-out`), and the link handling and
+  `navigate()` helper live in `assets/fx.js`. The page `<head>` script adds `no-fx` when
+  Transitions are off, so the tube opens at once. The Transitions switch controls it.
 - The Tools widget opens the tools list from `TOOLS` in `assets/widgets.js`. Vehicle
   Registry, WhoIs, Archive and Inbox open their pages. Inbox replaces Notices in the
   title only; the page content is still the notice page.

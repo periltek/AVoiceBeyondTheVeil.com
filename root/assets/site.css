@@ -564,6 +564,51 @@ body.page--crt::after { display: none; }
     inset 0 -36px 60px -30px rgba(0,0,0,.75);
 }
 
+/* Tube transitions. Every page wakes inside the glass, and every internal link
+   collapses the picture to a bright line inside the same monitor frame. The next
+   page then opens from that line. .crt::after is the phosphor beam. */
+.crt { animation: crt-tube-in 540ms cubic-bezier(.2,.7,.2,1) both; }
+.crt::after {
+  content: ""; position: absolute; inset: -2px; z-index: 60; pointer-events: none;
+  border-radius: inherit; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(62% 52% at 50% 46%, #f4fff8 0%, #ccffe0 30%, rgba(127,227,164,.8) 55%, rgba(127,227,164,0) 82%);
+  animation: crt-beam-in 540ms linear both;
+}
+.crt.is-turning {
+  animation: crt-tube-out 300ms cubic-bezier(.5,0,.85,.35) both;
+  pointer-events: none;
+}
+.crt.is-turning::after { animation: crt-beam-out 300ms linear both; }
+html.no-fx .crt, html.no-fx .crt::after { animation: none; }
+@keyframes crt-tube-in {
+  0% { scale: .002 .004; filter: brightness(4.5) contrast(1.25) saturate(.25) blur(1.2px); }
+  18% { scale: 1.014 .012; filter: brightness(3.2) contrast(1.15) saturate(.5) blur(.6px); }
+  34% { scale: 1.012 .03; filter: brightness(2.4) contrast(1.1) saturate(.75) blur(.2px); }
+  62% { scale: 1.006 1.03; filter: brightness(1.35) contrast(1.05) saturate(1); }
+  82% { scale: .998 .996; filter: brightness(1.08) contrast(1.03) saturate(1.05); }
+  100% { scale: 1 1; filter: contrast(1.03) saturate(1.06); }
+}
+@keyframes crt-tube-out {
+  0% { scale: 1 1; filter: contrast(1.03) saturate(1.06); }
+  38% { scale: 1.012 .02; filter: brightness(2.6) contrast(1.12) saturate(.6) blur(.4px); }
+  62% { scale: 1.01 .016; filter: brightness(3.6) contrast(1.16) saturate(.35) blur(.7px); }
+  78% { scale: .012 .016; filter: brightness(4.5) contrast(1.2) saturate(.2) blur(1px); }
+  100% { scale: .002 .004; filter: brightness(5.5) contrast(1.25) saturate(0) blur(1.5px); }
+}
+@keyframes crt-beam-in {
+  0% { opacity: .95; }
+  20% { opacity: .8; }
+  45% { opacity: .25; }
+  65%, 100% { opacity: 0; }
+}
+@keyframes crt-beam-out {
+  0% { opacity: 0; }
+  30% { opacity: .15; }
+  58% { opacity: .85; }
+  82% { opacity: 1; }
+  100% { opacity: .85; }
+}
+
 body.page--crt .masthead { background: linear-gradient(180deg, #07120c, #050b08); border-bottom-color: #2c5c40; }
 body.page--crt .masthead::before { background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: .5; }
 body.page--crt .brand__name { font-family: var(--mono); letter-spacing: .12em; font-size: 26px; }
@@ -606,7 +651,8 @@ body.page--crt .gate-bar {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .crt { transform: none; }
+  .crt { transform: none; animation: none !important; }
+  .crt::after { display: none; }
   .crt__scroll { transform: none; }
   .crt__scan::after, .monitor__led { animation: none; }
   .crt__scan::after { display: none; }

@@ -7,6 +7,7 @@
 <meta name="description" content="Choose the widgets that sit on your tool bar. The Decoder and the Radio work in this preview.">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="./assets/site.css">
+<script>try{if(localStorage.getItem("avbv.fx.v1")==="0"||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.classList.add("no-fx")}catch(e){}</script>
 </head>
 <body class="page page--options page--crt">
 
@@ -91,7 +92,7 @@
 
       <div class="notice-box" data-fx-box>
         <strong>Transitions</strong>
-        Boot and tune sequences play when the Radio opens and when the Layr loads. Turn them off to open each one at once. The choice stays in this browser.
+        Every page change collapses and reopens the tube. Boot and tune sequences play when the Radio opens and when the Layr loads. Turn them off to open each one at once. The choice stays in this browser.
         <div class="fx-row">
           <button class="wpanel__btn" type="button" data-fx-toggle aria-pressed="true">Transitions: on</button>
           <span class="wpanel__note" data-fx-msg role="status"></span>
@@ -100,7 +101,7 @@
 
       <div class="notice-box">
         <strong>For the build, not for players</strong>
-        This page writes the tool bar choice. The widget list, the labels, the decoder wheel and the radio embed list (RADIO, with its description lines) live in assets/widgets.js. The transitions switch lives in assets/fx.js, under avbv.fx.v1. The Layr boot text is LAYR_BOOT in assets/layr.js. The key for the Layr is still the strip order in assets/layr.js and in the field notes. The encoder is kept in the Layr, so it is not on this page. Change both together.
+        This page writes the tool bar choice. The widget list, the labels, the decoder wheel and the radio embed list (RADIO, with its description lines) live in assets/widgets.js. The transitions switch lives in assets/fx.js, under avbv.fx.v1. The CRT tube page change is the crt-tube-in and crt-tube-out animations in assets/site.css, and its link handling and navigate() helper are in assets/fx.js. The Layr boot text is LAYR_BOOT in assets/layr.js. The key for the Layr is still the strip order in assets/layr.js and in the field notes. The encoder is kept in the Layr, so it is not on this page. Change both together.
         <br><br>
         The Tools widget opens the tools list from the TOOLS list in assets/widgets.js: Vehicle Registry, WhoIs, Archive and Inbox open their pages. The two Steganography tools are placeholder promotional links for now: one points to Periltek.com and one to the Spit on It video on YouTube. Add both to the editor/wizard list so they are easy to find and replace later, or change them to open real tools when those tools exist. Change the list, this note and the editor/wizard entry together.
       </div>

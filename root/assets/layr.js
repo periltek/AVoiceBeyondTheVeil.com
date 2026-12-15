@@ -491,9 +491,13 @@
       var page = target.slice(2).indexOf("/") === -1 ? pageEntry(target.slice(2)) : null;
       if (page) {
         line("Opening " + target + " ...", "dim");
-        setTimeout(function () {
-          location.href = "./" + page[1];
-        }, 280);
+        if (window.AVBVFX && window.AVBVFX.navigate) {
+          window.AVBVFX.navigate("./" + page[1]);
+        } else {
+          setTimeout(function () {
+            location.href = "./" + page[1];
+          }, 280);
+        }
         return;
       }
       line("No such path: " + target + ". Type ls for the root.", "bad");

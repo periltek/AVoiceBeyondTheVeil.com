@@ -63,7 +63,8 @@
         msg.appendChild(a);
         return;
       }
-      location.href = nextPage();
+      if (window.AVBVFX && window.AVBVFX.navigate) window.AVBVFX.navigate(nextPage());
+      else location.href = nextPage();
     });
     return;
   }
