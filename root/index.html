@@ -92,6 +92,10 @@
       <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4h12v17"/><path d="M3 21h18"/><circle cx="13.5" cy="12" r="1.4"/></svg>
       <span class="tool__name">Door</span>
     </a>
+    <button class="tool tool--floppy" type="button" draggable="true" data-warez aria-pressed="false" title="Warez: drag this floppy to the disc drive on the PC base. Click to insert." aria-label="Warez floppy disk">
+      <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h13l3 3v15H4z"/><path d="M8 3v6h8V3"/><path d="M7 14h10v6H7z"/></svg>
+      <span class="tool__name">Warez</span>
+    </button>
     <div class="toolbar__tray" role="group" aria-label="Widgets" data-tray></div>
     <a class="toolbar__opt" href="./toolbar-options.html" title="Tool bar options">Options</a>
   </div>
@@ -317,9 +321,45 @@
   </div>
 </div>
 
+<!-- PC base. The monitor sits on this case. The badge brands the machine.
+     Drag the Warez floppy from the tool bar to the disc drive, or click it.
+     The power button shuts down to shutdown.html and powers up from there. -->
+<div class="pcbase" data-pcbase>
+  <div class="pcbase__front">
+    <div class="pcbase__badge">
+      <img src="./assets/img/periltek-badge.webp" alt="Periltek">
+    </div>
+    <div class="pcbase__id" aria-hidden="true">
+      <span>PERILTEK <b>PT-04</b></span>
+      <small>RECORDS TERMINAL &middot; 1996</small>
+    </div>
+    <div class="pcbase__bay">
+      <div class="pcbase__drive" data-floppy-drive title="3.5 inch disc drive">
+        <span class="pcbase__drive-label">FDD 3.5</span>
+        <span class="pcbase__slot" aria-hidden="true"></span>
+        <span class="pcbase__drive-led" data-drive-led aria-hidden="true"></span>
+        <button class="pcbase__eject" type="button" data-floppy-eject aria-label="Eject Warez disk" title="Eject disk">&uarr;</button>
+        <span class="pcbase__disk" data-floppy-disk aria-hidden="true">
+          <span class="pcbase__disk-shutter"></span>
+          <span class="pcbase__disk-label">Warez</span>
+        </span>
+      </div>
+      <span class="pcbase__lcd" data-floppy-lcd aria-live="polite">A:</span>
+    </div>
+    <div class="pcbase__power-wrap">
+      <span class="pcbase__power-led" aria-hidden="true"></span>
+      <button class="pcbase__power" type="button" data-power aria-label="Shut down the PC" title="Shut down the PC">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/></svg>
+      </button>
+      <span class="pcbase__power-txt" aria-hidden="true">PWR</span>
+    </div>
+  </div>
+</div>
+
 <script src="./assets/site.js" defer></script>
 <script src="./assets/gate.js" defer></script>
 <script src="./assets/fx.js" defer></script>
+<script src="./assets/machine.js" defer></script>
 <script src="./assets/widgets.js" defer></script>
 <script src="./assets/layr.js" defer></script>
 </body>

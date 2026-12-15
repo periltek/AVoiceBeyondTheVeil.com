@@ -435,6 +435,17 @@ h3.subhead::before { content: "▚ "; color: var(--accent-dim); }
 .tool--door:hover { border-color: var(--accent); box-shadow: 0 0 12px rgba(200,162,94,.22); }
 @keyframes door-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
+/* Warez floppy tool. Drag it onto the disc drive on the PC base, or click it. */
+.tool--floppy {
+  border-color: #5a4a32; color: #ffb35c; cursor: grab;
+  background: linear-gradient(180deg, #17130d, #0d0b08);
+}
+.tool--floppy .tool__name { color: #ffcf9a; }
+.tool--floppy:hover { border-color: #ffb35c; box-shadow: 0 0 12px rgba(255,179,92,.24); }
+.tool--floppy:active { cursor: grabbing; }
+.tool--floppy.is-used { opacity: .78; border-color: var(--accent-dim); }
+.tool--floppy:focus-visible { outline: 2px solid #ffb35c; outline-offset: 1px; }
+
 /* ============================================================ THE LAYR */
 /* The Layr shows through a retro monitor: a curved glass screen in a dark bezel.
    Layers, bottom to top inside .crt:
@@ -448,6 +459,10 @@ h3.subhead::before { content: "▚ "; color: var(--accent-dim); }
    The tube shape comes from an oval border-radius, inset shadows and a small 3D tilt.
    The SVG filters live in layr.html (svg.crt-defs). */
 body.page--crt {
+  --crt-edge: clamp(6px, 1.4vw, 16px);
+  --crt-top: clamp(3px, .6vw, 8px);
+  --base-h: clamp(72px, 11.5vh, 102px);
+  --base-gap: clamp(2px, .5vw, 6px);
   --ink: #d9f2e2;
   --accent: #7fe3a4;
   --accent-dim: #3f7a58;
@@ -463,7 +478,9 @@ body.page--crt::after { display: none; }
 .crt-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 .monitor {
-  position: fixed; inset: clamp(6px, 1.4vw, 16px); z-index: 10;
+  position: fixed; left: var(--crt-edge); right: var(--crt-edge);
+  top: var(--crt-top); bottom: calc(var(--base-h) + var(--base-gap) - 2px);
+  z-index: 10;
   display: flex; flex-direction: column; gap: clamp(5px, 0.8vw, 9px);
   padding: clamp(8px, 1.6vw, 22px) clamp(8px, 1.9vw, 26px) clamp(6px, 1vw, 12px);
   border-radius: clamp(16px, 2.4vw, 30px);
@@ -609,6 +626,199 @@ html.no-fx .crt, html.no-fx .crt::after { animation: none; }
   100% { opacity: .85; }
 }
 
+/* ============================================================ PC BASE */
+/* The PC base sits under the monitor, like an old horizontal desktop case.
+   The Periltek badge brands the machine. The bay holds the 3.5 inch disc drive,
+   and the power button redirects to shutdown.html. The markup repeats on each page. */
+.pcbase {
+  position: fixed; z-index: 9;
+  left: calc(var(--crt-edge) - 4px); right: calc(var(--crt-edge) - 4px);
+  bottom: var(--base-gap); height: var(--base-h);
+  border-radius: clamp(8px, 1.2vw, 14px) clamp(8px, 1.2vw, 14px) clamp(12px, 1.8vw, 22px) clamp(12px, 1.8vw, 22px);
+  background:
+    linear-gradient(180deg, rgba(220,255,235,.09), transparent 10%),
+    linear-gradient(180deg, #30352d 0%, #1d221d 16%, #121612 56%, #080b09 100%);
+  border: 1px solid #3c4a3f; border-top-color: #56675a;
+  box-shadow:
+    0 20px 38px -14px #000, 0 0 0 1px #030604,
+    inset 0 1px 0 rgba(220,255,235,.14), inset 0 -10px 18px rgba(0,0,0,.78);
+  font-family: var(--mono);
+}
+.pcbase::before {
+  content: ""; position: absolute; left: clamp(8px, 1.5vw, 20px); right: clamp(8px, 1.5vw, 20px); top: 3px; height: 2px;
+  border-radius: 2px; opacity: .55;
+  background: linear-gradient(90deg, transparent, #44604d 18%, #6f8b77 50%, #44604d 82%, transparent);
+}
+.pcbase::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 4px; border-radius: 2px;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,.55) 0 2px, transparent 2px 7px);
+  opacity: .55; pointer-events: none;
+}
+.pcbase__front {
+  position: relative; z-index: 1; height: 100%;
+  display: flex; align-items: center; gap: clamp(8px, 1.6vw, 20px);
+  padding: 8px clamp(10px, 1.8vw, 24px);
+}
+.pcbase__badge {
+  flex: none; height: clamp(44px, 8vh, 62px); aspect-ratio: 1 / 1.04; padding: 2px;
+  background: #f4f1e7; border: 1px solid #b9b19c; border-radius: 6px;
+  box-shadow: 0 2px 5px rgba(0,0,0,.6), inset 0 0 0 2px rgba(0,0,0,.08);
+  overflow: hidden;
+}
+.pcbase__badge img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pcbase__id { display: flex; flex-direction: column; gap: 4px; min-width: 0; white-space: nowrap; }
+.pcbase__id span { font: 9.5px/1 var(--mono); letter-spacing: .16em; color: #9eb3a4; }
+.pcbase__id b { color: #7fe3a4; font-weight: 400; }
+.pcbase__id small { font: 7px/1.2 var(--mono); letter-spacing: .12em; color: #607669; }
+.pcbase__bay { display: flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; }
+.pcbase__drive {
+  position: relative; flex: none;
+  width: clamp(102px, 11vw, 136px); height: min(56px, calc(var(--base-h) - 34px));
+  display: flex; align-items: center; gap: 6px; padding: 13px 7px 4px;
+  border: 1px solid #38423a; border-radius: 4px;
+  background: linear-gradient(180deg, #1a1e1a, #0b0e0c);
+  box-shadow: inset 0 1px 0 rgba(210,255,232,.08), inset 0 -2px 5px rgba(0,0,0,.8);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.pcbase__drive.is-over, body.is-carrying-warez .pcbase__drive {
+  border-color: #ffb35c;
+  box-shadow: 0 0 0 1px rgba(255,179,92,.45), 0 0 16px rgba(255,179,92,.25), inset 0 0 8px rgba(255,179,92,.12);
+}
+.pcbase__drive-label {
+  position: absolute; left: 7px; top: 4px;
+  font: 6.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #71857a;
+}
+.pcbase__slot {
+  flex: 1; height: 10px; position: relative;
+  background: #040705; border: 1px solid #2c362e; border-radius: 2px;
+  box-shadow: inset 0 1px 3px #000;
+}
+.pcbase__slot::before {
+  content: ""; position: absolute; left: 4px; right: 4px; top: 50%; height: 2px;
+  transform: translateY(-50%); background: #000; border-radius: 2px;
+  box-shadow: inset 0 1px 0 #1e2720;
+}
+.pcbase__drive-led {
+  flex: none; width: 6px; height: 6px; border-radius: 50%;
+  background: #3a2a18; box-shadow: inset 0 0 2px #000;
+}
+.pcbase__drive.is-loaded .pcbase__drive-led { background: #7a4c1f; }
+.pcbase__drive.is-reading .pcbase__drive-led {
+  background: #ffb35c; box-shadow: 0 0 8px rgba(255,179,92,.9);
+  animation: drive-led .16s steps(2) infinite;
+}
+@keyframes drive-led { 0% { opacity: 1; } 100% { opacity: .25; } }
+.pcbase__eject {
+  flex: none; width: 15px; height: 15px; padding: 0; border-radius: 2px;
+  border: 1px solid #3a453d; background: #121612; color: #7d9184;
+  font: 9px/1 var(--mono); cursor: pointer;
+}
+.pcbase__eject:hover, .pcbase__eject:focus-visible { color: #ffb35c; border-color: #ffb35c; outline: none; }
+.pcbase__disk {
+  position: absolute; left: 50%; top: 50%; z-index: 2;
+  width: 36px; height: 42px; pointer-events: none;
+  clip-path: polygon(0 0, 70% 0, 100% 16%, 100% 100%, 0 100%);
+  background: linear-gradient(160deg, #1b6c58 0%, #0f493c 60%, #0b382e 100%);
+  border: 1px solid #2d8c73; border-radius: 2px;
+  box-shadow: 0 4px 8px rgba(0,0,0,.65), inset 0 1px 0 rgba(220,255,240,.18);
+  opacity: 0; transform: translate(-50%, -50%) scale(.82);
+  transition: opacity .18s ease, transform .18s ease;
+}
+.pcbase__drive.is-loaded .pcbase__disk {
+  opacity: 1; transform: translate(-50%, -50%) scale(1);
+  animation: floppy-in .42s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes floppy-in {
+  0% { opacity: 0; transform: translate(-50%, -170%) scale(1.08) rotate(-4deg); }
+  70% { opacity: 1; transform: translate(-50%, -50%) scale(.97) rotate(1deg); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
+}
+.pcbase__disk-shutter {
+  position: absolute; left: 8px; right: 8px; top: 0; height: 13px;
+  background: linear-gradient(180deg, #c9d2ca, #7f897f);
+  border-bottom: 1px solid #2b332c; border-radius: 0 0 2px 2px;
+}
+.pcbase__disk-shutter::after {
+  content: ""; position: absolute; right: 5px; top: 3px; width: 5px; height: 7px; background: #1a201b;
+}
+.pcbase__disk-label {
+  position: absolute; left: 5px; right: 4px; bottom: 5px; height: 15px;
+  background: #f0ead8; color: #1b241f; border: 1px solid #b8ae91; border-radius: 1px;
+  font: 700 7px/15px var(--mono); letter-spacing: .04em; text-transform: uppercase;
+  text-align: center; overflow: hidden;
+}
+.pcbase__lcd {
+  display: inline-grid; place-items: center; min-width: 76px; height: 22px; padding: 0 7px;
+  background: #04110a; border: 1px solid #1d3326; border-radius: 2px;
+  color: #7fe3a4; font: 8.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  text-shadow: 0 0 8px rgba(127,227,164,.5); box-shadow: inset 0 0 8px rgba(0,0,0,.8);
+  white-space: nowrap;
+}
+.pcbase__power-wrap {
+  flex: none; margin-left: clamp(2px, 1vw, 10px);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.pcbase__power-led {
+  width: 5px; height: 5px; border-radius: 50%; background: #7fe3a4;
+  box-shadow: 0 0 8px rgba(127,227,164,.9), 0 0 2px #eafff2;
+}
+.pcbase__power-txt { font: 6.5px/1 var(--mono); letter-spacing: .14em; color: #6d8476; }
+.pcbase__power {
+  width: clamp(28px, 3vw, 36px); height: clamp(28px, 3vw, 36px); padding: 0;
+  display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  border: 1px solid #54665a; color: #9fb8a6;
+  background: radial-gradient(circle at 35% 28%, #3a453c, #121612 62%, #070a08);
+  box-shadow: inset 0 1px 0 rgba(230,255,240,.16), 0 2px 4px rgba(0,0,0,.7);
+}
+.pcbase__power svg { width: 48%; height: 48%; display: block; }
+.pcbase__power:hover, .pcbase__power:focus-visible {
+  color: #eafff2; border-color: #7fe3a4; outline: none;
+  box-shadow: inset 0 1px 0 rgba(230,255,240,.18), 0 0 12px rgba(127,227,164,.3);
+}
+.pcbase__power:active { transform: translateY(1px); }
+
+/* PC boot screen. It shows inside the tube on first arrival and after power on. */
+.pcboot {
+  position: absolute; inset: 0; z-index: 45;
+  padding: clamp(14px, 3vw, 28px);
+  background: #020604; color: #b9e7cb; font-family: var(--mono);
+  cursor: pointer; overflow: hidden;
+}
+.pcboot[hidden] { display: none; }
+.pcboot.is-done { opacity: 0; transition: opacity .28s ease; pointer-events: none; }
+.pcboot__log { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 11.5px/1.75 var(--mono); letter-spacing: .04em; }
+.pcboot__skip {
+  position: absolute; left: clamp(14px, 3vw, 28px); bottom: clamp(12px, 2vw, 20px); margin: 0;
+  font: 9px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: #3f7a58;
+}
+
+/* Power off page. No tube wake on load. The base power button starts the site again. */
+body.page--shutdown .crt { animation: none; background: radial-gradient(125% 100% at 50% 40%, #1b130b 0%, #0a0704 48%, #020302 100%); }
+body.page--shutdown .crt::after { animation: none; opacity: 0; }
+body.page--shutdown .crt__glow { background: radial-gradient(72% 56% at 50% 42%, rgba(240,168,90,.08) 0%, transparent 70%); }
+body.page--shutdown .crt__scroll { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; }
+body.page--shutdown .monitor__led { animation: none; background: #2c3a31; box-shadow: none; opacity: .6; }
+body.page--shutdown .pcbase__power-led { background: #3a433b; box-shadow: none; }
+.shutdown { width: min(680px, 100%); margin: auto; padding: 22px 20px; text-align: center; font-family: var(--mono); }
+.shutdown__top, .shutdown__foot {
+  display: flex; justify-content: space-between; gap: 12px; padding: 4px 4px;
+  font: 8.5px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #6f624f;
+}
+.shutdown__top a, .shutdown__foot a { color: #b08a5d; text-decoration: none; }
+.shutdown__top a:hover, .shutdown__foot a:hover { color: #f0a85a; text-decoration: underline; }
+.shutdown__box {
+  border: 1px solid #3a2b1a; background: rgba(4,10,6,.55); padding: clamp(20px, 4vw, 36px);
+  box-shadow: inset 0 0 40px rgba(0,0,0,.5);
+}
+.shutdown__mark { margin: 0 0 16px; font: 9px/1 var(--mono); letter-spacing: .26em; color: #8b7559; text-transform: uppercase; }
+.shutdown__mark b { color: #f0a85a; font-weight: 400; }
+.shutdown__title {
+  margin: 0 0 12px; font: 700 clamp(18px, 2.6vw, 28px)/1.25 var(--mono); letter-spacing: .04em;
+  color: #f0a85a; text-shadow: 0 0 18px rgba(240,168,90,.28);
+}
+.shutdown__sub { margin: 0 0 10px; font: 12.5px/1.7 var(--mono); color: #c9b79f; }
+.shutdown__hint { margin: 0; font: 9.5px/1.6 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #6f624f; }
+
 body.page--crt .masthead { background: linear-gradient(180deg, #07120c, #050b08); border-bottom-color: #2c5c40; }
 body.page--crt .masthead::before { background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: .5; }
 body.page--crt .brand__name { font-family: var(--mono); letter-spacing: .12em; font-size: 26px; }
@@ -631,7 +841,7 @@ body.page--crt .wpanel__field { background: #040a06; }
 
 /* The fiction reminder bar sits on the bezel, not in the page flow. */
 body.page--crt .gate-bar {
-  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: calc(var(--base-h) + var(--base-gap) + 10px); transform: translateX(-50%);
   z-index: 120; width: max-content; max-width: calc(100vw - 40px);
   padding: 6px 12px; text-align: left;
   background: rgba(3, 9, 6, .92); border: 1px solid #1d3326; border-left: 2px solid var(--accent);
@@ -640,14 +850,34 @@ body.page--crt .gate-bar {
 }
 
 @media (max-width: 860px) {
-  .monitor { inset: 4px; padding: 6px 6px 4px; gap: 4px; border-radius: 14px; }
+  body.page--crt { --crt-edge: 4px; --crt-top: 3px; --base-h: clamp(66px, 10.5vh, 84px); --base-gap: 3px; }
+  .monitor {
+    top: var(--crt-top); left: var(--crt-edge); right: var(--crt-edge);
+    bottom: calc(var(--base-h) + var(--base-gap) - 2px);
+    padding: 6px 6px 4px; gap: 4px; border-radius: 14px;
+  }
   .crt { border-radius: 14px / 20px; transform: perspective(1200px) rotateX(0.3deg) scale(0.999, 1.002); }
   .crt__scroll { padding: 6px 8px 58px; transform: none; }
   .monitor__plate { min-height: 10px; font-size: 8px; letter-spacing: .18em; justify-content: flex-end; }
   .monitor__plate span:first-child { display: none; }
+  .pcbase { left: calc(var(--crt-edge) - 2px); right: calc(var(--crt-edge) - 2px); border-radius: 10px 10px 16px 16px; }
+  .pcbase__front { gap: 8px; padding: 6px 9px; }
+  .pcbase__badge { height: clamp(36px, 7vh, 48px); border-radius: 5px; }
+  .pcbase__id small { display: none; }
+  .pcbase__drive { width: clamp(92px, 26vw, 112px); height: min(48px, calc(var(--base-h) - 26px)); padding: 11px 5px 3px; gap: 4px; }
+  .pcbase__drive-label { left: 5px; top: 3px; font-size: 6px; }
+  .pcbase__disk { width: 32px; height: 37px; }
+  .pcbase__disk-shutter { height: 11px; left: 7px; right: 7px; }
+  .pcbase__disk-label { height: 13px; line-height: 13px; font-size: 6.5px; left: 4px; right: 3px; bottom: 4px; }
+  .pcbase__lcd { min-width: 60px; height: 20px; padding: 0 5px; font-size: 7.5px; }
   body.page--crt .wpanel { top: 40px; }
   body.page--crt .wpanel--wide .wpanel__body { max-height: calc(100vh - 150px); }
-  body.page--crt .gate-bar { bottom: 8px; max-width: calc(100vw - 20px); font-size: 9.5px; }
+  body.page--crt .gate-bar { bottom: calc(var(--base-h) + var(--base-gap) + 6px); max-width: calc(100vw - 20px); font-size: 9.5px; }
+}
+
+@media (max-width: 620px) {
+  .pcbase__id { display: none; }
+  .pcbase__bay { margin-left: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -26,6 +26,18 @@ website and the newsletter. That is the project name, not the game name.
   lives in `assets/site.css` (`crt-tube-in`, `crt-tube-out`), and the link handling and
   `navigate()` helper live in `assets/fx.js`. The page `<head>` script adds `no-fx` when
   Transitions are off, so the tube opens at once. The Transitions switch controls it.
+- The retro PC base sits under the monitor on every page. Its badge is
+  `assets/img/periltek-badge.webp`. The base, boot overlay, power redirect and the
+  Warez floppy drive live in `assets/machine.js`; their styles are in `assets/site.css`
+  under `PC BASE`. The markup repeats on each page, like the monitor wrapper.
+- The power button on the base shuts down to `shutdown.html` (the off screen). The
+  power button on that page returns to `index.html` and boots the site again. The
+  first arrival in a browser session also plays the PC boot overlay. The Transitions
+  switch and reduced-motion setting control the boot overlay.
+- The front page tool bar has a floppy-shaped Warez tool. Drag it onto the 3.5 inch
+  disc drive on the PC base to insert it, or click the floppy or the drive. The drive
+  LED and LCD show the read. Click the floppy or the eject button to remove it.
+  Warez covers homebrew applications (Appz) and hacker-made software (Warez).
 - The Tools widget opens the tools list from `TOOLS` in `assets/widgets.js`. Vehicle
   Registry, WhoIs, Archive and Inbox open their pages. Inbox replaces Notices in the
   title only; the page content is still the notice page.

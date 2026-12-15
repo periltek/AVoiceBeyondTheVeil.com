@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC off - A Voice Beyond the Veil</title>
+<meta name="description" content="The machine is powered down.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="./assets/site.css">
+<script>try{if(localStorage.getItem("avbv.fx.v1")==="0"||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.classList.add("no-fx")}catch(e){}</script>
+</head>
+<body class="page page--shutdown page--crt">
+
+<!-- SVG filters for the CRT screen. The stylesheet points at these ids:
+     #crt-bend  a low, wavy glass push on the page text
+     #crt-haze  a soft cloudy smudge for the reflective glass layer -->
+<svg class="crt-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="crt-bend" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0018 0.0028" numOctaves="1" seed="7" result="bend"/>
+      <feDisplacementMap in="SourceGraphic" in2="bend" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="crt-haze" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.026 0.04" numOctaves="2" seed="11" result="noise"/>
+      <feColorMatrix in="noise" type="matrix"
+        values="0 0 0 0 0.42
+                0 0 0 0 0.9
+                0 0 0 0 0.62
+                0.22 0.22 0.22 0 -0.34" result="tint"/>
+      <feGaussianBlur in="tint" stdDeviation="0.8"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- Retro monitor, powered down. The bezel holds the dark curved glass screen. -->
+<div class="monitor">
+  <div class="crt">
+    <div class="crt__scroll">
+
+<header class="shutdown__top">
+  <a href="./index.html">A Voice Beyond the Veil</a>
+  <span>PERILTEK PT-04 &middot; power off</span>
+</header>
+
+<main class="shutdown">
+  <div class="shutdown__box">
+    <p class="shutdown__mark">PERILTEK <b>PT-04</b></p>
+    <h1 class="shutdown__title">It is now safe to turn off your computer.</h1>
+    <p class="shutdown__sub">Press the power button on the base to power up.</p>
+    <p class="shutdown__hint">A: drive empty &middot; session closed</p>
+  </div>
+</main>
+
+<footer class="shutdown__foot">
+  <span>Kessler County Records Office &middot; session closed</span>
+  <a href="./disclosure.html">Disclosure</a>
+</footer>
+
+    </div>
+
+    <!-- Screen layers. They take no clicks. -->
+    <div class="crt__glow" aria-hidden="true"></div>
+    <div class="crt__haze" aria-hidden="true"></div>
+    <div class="crt__scan" aria-hidden="true"></div>
+    <div class="crt__glass" aria-hidden="true"></div>
+    <div class="crt__vignette" aria-hidden="true"></div>
+
+  </div>
+
+  <div class="monitor__plate" aria-hidden="true">
+    <span>AVBTV <b>// power off</b></span>
+    <span class="monitor__led"></span>
+  </div>
+</div>
+
+<!-- PC base. The monitor sits on this case. The badge brands the machine.
+     The power button on this page powers the site back up to index.html. -->
+<div class="pcbase" data-pcbase>
+  <div class="pcbase__front">
+    <div class="pcbase__badge">
+      <img src="./assets/img/periltek-badge.webp" alt="Periltek">
+    </div>
+    <div class="pcbase__id" aria-hidden="true">
+      <span>PERILTEK <b>PT-04</b></span>
+      <small>RECORDS TERMINAL &middot; 1996</small>
+    </div>
+    <div class="pcbase__bay">
+      <div class="pcbase__drive" data-floppy-drive title="3.5 inch disc drive">
+        <span class="pcbase__drive-label">FDD 3.5</span>
+        <span class="pcbase__slot" aria-hidden="true"></span>
+        <span class="pcbase__drive-led" data-drive-led aria-hidden="true"></span>
+        <button class="pcbase__eject" type="button" data-floppy-eject aria-label="Eject Warez disk" title="Eject disk">&uarr;</button>
+        <span class="pcbase__disk" data-floppy-disk aria-hidden="true">
+          <span class="pcbase__disk-shutter"></span>
+          <span class="pcbase__disk-label">Warez</span>
+        </span>
+      </div>
+      <span class="pcbase__lcd" data-floppy-lcd aria-live="polite">A:</span>
+    </div>
+    <div class="pcbase__power-wrap">
+      <span class="pcbase__power-led" aria-hidden="true"></span>
+      <button class="pcbase__power" type="button" data-power aria-label="Shut down the PC" title="Shut down the PC">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/></svg>
+      </button>
+      <span class="pcbase__power-txt" aria-hidden="true">PWR</span>
+    </div>
+  </div>
+</div>
+
+<script src="./assets/site.js" defer></script>
+<script src="./assets/fx.js" defer></script>
+<script src="./assets/machine.js" defer></script>
+</body>
+</html>

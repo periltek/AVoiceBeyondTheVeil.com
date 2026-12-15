@@ -1,6 +1,9 @@
 15 December 2026
 - Wrap the front page and all other pages in the retro monitor skin.
 - Add CRT tube page transitions: each page collapses to a bright line inside the monitor and the next page opens from that line. The Transitions switch and reduced-motion setting control it.
+- Tighten the top and raise the monitor bottom to add a retro PC base under the monitor on every page. Add the Periltek badge image to brand the machine.
+- Add PC boot and power control: first arrival boots the PC; the base power button shuts down and redirects to shutdown.html; the shutdown page power button returns to index.html and boots again.
+- Add a floppy-shaped Warez tool to the front page tool bar. Drag it onto the disc drive on the PC base to overlay the drive (or click the floppy or drive), then eject it from the drive or the tool.
 - Rename Notices to Inbox in the title and menu only. Rename Registries to Vehicle Registry in the menu.
 - Make the Tools widget open the tools list: Vehicle Registry, WhoIs, Archive and Inbox.
 - Add two Steganography tools as placeholder promotional links: periltek.com and the direct Spit on It YouTube video.
