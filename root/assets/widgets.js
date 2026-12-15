@@ -32,7 +32,7 @@
       icon: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.8 2.8 0 1 1 3.9 2.5c-.8.4-1.3 1-1.3 1.9"/><path d="M12 17.2h.01"/>',
     },
     {
-      id: "decoder", name: "Decoder", state: "works now", tool: true,
+      id: "decoder", name: "Decoder", state: "works now",
       what: "Reads a line that was shifted along the alphabet. Paste a coded line from a video description, then turn the wheel until the letters make words.",
       icon: '<circle cx="8" cy="12" r="3.4"/><path d="M11.4 12H21"/><path d="M17 12v4"/><path d="M20 12v3"/>',
     },

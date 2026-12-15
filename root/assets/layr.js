@@ -8,7 +8,7 @@
 (function () {
   var KEY = "avbv.layr.v2";
   var SLOTS_KEY = "avbv.bar.slots.v1";
-  var ORDER = ["radio", "news", "tools", "help"];
+  var ORDER = ["help", "decoder", "news", "tools"];
   var LIFETIME = 4 * 7 * 24 * 60 * 60 * 1000;
   var page = location.pathname.split("/").pop() || "index.html";
 
@@ -316,7 +316,7 @@
     var hintAt = 0;
 
     var hints = [
-      "The office works in one order: listen, then read, then act. Ask for help when the work is done.",
+      "The office works in one order: ask for help first, decode the answer, read the news, then take up the tools.",
       "A tow ticket that the office does not issue is still a tow ticket the office filed.",
       "Compare the header date with the notice date. One page is always older.",
       "A name that changed holder keeps both dates. The gap is the story.",
@@ -458,7 +458,7 @@
       if (target.indexOf("//tools/") === 0) {
         var name = target.slice(8);
         if (name === "decoder") {
-          line("The decoder sits on the front page tool bar. Type cd //index to go there.", "dim");
+          line("The decoder sits in the tool bar shortcuts on the front page. Type cd //index to go there.", "dim");
           return;
         }
         var t = toolEntry(name);
