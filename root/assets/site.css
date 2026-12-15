@@ -1141,7 +1141,7 @@ button.ntool .ntool__name::after, a.ntool .ntool__name::after {
 
 /* ============================================================ SATELLITE TOOL */
 /* The agency Satellite tool at sat.html. It opens with its own zoom into
-   Kessler County on the site JPG map, then pulls back to the city hubs that
+   Kessler County on the site JPG map, then pulls back to the hubs that
    stay connected to SubLayr Networks. Data: assets/sat-data.js; view: assets/sat.js. */
 .sat { margin: 20px 0 24px; border: 1px solid var(--rule); background: #070e0a; }
 .sat__bar {
@@ -1172,6 +1172,10 @@ button.ntool .ntool__name::after, a.ntool .ntool__name::after {
 }
 .sat-link.is-lit { stroke: var(--accent); opacity: 1; stroke-width: 1.6; }
 .sat-link.is-dim { opacity: .16; }
+.sat-spot-link {
+  fill: none; stroke: #7fe3a4; stroke-width: 1; opacity: .35; pointer-events: none;
+  stroke-dasharray: 3 3; vector-effect: non-scaling-stroke;
+}
 .sat__hubs { position: absolute; inset: 0; }
 .sat__hub {
   position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column;
@@ -1188,6 +1192,12 @@ button.ntool .ntool__name::after, a.ntool .ntool__name::after {
   width: 8px; height: 8px; background: #0b1710; border-color: var(--accent);
   box-shadow: 0 0 5px rgba(127,227,164,.35);
 }
+.sat__hub--node { z-index: 1; font-size: 7px; gap: 2px; }
+.sat__hub--node .sat__hub-dot {
+  width: 6px; height: 6px; background: #0b1710; border-color: var(--accent);
+  box-shadow: 0 0 4px rgba(127,227,164,.4);
+}
+.sat__hub--node .sat__hub-name { border-style: dashed; }
 .sat__hub-name {
   padding: 1px 4px; background: rgba(3,9,6,.72); border: 1px solid rgba(63,122,88,.45);
 }

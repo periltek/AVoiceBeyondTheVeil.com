@@ -1,15 +1,18 @@
 // The SubLayr satellite tool.
-// Kessler County is the active hub. Other hubs are placeholder cities in canon.
-// Any hub still connected to SubLayr Networks is canon and feeds the node
-// system on the site and in the game. The same open trunks hide the Layr
-// back door inside the Kessler County hub.
+// Kessler County is the active hub. Other hubs, ruins and settlements stay
+// connected to SubLayr Networks in canon and feed the node system on the site
+// and in the game. The same open trunks hide the Layr back door inside the
+// Kessler County hub.
+// A hub can carry named nodes inside it. Pearsonville Auto Salvage is a node
+// inside the Inyo County Hub and shows when the map is zoomed in.
 // The site map copy is assets/img/world-map.jpg. The sharpened source is
 // Assets/_Environments/World Map - Large.png; the game uses the PNG.
 // Map coordinates use the 1248 by 832 image. "width" is the zoom box width.
-// Edit this file to add a hub or a SubLayr trunk. Keep the node lists in step.
+// Edit this file to add a hub, a hub node or a SubLayr trunk. Keep the node
+// lists in step.
 
 window.SAT = {
-  version: "pass 1 · SubLayr",
+  version: "pass 2 · SubLayr",
   map: {
     src: "./assets/img/world-map.jpg",
     w: 1248,
@@ -34,29 +37,42 @@ window.SAT = {
       note: "Canon hub. The same SubLayr link powers the NNV node map in this preview and the node system in the game. The Layr and the Warez cache sit behind this hub.",
     },
     {
-      id: "chicago",
-      name: "Chicago Hub",
-      short: "Chicago",
+      id: "southharbor",
+      name: "South Harbor Ruins",
+      short: "South Harbor Ruins",
       x: 812, y: 334, width: 260,
-      place: "Chicago, Illinois · Great Lakes trunk",
+      place: "South Harbor Ruins · Great Lakes trunk",
       state: "connected",
       canon: true,
       placeholder: true,
-      role: "Placeholder city hub on the north-central SubLayr trunk.",
+      role: "Placeholder ruin hub on the north-central SubLayr trunk.",
       holds: "Placeholder · local networks not written yet",
       note: "Still connected to SubLayr Networks, so it is canon. Its networks join the node system when the story names them.",
     },
     {
-      id: "newyork",
-      name: "New York Hub",
-      short: "New York",
+      id: "yorkcity",
+      name: "York City Ruins",
+      short: "York City Ruins",
       x: 1000, y: 380, width: 250,
-      place: "New York · Atlantic trunk",
+      place: "York City Ruins · Atlantic trunk",
       state: "connected",
       canon: true,
       placeholder: true,
-      role: "Placeholder city hub on the Atlantic SubLayr trunk.",
+      role: "Placeholder ruin hub on the Atlantic SubLayr trunk.",
       holds: "Placeholder · local networks not written yet",
+      note: "Still connected to SubLayr Networks, so it is canon. Its networks join the node system when the story names them.",
+    },
+    {
+      id: "craterbay",
+      name: "Crater Bay",
+      short: "Crater Bay",
+      x: 1014, y: 483, width: 260,
+      place: "One of the largest craters on the map · Atlantic trunk",
+      state: "connected",
+      canon: true,
+      placeholder: true,
+      role: "Settlement in one of the largest craters on the map.",
+      holds: "Settlement · local networks not written yet",
       note: "Still connected to SubLayr Networks, so it is canon. Its networks join the node system when the story names them.",
     },
     {
@@ -68,7 +84,7 @@ window.SAT = {
       state: "connected",
       canon: true,
       placeholder: true,
-      role: "Placeholder city hub on the southeast SubLayr trunk.",
+      role: "Placeholder hub on the southeast SubLayr trunk.",
       holds: "Placeholder · local networks not written yet",
       note: "Still connected to SubLayr Networks, so it is canon. Its networks join the node system when the story names them.",
     },
@@ -81,7 +97,7 @@ window.SAT = {
       state: "connected",
       canon: true,
       placeholder: true,
-      role: "Placeholder city hub on the south-central SubLayr trunk.",
+      role: "Placeholder hub on the south-central SubLayr trunk.",
       holds: "Placeholder · local networks not written yet",
       note: "Still connected to SubLayr Networks, so it is canon. Its networks join the node system when the story names them.",
     },
@@ -94,9 +110,33 @@ window.SAT = {
       state: "connected",
       canon: true,
       placeholder: true,
-      role: "Placeholder city hub on the mountain SubLayr trunk.",
+      role: "Placeholder hub on the mountain SubLayr trunk.",
       holds: "Placeholder · local networks not written yet",
       note: "Still connected to SubLayr Networks, so it is canon. Its networks join the node system when the story names them.",
+    },
+    {
+      id: "inyo",
+      name: "Inyo County Hub",
+      short: "Inyo County",
+      x: 244, y: 492, width: 320,
+      place: "Inyo County District · stretches from the south to north borders of what used to be California",
+      state: "connected",
+      canon: true,
+      role: "County hub. Similar to Kessler County, with a very small population. Home to Pearsonville Auto Salvage.",
+      holds: "1 known node · Pearsonville Auto Salvage · local networks not written yet",
+      note: "Canon hub. The Inyo County District stretches from the south to north borders of what used to be California. Pearsonville Auto Salvage is part of this hub. Its networks join the node system when the story names them.",
+      nodes: [
+        {
+          id: "pearsonville",
+          name: "Pearsonville Auto Salvage",
+          short: "Pearsonville Auto Salvage",
+          x: 262, y: 510, width: 210,
+          place: "Inyo County District · Death Valley region",
+          role: "Pre-Zero Hour War era junkyard. The only one in the country that still operates.",
+          holds: "Retro tech · parts and tools · survivor trade",
+          note: "The yard runs on retro tech close to what ran it before the war. The survivors around the Death Valley region keep it going, and its stock comes from the yard itself. Part of the Inyo County Hub.",
+        },
+      ],
     },
     {
       id: "losangeles",
@@ -107,7 +147,7 @@ window.SAT = {
       state: "connected",
       canon: true,
       placeholder: true,
-      role: "Placeholder city hub on the southwest SubLayr trunk.",
+      role: "Placeholder hub on the southwest SubLayr trunk.",
       holds: "Placeholder · local networks not written yet",
       note: "Still connected to SubLayr Networks, so it is canon. Its networks join the node system when the story names them.",
     },
@@ -120,19 +160,21 @@ window.SAT = {
       state: "connected",
       canon: true,
       placeholder: true,
-      role: "Placeholder city hub on the northwest SubLayr trunk.",
+      role: "Placeholder hub on the northwest SubLayr trunk.",
       holds: "Placeholder · local networks not written yet",
       note: "Still connected to SubLayr Networks, so it is canon. Its networks join the node system when the story names them.",
     },
   ],
   links: [
-    { id: "S-01", from: "kessler", to: "chicago", label: "Kessler → Great Lakes", bend: 10 },
-    { id: "S-02", from: "kessler", to: "newyork", label: "Kessler → Atlantic", bend: -12 },
+    { id: "S-01", from: "kessler", to: "southharbor", label: "Kessler → Great Lakes", bend: 10 },
+    { id: "S-02", from: "kessler", to: "yorkcity", label: "Kessler → Atlantic", bend: -12 },
     { id: "S-03", from: "kessler", to: "atlanta", label: "Kessler → Southeast", bend: -10 },
-    { id: "S-04", from: "chicago", to: "dallas", label: "Great Lakes → South-central", bend: 12 },
+    { id: "S-04", from: "southharbor", to: "dallas", label: "Great Lakes → South-central", bend: 12 },
     { id: "S-05", from: "atlanta", to: "dallas", label: "Southeast → South-central", bend: 10 },
     { id: "S-06", from: "dallas", to: "denver", label: "South-central → Mountain", bend: -8 },
-    { id: "S-07", from: "denver", to: "losangeles", label: "Mountain → Pacific", bend: 8 },
+    { id: "S-07", from: "denver", to: "inyo", label: "Mountain → Inyo County", bend: 8 },
     { id: "S-08", from: "denver", to: "seattle", label: "Mountain → Northwest", bend: -10 },
+    { id: "S-09", from: "inyo", to: "losangeles", label: "Inyo County → Pacific", bend: 6 },
+    { id: "S-10", from: "yorkcity", to: "craterbay", label: "Atlantic → Crater Bay", bend: -6 },
   ],
 };

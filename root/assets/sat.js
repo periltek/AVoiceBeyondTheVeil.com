@@ -1,7 +1,8 @@
 // The SubLayr satellite tool.
 // Opens with its own zoom into Kessler County, then lets the player pull back,
-// pan and pick other city hubs still connected to SubLayr Networks. Any hub
-// still connected to SubLayr is canon and feeds the node system.
+// pan and pick other hubs, ruins and settlements still connected to SubLayr
+// Networks. Some hubs carry named nodes inside them. Any hub still connected
+// to SubLayr is canon and feeds the node system.
 // Data lives in assets/sat-data.js (window.SAT). Nothing is sent anywhere.
 
 (function () {
@@ -23,8 +24,10 @@
   var hubs = DATA.hubs;
   var links = Array.isArray(DATA.links) ? DATA.links : [];
   var byId = {};
+  var nodeById = {};
   var hubEls = {};
   var linkEls = {};
+  var markers = [];
   var selected = null;
   var vb = FULL.slice();
   var flyFrame = 0;
@@ -38,6 +41,17 @@
     h.width = Number(h.width) || 260;
     byId[h.id] = h;
     if (h.id === DATA.start) homeHub = h;
+
+    var children = Array.isArray(h.nodes) ? h.nodes : [];
+    h.nodes = [];
+    children.forEach(function (n) {
+      n.x = Number(n.x) || h.x;
+      n.y = Number(n.y) || h.y;
+      n.width = Number(n.width) || 210;
+      n.parent = h;
+      h.nodes.push(n);
+      nodeById[n.id] = n;
+    });
   });
   if (!homeHub) homeHub = hubs[0];
 
@@ -106,7 +120,7 @@
     preserveAspectRatio: "xMidYMid slice",
     class: "sat__svg",
     role: "img",
-    "aria-label": "SubLayr Networks satellite map of Kessler County and connected city hubs",
+    "aria-label": "SubLayr Networks satellite map of Kessler County and connected hubs",
   });
   svg.appendChild(svgEl("image", {
     href: SRC,
@@ -128,20 +142,42 @@
     svg.appendChild(path);
   });
 
-  var hubLayer = htmlEl("div", "sat__hubs");
   hubs.forEach(function (h) {
-    var b = htmlEl("button", "sat__hub");
-    b.type = "button";
-    b.dataset.hub = h.id;
-    b.dataset.placeholder = h.placeholder ? "1" : "0";
-    b.appendChild(htmlEl("span", "sat__hub-dot"));
-    b.appendChild(htmlEl("span", "sat__hub-name", h.short || h.name));
-    b.title = h.name + " · " + (h.placeholder ? "placeholder city hub" : "county hub") + " · connected to SubLayr";
-    b.addEventListener("click", function () {
-      select(h.id, true);
+    (h.nodes || []).forEach(function (n) {
+      svg.appendChild(svgEl("path", {
+        d: linkPath(h, n, 0),
+        class: "sat-spot-link",
+        "data-node-link": n.id,
+      }));
     });
-    hubEls[h.id] = b;
+  });
+
+  var hubLayer = htmlEl("div", "sat__hubs");
+
+  function addMarker(item, isNode) {
+    var b = htmlEl("button", "sat__hub" + (isNode ? " sat__hub--node" : ""));
+    b.type = "button";
+    b.dataset.hub = item.id;
+    b.dataset.node = isNode ? "1" : "0";
+    b.dataset.placeholder = !isNode && item.placeholder ? "1" : "0";
+    b.appendChild(htmlEl("span", "sat__hub-dot"));
+    b.appendChild(htmlEl("span", "sat__hub-name", item.short || item.name));
+    b.title = item.name + " · " +
+      (isNode ? "node in " + item.parent.name : (item.placeholder ? "placeholder hub" : "county hub")) +
+      " · connected to SubLayr";
+    b.addEventListener("click", function () {
+      select(item.id, true);
+    });
+    hubEls[item.id] = b;
+    markers.push({ item: item, el: b, node: isNode });
     hubLayer.appendChild(b);
+  }
+
+  hubs.forEach(function (h) {
+    addMarker(h, false);
+    (h.nodes || []).forEach(function (n) {
+      addMarker(n, true);
+    });
   });
 
   mapEl.textContent = "";
@@ -152,12 +188,15 @@
   function setView(v) {
     vb = clampView(v);
     svg.setAttribute("viewBox", viewText(vb));
-    hubs.forEach(function (h) {
-      var el = hubEls[h.id];
-      if (!el) return;
-      var fx = (h.x - vb[0]) / vb[2];
-      var fy = (h.y - vb[1]) / vb[3];
-      var on = fx > -0.06 && fx < 1.06 && fy > -0.1 && fy < 1.1;
+    markers.forEach(function (m) {
+      var item = m.item;
+      var el = m.el;
+      var fx = (item.x - vb[0]) / vb[2];
+      var fy = (item.y - vb[1]) / vb[3];
+      var inside = fx > -0.06 && fx < 1.06 && fy > -0.1 && fy < 1.1;
+      // A node inside a hub shows only when the map is zoomed in, so the full
+      // map stays clear and the hub view shows its local nodes.
+      var on = inside && (!m.node || vb[2] <= 520);
       el.style.left = (fx * 100).toFixed(3) + "%";
       el.style.top = (fy * 100).toFixed(3) + "%";
       el.dataset.visible = on ? "1" : "0";
@@ -225,22 +264,38 @@
     detailEl.appendChild(htmlEl("h2", "sat__detail-name", h.name));
     var tags = htmlEl("div", "sat__detail-tags");
     tags.appendChild(makeTag("connected · canon"));
-    if (h.primary) tags.appendChild(makeTag("active hub"));
-    if (h.placeholder) tags.appendChild(makeTag("placeholder city", true));
+    if (h.parent) {
+      tags.appendChild(makeTag("part of " + h.parent.name));
+    } else {
+      if (h.primary) tags.appendChild(makeTag("active hub"));
+      if (h.placeholder) tags.appendChild(makeTag("placeholder hub", true));
+    }
     detailEl.appendChild(tags);
 
+    var hubId = h.parent ? h.parent.id : h.id;
     var trunks = [];
     links.forEach(function (l) {
-      if (l.from === h.id || l.to === h.id) trunks.push(l.label || ("trunk " + l.id));
+      if (l.from === hubId || l.to === hubId) trunks.push(l.label || ("trunk " + l.id));
     });
 
+    var nodeNames = (h.nodes || []).map(function (n) { return n.name; });
+    var rows = h.parent
+      ? [
+          ["Hub", h.parent.name],
+          ["Place", h.place],
+          ["Role", h.role],
+          ["Holds", h.holds],
+        ]
+      : [
+          ["Place", h.place],
+          ["Role", h.role],
+          ["Holds", h.holds],
+          ["Nodes", nodeNames.length ? nodeNames.join(" · ") : ""],
+          ["Trunks", trunks.length ? trunks.join(" · ") : "No open trunk"],
+        ];
+
     var dl = htmlEl("dl", "sat__meta");
-    [
-      ["Place", h.place],
-      ["Role", h.role],
-      ["Holds", h.holds],
-      ["Trunks", trunks.length ? trunks.join(" · ") : "No open trunk"],
-    ].forEach(function (row) {
+    rows.forEach(function (row) {
       if (!row[1]) return;
       dl.appendChild(htmlEl("dt", "", row[0]));
       dl.appendChild(htmlEl("dd", "", row[1]));
@@ -250,28 +305,31 @@
   }
 
   function select(id, fly) {
-    var h = byId[id];
+    var h = byId[id] || nodeById[id];
     if (!h) return;
     selected = id;
+    var hubId = h.parent ? h.parent.id : id;
 
     links.forEach(function (l) {
       var el = linkEls[l.id];
       if (!el) return;
-      var lit = l.from === id || l.to === id;
+      var lit = l.from === hubId || l.to === hubId;
       el.classList.toggle("is-lit", lit);
       el.classList.toggle("is-dim", !lit);
     });
 
-    hubs.forEach(function (hub) {
-      var el = hubEls[hub.id];
-      if (!el) return;
-      var on = hub.id === id;
+    markers.forEach(function (m) {
+      var el = m.el;
+      var on = m.item.id === id;
       el.classList.toggle("is-on", on);
       el.setAttribute("aria-pressed", on ? "true" : "false");
     });
 
     renderDetail(h);
-    sayView(h.placeholder ? h.name + " · placeholder city" : h.name);
+    var status = h.parent
+      ? h.name + " · part of " + h.parent.name
+      : (h.placeholder ? h.name + " · placeholder hub" : h.name);
+    sayView(status);
     if (fly) flyTo(viewForHub(h), 760);
   }
 

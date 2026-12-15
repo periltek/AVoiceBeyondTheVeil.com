@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Satellite - A Voice Beyond the Veil</title>
-<meta name="description" content="SubLayr satellite map of Kessler County and the connected city hubs.">
+<meta name="description" content="SubLayr satellite map of Kessler County and the connected hubs.">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="./assets/site.css">
 <script>try{if(localStorage.getItem("avbv.fx.v1")==="0"||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.classList.add("no-fx")}catch(e){}</script>
@@ -54,7 +54,7 @@
     </a>
     <div class="masthead__meta">
       <span>Tool &middot; Satellite</span><br>
-      <span>SubLayr Networks &middot; 8 hubs</span><br>
+      <span>SubLayr Networks &middot; 10 hubs</span><br>
       <span>Kessler County Records Office</span>
     </div>
   </div>
@@ -76,7 +76,7 @@
     <div class="main">
       <p class="kicker">Tool &middot; Satellite &middot; SubLayr Networks</p>
       <h1 class="headline">SubLayr satellite</h1>
-      <p class="dek">Kessler County is one hub on the SubLayr Networks. The map opens on the county. Pull back to see the other city hubs that still hold a link to SubLayr.</p>
+      <p class="dek">Kessler County is one hub on the SubLayr Networks. The map opens on the county. Pull back to see the other hubs, ruins and settlements that still hold a link to SubLayr.</p>
 
       <div class="sat" data-sat>
         <div class="sat__bar" role="group" aria-label="Map controls">
@@ -93,19 +93,19 @@
             <span>KESSLER COUNTY // EASTERN KENTUCKY</span>
           </div>
         </div>
-        <p class="sat__foot">Drag to pan. Use the wheel or the buttons to zoom. Pick a hub to read its file. Kessler County is the active hub. Other cities are placeholder hubs in canon, still connected to SubLayr Networks.</p>
+        <p class="sat__foot">Drag to pan. Use the wheel or the buttons to zoom. Pick a hub to read its file. Zoom in on a hub to see its nodes. Kessler County is the active hub. Other hubs are placeholders in canon, still connected to SubLayr Networks.</p>
       </div>
 
       <h3 class="subhead">How the node canon works</h3>
       <div class="prose">
-        <p><b>SubLayr Networks</b> is the shared trunk under Kessler County and other cities. Any city hub that still holds a link to SubLayr is canon. It feeds the node system on the site and in the game, so the nodes a player can reach come from the hubs still connected here.</p>
+        <p><b>SubLayr Networks</b> is the shared trunk under Kessler County and other hubs. Any hub that still holds a link to SubLayr is canon. It feeds the node system on the site and in the game, so the nodes a player can reach come from the hubs still connected here.</p>
         <p>The same open trunks are how hackers hide. A link on SubLayr looks like ordinary county traffic. That is why the Layr back door sits inside the Kessler County hub, under the Records Office's own network.</p>
         <p>If a hub is cut from SubLayr, its networks leave the node system. Add a hub or a trunk in <span class="mono">assets/sat-data.js</span> and keep the node lists in step.</p>
       </div>
 
       <div class="notice-box">
         <strong>For the build, not for players</strong>
-        This is the Satellite agency tool page. It uses the site JPG copy of the map at <span class="mono">assets/img/world-map.jpg</span>; the sharpened PNG at <span class="mono">Assets/_Environments/World Map - Large.png</span> stays the game source. The map, hubs and SubLayr trunks live in <span class="mono">assets/sat-data.js</span> (window.SAT). The map view, zoom, pan and hub detail live in <span class="mono">assets/sat.js</span>. Kessler County is the active hub; the other seven hubs are placeholder cities in canon and stay connected to SubLayr. Change the hub list, the side text and the node lists together. This page keeps its own map zoom into Kessler County; all page changes use the CRT tube transition in <span class="mono">assets/fx.js</span> and <span class="mono">assets/site.css</span>. Add Satellite to the county tool bar and the Tools list in <span class="mono">assets/widgets.js</span>.
+        This is the Satellite agency tool page. It uses the site JPG copy of the map at <span class="mono">assets/img/world-map.jpg</span>; the sharpened PNG at <span class="mono">Assets/_Environments/World Map - Large.png</span> stays the game source. The map, hubs, hub nodes and SubLayr trunks live in <span class="mono">assets/sat-data.js</span> (window.SAT). The map view, zoom, pan and detail live in <span class="mono">assets/sat.js</span>. Kessler County is the active hub. The other eight hubs are placeholders in canon and stay connected to SubLayr. Inyo County is a small county hub with one named node, Pearsonville Auto Salvage. Change the hub list, the side text and the node lists together. This page keeps its own map zoom into Kessler County; all page changes use the CRT tube transition in <span class="mono">assets/fx.js</span> and <span class="mono">assets/site.css</span>. Add Satellite to the county tool bar and the Tools list in <span class="mono">assets/widgets.js</span>.
       </div>
 
       <p><a href="./index.html#tools">&larr; Back to the tool bar</a> &middot; <a href="./toolbar-options.html">Tool bar options</a> &middot; <a href="./disclosure.html">Disclosure</a></p>
@@ -116,13 +116,13 @@
 
       <section class="card">
         <h2 class="card__title">SubLayr Networks</h2>
-        <p>SubLayr is the shared network trunk under the county and other cities. A hub still connected to it is canon and feeds the node system on the web and in the game.</p>
+        <p>SubLayr is the shared network trunk under the county and other hubs. A hub still connected to it is canon and feeds the node system on the web and in the game.</p>
         <p>The same open links are where hackers hide. The Layr back door sits inside the Kessler County hub.</p>
       </section>
 
       <section class="card">
         <h2 class="card__title">Placeholder hubs</h2>
-        <p>Kessler County is the active hub. Chicago, New York, Atlanta, Dallas, Denver, Los Angeles and Seattle are placeholder city hubs. They stand in for cities in canon. Their local networks arrive with later chapters.</p>
+        <p>Kessler County is the active hub. South Harbor Ruins, York City Ruins, Crater Bay, Atlanta, Dallas, Denver, Los Angeles and Seattle are placeholder hubs. Inyo County is a small county hub and carries the Pearsonville Auto Salvage node. Their local networks arrive with later chapters.</p>
       </section>
 
       <section class="card">

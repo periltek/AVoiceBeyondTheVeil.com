@@ -61,7 +61,7 @@
     },
     {
       id: "sat", name: "Satellite", state: "works now", href: "./sat.html",
-      what: "Opens the SubLayr satellite map. Zoom into Kessler County, then out to the other city hubs still linked to SubLayr Networks.",
+      what: "Opens the SubLayr satellite map. Zoom into Kessler County, then out to the other hubs still linked to SubLayr Networks.",
       icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2.5v3 M12 18.5v3 M2.5 12h3 M18.5 12h3"/>',
     },
   ];
@@ -172,7 +172,7 @@
     },
     {
       id: "sat", name: "Satellite",
-      what: "Opens the SubLayr satellite map. Zoom into Kessler County, then out to the other city hubs still linked to SubLayr Networks.",
+      what: "Opens the SubLayr satellite map. Zoom into Kessler County, then out to the other hubs still linked to SubLayr Networks.",
       href: "./sat.html",
       icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2.5v3 M12 18.5v3 M2.5 12h3 M18.5 12h3"/>',
     },
