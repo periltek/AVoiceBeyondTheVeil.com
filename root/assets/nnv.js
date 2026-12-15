@@ -1,6 +1,8 @@
 // The network node viewer (NNV).
-// Draws the static world from assets/nnv-data.js.
-// Add a node there, or a stitch, and the map follows. Nothing is sent.
+// Draws the static world over the Kessler County satellite map.
+// The map crop, nodes, stitches and placeholder trackers come from
+// assets/nnv-data.js. When a node is picked, the view pulls back from a
+// square crop around that node to the full county view. Nothing is sent.
 
 (function () {
   var panel = document.querySelector('[data-panel="nnv"]');
@@ -10,17 +12,29 @@
   var mapEl = panel.querySelector("[data-nnv-map]");
   var detailEl = panel.querySelector("[data-nnv-detail]");
   var countEl = panel.querySelector("[data-nnv-count]");
+  var placeEl = panel.querySelector("[data-nnv-place]");
   if (!mapEl || !detailEl) return;
 
   var NS = "http://www.w3.org/2000/svg";
   var nodes = DATA.nodes;
   var links = Array.isArray(DATA.links) ? DATA.links : [];
-  var view = Array.isArray(DATA.view) ? DATA.view : [0, 0, 100, 68];
+  var GRID_H = 68;
+  var MAP = DATA.map || {};
+  var SRC = MAP.src || "./assets/img/world-map.jpg";
+  var MAP_W = Number(MAP.w) || 1248;
+  var MAP_H = Number(MAP.h) || 832;
+  var region = Array.isArray(MAP.region) && MAP.region.length >= 3
+    ? MAP.region.map(Number)
+    : [820, 400, 170, 115.6];
+  if (region.length < 4 || !region[3]) region[3] = region[2] * GRID_H / 100;
   var byId = {};
   nodes.forEach(function (n) {
+    n.mx = region[0] + (Number(n.x) || 0) / 100 * region[2];
+    n.my = region[1] + (Number(n.y) || 0) / GRID_H * region[3];
     byId[n.id] = n;
   });
   var selected = DATA.start && byId[DATA.start] ? DATA.start : nodes[0].id;
+  var still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   function svgEl(name, attrs) {
     var el = document.createElementNS(NS, name);
@@ -38,24 +52,36 @@
   }
 
   function linkPath(a, b, bend) {
-    if (!bend) return "M" + a.x + " " + a.y + " L" + b.x + " " + b.y;
-    var mx = (a.x + b.x) / 2;
-    var my = (a.y + b.y) / 2;
-    var dx = b.x - a.x;
-    var dy = b.y - a.y;
+    if (!bend) return "M" + a.mx + " " + a.my + " L" + b.mx + " " + b.my;
+    var mx = (a.mx + b.mx) / 2;
+    var my = (a.my + b.my) / 2;
+    var dx = b.mx - a.mx;
+    var dy = b.my - a.my;
     var len = Math.sqrt(dx * dx + dy * dy) || 1;
     var cx = mx + (-dy / len) * bend * 2;
     var cy = my + (dx / len) * bend * 2;
-    return "M" + a.x + " " + a.y + " Q" + cx.toFixed(2) + " " + cy.toFixed(2) + " " + b.x + " " + b.y;
+    return "M" + a.mx + " " + a.my + " Q" + cx.toFixed(2) + " " + cy.toFixed(2) + " " + b.mx + " " + b.my;
+  }
+
+  function viewText(vb) {
+    return vb.map(function (n) { return n.toFixed(2); }).join(" ");
   }
 
   // ------------------------------------------------------------------ map
   var svg = svgEl("svg", {
-    viewBox: view.join(" "),
+    viewBox: viewText(region),
+    preserveAspectRatio: "xMidYMid slice",
     class: "nnv__svg",
     role: "group",
-    "aria-label": "Map of the static networks",
+    "aria-label": "Satellite map of the static networks in Kessler County",
   });
+
+  svg.appendChild(svgEl("image", {
+    href: SRC,
+    x: "0", y: "0", width: String(MAP_W), height: String(MAP_H),
+    preserveAspectRatio: "none",
+    class: "nnv__satimg",
+  }));
 
   var linkEls = {};
   var nodeEls = {};
@@ -73,36 +99,103 @@
     svg.appendChild(path);
   });
 
+  var nodeR = region[2] * 0.034;
+  var labelDrop = region[2] * 0.055;
   nodes.forEach(function (n) {
     var g = svgEl("g", {
       class: "nnv-node",
       "data-node": n.id,
       role: "button",
       tabindex: "0",
-      "aria-label": n.name + ". " + (n.job || ""),
+      "aria-label": n.name + ". " + (n.place ? n.place + ". " : "") + (n.job || ""),
     });
-    g.appendChild(svgEl("circle", { cx: n.x, cy: n.y, r: 3.4 }));
-    var label = svgEl("text", { x: n.x, y: n.y + 6.5, "text-anchor": "middle" });
+    g.appendChild(svgEl("circle", { cx: n.mx, cy: n.my, r: nodeR.toFixed(2) }));
+    var label = svgEl("text", { x: n.mx, y: (n.my + labelDrop).toFixed(2), "text-anchor": "middle" });
     label.textContent = n.short || n.name;
     g.appendChild(label);
     g.addEventListener("click", function () {
-      select(n.id);
+      select(n.id, true);
     });
     g.addEventListener("keydown", function (ev) {
       if (ev.key !== "Enter" && ev.key !== " ") return;
       ev.preventDefault();
-      select(n.id);
+      select(n.id, true);
     });
     nodeEls[n.id] = g;
     svg.appendChild(g);
   });
 
+  var stage = htmlEl("div", "nnv__stage");
+  stage.appendChild(svg);
+
+  // Placeholder trackers. They show the planned tracker states: idle, moving
+  // and offline. They stay as placeholders until the story characters exist.
+  var trackerList = Array.isArray(DATA.trackers) ? DATA.trackers : [];
+  if (trackerList.length) {
+    var trackWrap = htmlEl("div", "nnv__trackers");
+    trackWrap.setAttribute("aria-hidden", "true");
+    trackerList.forEach(function (tr) {
+      var el = htmlEl("span", "nnv__track");
+      el.dataset.status = tr.status || "idle";
+      el.style.left = (Number(tr.x) || 0) + "%";
+      el.style.top = ((Number(tr.y) || 0) / GRID_H * 100) + "%";
+      if (tr.dx || tr.dy) {
+        el.style.setProperty("--dx", (Number(tr.dx) || 0) + "px");
+        el.style.setProperty("--dy", (Number(tr.dy) || 0) + "px");
+      }
+      el.title = "Tracker " + tr.id + " · " + tr.status + " (placeholder)";
+      el.appendChild(htmlEl("i", "nnv__dot"));
+      el.appendChild(htmlEl("em", "nnv__tlabel", tr.id + " " + tr.status));
+      trackWrap.appendChild(el);
+    });
+    stage.appendChild(trackWrap);
+  }
+
   mapEl.textContent = "";
-  mapEl.appendChild(svg);
+  mapEl.appendChild(stage);
 
   if (countEl) {
     countEl.textContent =
-      nodes.length + " nodes \u00b7 " + links.length + " stitches" + (DATA.version ? " \u00b7 " + DATA.version : "");
+      nodes.length + " nodes \u00b7 " + links.length + " stitches" +
+      (trackerList.length ? " \u00b7 " + trackerList.length + " placeholder trackers" : "") +
+      (DATA.version ? " \u00b7 " + DATA.version : "");
+  }
+  if (placeEl) placeEl.textContent = MAP.place || "";
+
+  // ------------------------------------------------------------ satellite zoom
+  var zoomFrame = 0;
+
+  function zoomTo(n) {
+    if (still || !window.requestAnimationFrame) {
+      svg.setAttribute("viewBox", viewText(region));
+      return;
+    }
+    if (zoomFrame) cancelAnimationFrame(zoomFrame);
+    var side = region[2] * 0.34;
+    var from = [
+      Math.max(0, Math.min(n.mx - side / 2, MAP_W - side)),
+      Math.max(0, Math.min(n.my - side / 2, MAP_H - side)),
+      side, side,
+    ];
+    var dur = 620;
+    var start = 0;
+    stage.classList.add("is-zooming");
+    svg.setAttribute("viewBox", viewText(from));
+    function step(now) {
+      if (!start) start = now;
+      var p = Math.min(1, (now - start) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      var vb = from.map(function (v, i) { return v + (region[i] - v) * e; });
+      svg.setAttribute("viewBox", viewText(vb));
+      if (p < 1) {
+        zoomFrame = requestAnimationFrame(step);
+      } else {
+        zoomFrame = 0;
+        svg.setAttribute("viewBox", viewText(region));
+        stage.classList.remove("is-zooming");
+      }
+    }
+    zoomFrame = requestAnimationFrame(step);
   }
 
   // --------------------------------------------------------------- detail
@@ -119,9 +212,11 @@
     return "#" + l.id + " " + from + " \u2192 " + to;
   }
 
-  function select(id) {
+  function select(id, zoom) {
     if (!byId[id]) return;
     selected = id;
+    var node = byId[id];
+    if (zoom) zoomTo(node);
 
     // Which links and nodes carry the light.
     var lit = {};
@@ -151,13 +246,13 @@
     });
 
     // The detail pane.
-    var node = byId[id];
     detailEl.textContent = "";
     detailEl.appendChild(htmlEl("h3", "nnv__name", node.name));
     if (node.kind) detailEl.appendChild(htmlEl("p", "nnv__kind", node.kind));
 
     var meta = htmlEl("dl", "nnv__meta");
     [
+      ["Place", node.place],
       ["Job", node.job],
       ["Holds", node.holds],
       ["Wrong fact", node.wrong],
@@ -185,7 +280,7 @@
         row.type = "button";
         row.setAttribute("title", "Go to " + other.name);
         row.addEventListener("click", function () {
-          select(other.id);
+          select(other.id, true);
         });
       } else {
         row = htmlEl("div", "nnv__link nnv__link--flat");
@@ -201,5 +296,5 @@
     detailEl.scrollTop = 0;
   }
 
-  select(selected);
+  select(selected, false);
 })();

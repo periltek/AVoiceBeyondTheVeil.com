@@ -21,11 +21,25 @@ website and the newsletter. That is the project name, not the game name.
 - All public pages sit inside the retro monitor skin from `layr.html`. The wrapper,
   the SVG filters and the `.crt` layers are repeated in each page; the shared styles
   live in `assets/site.css` under `body.page--crt`.
-- Page changes use the CRT tube transition: the current page collapses to a bright line
-  and the next page opens from that line inside the same monitor frame. The animation
-  lives in `assets/site.css` (`crt-tube-in`, `crt-tube-out`), and the link handling and
-  `navigate()` helper live in `assets/fx.js`. The page `<head>` script adds `no-fx` when
-  Transitions are off, so the tube opens at once. The Transitions switch controls it.
+- Page changes use a satellite transition on the Kessler County map: a square crop
+  opens to the full map view, then the page shows. The styles are `.satturn` and
+  `satturn-in` / `satturn-out` in `assets/site.css`, using the site JPG copy at
+  `assets/img/world-map.jpg`. The link handling, `satLayer()` and `navigate()` helpers
+  live in `assets/fx.js`. The page `<head>` script adds `no-fx` when Transitions are
+  off, so pages open at once. The Transitions switch controls it.
+- The map source files live in `Assets/_Environments/`: `World Map - Large.png`
+  (4096x2731, sharpened source for the game and for future copies) and `World Map.jpg`
+  (1248x832). The game uses the PNG for the full satellite simulation and FX. The site
+  uses only the JPG copy at `root/assets/img/world-map.jpg`, to keep the site small.
+  Change the PNG first, then export the JPG and copy it into the site.
+- Kessler County sits in eastern Kentucky, from the Powell Valley and Stanton area to
+  Jackson. The county is huge, and its Main branch office sits in the old Lexington
+  and Winchester area. The NNV on `layr.html` draws the eight static networks over the
+  Kessler County map crop from `assets/img/world-map.jpg`: `map.region` and the node
+  positions live in `assets/nnv-data.js` (`nnv.js` draws the map, the satellite zoom
+  from a square crop around a picked node to the full county view, and the placeholder
+  trackers). Trackers show idle, moving and offline states as placeholders until the
+  story characters are built.
 - The retro PC base sits under the monitor on every page. Its badge is
   `assets/img/periltek-badge.webp`. The base, boot overlay, power redirect and the
   Warez floppy drive live in `assets/machine.js`; their styles are in `assets/site.css`
@@ -117,3 +131,9 @@ and tools exist:
   `Welcome - Enc/Dec Calibration Tested & Working`. Use it to test the Encoder and
   Decoder. Replace it with the later story hint when that pass is ready, and keep
   the door value, the Layr card and this note in step.
+- World map: `Assets/_Environments/World Map - Large.png` is the 4096x2731
+  sharpened source. `Assets/_Environments/World Map.jpg` is the 1248x832 site copy
+  at `root/assets/img/world-map.jpg`. The game uses the PNG for full satellite
+  simulation and FX; the site uses the JPG for the page transition and NNV map.
+  Update the PNG first, then export the JPG and copy it into the site. Keep the NNV
+  crop, Kessler County location and placeholder trackers in step with the map.

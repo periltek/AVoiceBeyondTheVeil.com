@@ -1,19 +1,30 @@
 // The static world for the network node viewer (NNV).
-// To add a network, add one node with an x and y on the map.
+// The NNV draws the nodes over the Kessler County satellite map.
+// The site map copy is assets/img/world-map.jpg. The sharpened source is
+// Assets/_Environments/World Map - Large.png; the game uses the PNG.
+// To add a network, add one node with an x and y on the 100 by 68 grid.
 // To add a stitch, add one link. Use "to": "*" for a link to every network.
 // "bend" on a link is optional. It curves the line by that many map units.
-// The grid is 100 by 68. "start" is the node the viewer opens on.
+// "start" is the node the viewer opens on.
+// Trackers are placeholders for story characters. status: idle, moving or offline.
 
 window.NNV = {
-  version: "pass 1",
+  version: "pass 2 · satellite",
   view: [0, 0, 100, 68],
+  map: {
+    src: "./assets/img/world-map.jpg",
+    w: 1248,
+    h: 832,
+    region: [808, 390, 194, 131.9],
+    place: "Kessler County · Eastern Kentucky · Powell Valley / Stanton to Jackson · Main branch: Lexington / Winchester",
+  },
   start: "continuity",
   nodes: [
     {
       id: "continuity",
       name: "Continuity",
       short: "Continuity",
-      x: 50, y: 33,
+      x: 48, y: 34,
       kind: "The agency. The arm of the incorporated government.",
       job: "Keeps the citizen file: who is watched, what was taken, what was wiped.",
       holds: "Citizen files, warrant lists, trace logs, re-education orders, and the list of flats it keeps live.",
@@ -23,17 +34,18 @@ window.NNV = {
       id: "water",
       name: "Kessler Water District",
       short: "Water",
-      x: 16, y: 42,
+      x: 26, y: 50,
       kind: "A public utility, run by the county.",
       job: "Sells water by the unit, and keeps the account that proves a building is in use.",
       holds: "Rate accounts, meter reads, shutoff orders, valve maps, the pump house log.",
       wrong: "A meter read is dated four days after the shutoff order on the same account.",
+      place: "Powell Valley / Stanton area",
     },
     {
       id: "power",
       name: "Kessler Power Co-operative",
       short: "Power",
-      x: 40, y: 56,
+      x: 44, y: 58,
       kind: "A member co-operative. The county holds a seat on the board.",
       job: "Sells power, keeps the substation, and owns the panel on every street.",
       holds: "Service accounts, feeder maps, substation logs, panel serials, the on-call sheet.",
@@ -43,7 +55,7 @@ window.NNV = {
       id: "finance",
       name: "Harborline Trust",
       short: "Finance",
-      x: 68, y: 55,
+      x: 66, y: 50,
       kind: "The county bank. A trust company with one branch on the square.",
       job: "Holds the accounts that pay for water, power, rent and the phone line.",
       holds: "Accounts, direct debits, freeze orders, and the money that moves between the other seven networks.",
@@ -53,17 +65,18 @@ window.NNV = {
       id: "isp",
       name: "KesslerNet",
       short: "KesslerNet",
-      x: 88, y: 40,
+      x: 84, y: 38,
       kind: "The incumbent internet provider. One of four. The only one the county uses.",
       job: "Binds a line to an address, and sells the time on it.",
       holds: "Line records, subscriber list, modem profiles, traffic summaries for the last four hops.",
       wrong: "A line is listed as active at an address that was demolished two years ago.",
+      place: "Jackson area",
     },
     {
       id: "periltek",
       name: "Periltek Systems",
       short: "Periltek",
-      x: 82, y: 16,
+      x: 52, y: 10,
       kind: "The one corporation. A device maker, and the county's supplier.",
       job: "Makes the meter, the substation controller, the subscriber box and the device in slot one.",
       holds: "Contracts, payroll, serials, the install list, the service log, and the firmware that runs the devices.",
@@ -73,7 +86,7 @@ window.NNV = {
       id: "housing",
       name: "Kessler Housing Authority",
       short: "Housing",
-      x: 18, y: 14,
+      x: 14, y: 36,
       kind: "The county landlord, and the register of every tenancy.",
       job: "Assigns a flat, keeps the tenancy, and files the eviction.",
       holds: "Tenancies, rent rolls, repair orders, the re-education flat list, keys and their numbers.",
@@ -83,12 +96,21 @@ window.NNV = {
       id: "records",
       name: "Kessler County Records Office",
       short: "Records",
-      x: 50, y: 8,
+      x: 32, y: 14,
       kind: "The public record. The site.",
       job: "Prints what the other seven file, and keeps the correction that follows.",
       holds: "Packs, hashes, unlock dates, and the correction list.",
       wrong: "It has published four documents that contradict each other, and all four are signed.",
+      place: "Main branch office · old Lexington / Winchester area",
     },
+  ],
+  trackers: [
+    { id: "T-01", status: "idle", x: 8, y: 10 },
+    { id: "T-04", status: "moving", x: 72, y: 18, dx: 14, dy: -5 },
+    { id: "T-07", status: "moving", x: 58, y: 44, dx: -12, dy: 7 },
+    { id: "T-12", status: "idle", x: 18, y: 60 },
+    { id: "T-19", status: "offline", x: 88, y: 56 },
+    { id: "T-24", status: "offline", x: 8, y: 28 },
   ],
   links: [
     { id: "1", from: "housing", to: "water", carries: "A tenancy opens a rate account.", seen: "Both ends agree" },

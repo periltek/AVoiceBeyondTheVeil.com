@@ -64,7 +64,7 @@
   var LAYR_WIDGETS = [
     {
       id: "nnv", name: "NNV", state: "works now", tool: true,
-      what: "Network node viewer. Explore the static world as it is built: every node, and every stitch between them.",
+      what: "Network node viewer. Explore the static world on the Kessler County satellite map: every node, stitch and placeholder tracker.",
       icon: '<circle cx="6" cy="7" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="12" cy="17" r="2"/><path d="M8 7h8 M7 9l4 6 M17 9l-4 6"/>',
     },
     {
