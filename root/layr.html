@@ -10,6 +10,27 @@
 </head>
 <body class="page page--layr">
 
+<!-- SVG filters for the Layr screen. The stylesheet points at these ids:
+     #crt-bend  a low, wavy glass push on the page text
+     #crt-haze  a soft cloudy smudge for the reflective glass layer -->
+<svg class="crt-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="crt-bend" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0018 0.0028" numOctaves="1" seed="7" result="bend"/>
+      <feDisplacementMap in="SourceGraphic" in2="bend" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="crt-haze" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.026 0.04" numOctaves="2" seed="11" result="noise"/>
+      <feColorMatrix in="noise" type="matrix"
+        values="0 0 0 0 0.42
+                0 0 0 0 0.9
+                0 0 0 0 0.62
+                0.22 0.22 0.22 0 -0.34" result="tint"/>
+      <feGaussianBlur in="tint" stdDeviation="0.8"/>
+    </filter>
+  </defs>
+</svg>
+
 <!-- Layr boot window. With transitions on, assets/fx.js prints the boot log here,
      then clears the window for the page. A click or any key skips it. -->
 <div class="boot" data-boot hidden aria-hidden="true">
@@ -17,173 +38,199 @@
   <p class="boot__skip">Click or press a key to skip.</p>
 </div>
 
-<div class="trail">
-  <div class="wrap">
-    <span class="trail__dim">A Voice Beyond the Veil is a work of fiction.</span>
-    <a href="./disclosure.html">Read the disclosure</a>
-    <span class="trail__dim">This page is not linked from the menu.</span>
+<!-- Retro monitor. The bezel holds the curved glass screen (.crt). Everything in
+     the Layr sits on that screen, and the tool panels stay fixed to the glass. -->
+<div class="monitor">
+  <div class="crt">
+
+    <!-- The scrolling page. The CRT layers above it cover text and panels alike. -->
+    <div class="crt__scroll">
+
+      <div class="trail">
+        <div class="wrap">
+          <span class="trail__dim">A Voice Beyond the Veil is a work of fiction.</span>
+          <a href="./disclosure.html">Read the disclosure</a>
+          <span class="trail__dim">This page is not linked from the menu.</span>
+        </div>
+      </div>
+
+      <header class="masthead">
+        <div class="wrap masthead__top">
+          <a class="brand" href="./layr.html">
+            <span class="brand__name">The Layr</span>
+            <span class="brand__strap">Hidden register &middot; node 04 &middot; curators only</span>
+          </a>
+          <div class="masthead__meta">
+            <span>Node <b>layr-04</b></span><br>
+            <span>State <b>open</b></span><br>
+            <span>Traces <b>0</b></span>
+          </div>
+        </div>
+        <nav class="nav wrap" aria-label="Sections">
+          <a href="./index.html">Front page</a>
+          <a href="./article.html">Dispatches</a>
+          <a href="./notice.html">Notices</a>
+          <a href="./registry.html">Registries</a>
+          <a href="./casefile.html">Case files</a>
+          <a href="./archive.html">Archive</a>
+          <a href="./glossary.html">Glossary</a>
+          <a href="./whois.html">WhoIs</a>
+          <a class="nav__end" href="./disclosure.html">About this site</a>
+        </nav>
+      </header>
+
+      <main class="wrap">
+        <div class="layout">
+          <div class="main">
+            <p class="kicker">Layr &middot; test build</p>
+            <h1 class="headline">You found the door</h1>
+            <p class="dek">This is the other side of the office. Hints, tools and the PhiberWire newspaper live here, for people who read the dull pages twice. The menu does not lead here. The tool bar does.</p>
+
+            <div class="term" style="margin:24px 0 28px">
+              <div class="term__bar">
+                <span class="term__dots"><i></i><i></i><i></i></span>
+                <span>AVBTV // layr node 04</span>
+              </div>
+              <div class="term__body" data-term-body></div>
+              <form class="term__input" data-term-form>
+                <span>curator@layr:<span data-term-prompt>~$</span></span>
+                <input type="text" data-term-input name="cmd" autocomplete="off" spellcheck="false" aria-label="Command">
+              </form>
+            </div>
+
+            <div class="layr-grid">
+              <section class="card">
+                <h2 class="card__title">Field notes</h2>
+                <ul>
+                  <li>The office works in one order: ask for help first, decode the answer, read the news, then take up the tools.</li>
+                  <li>A tow ticket that the office does not issue is still a tow ticket the office filed.</li>
+                  <li>Compare the header date with the notice date. One page is always older.</li>
+                  <li>A name that changed holder keeps both dates. The gap is the story.</li>
+                </ul>
+              </section>
+
+              <section class="card">
+                <h2 class="card__title">Fitted to this node</h2>
+                <ul class="ntools">
+                  <li>
+                    <button class="ntool" type="button" data-open-tool="nnv">
+                      <span class="ntool__name">nnv <span class="tag">works now</span></span>
+                      <span class="ntool__what">Network node viewer. Explore the static world as it is built: every node, and every stitch between them.</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button class="ntool" type="button" data-open-tool="encoder">
+                      <span class="ntool__name">encoder <span class="tag">kept in the Layr</span></span>
+                      <span class="ntool__what">Write a coded line for the decoder, then copy it into a video description.</span>
+                    </button>
+                  </li>
+                  <li class="ntool ntool--off"><span class="ntool__name">tuner <span class="tag tag--muted">test</span></span><span class="ntool__what">Read a carrier on line 04. Not fitted in this build.</span></li>
+                  <li class="ntool ntool--off"><span class="ntool__name">indexer <span class="tag tag--muted">test</span></span><span class="ntool__what">Search the public record. Not fitted in this build.</span></li>
+                  <li class="ntool ntool--off"><span class="ntool__name">tracewatch <span class="tag tag--muted">test</span></span><span class="ntool__what">Watch an agent follow a line. Not fitted in this build.</span></li>
+                </ul>
+              </section>
+            </div>
+
+            <h3 class="subhead">What lives here at launch</h3>
+            <div class="prose">
+              <p>The <b>PhiberWire</b> publishes here. It is the hacker newspaper, and the name is one word. Say "the Wire". It carries what the Curators print: a lead, a name, a file that did not survive the official record.</p>
+              <p>Hints for the current chapter, a tools panel that starts the desktop programs, and the steps for the beta. The node keeps a record of what a player reads, so a hint can arrive before it is needed.</p>
+              <p>Some of this runs now. The tools list starts the network node viewer and the encoder. The console above answers the command list: <span class="mono">ls</span> lists the paths, and <span class="mono">cd</span> opens a page or starts a tool. Try <span class="mono">cd //article</span>. The rest arrives with the episodes.</p>
+            </div>
+
+            <div class="notice-box">
+              <strong>For the build, not for players</strong>
+              This is the twelfth page type. The tool bar on the front page opens it. The strip is a shortcut list on number keys 1 to 4: add or remove shortcuts, or drag one onto another to swap them. When the four shortcuts hold the order the field notes give, the door tool appears. Remove one, and the door goes. Put the order back, and the door returns. The Layr key is kept in the browser for four weeks. The shortcut list is kept under <span class="mono">avbv.bar.slots.v1</span>. Change the order in <span class="mono">assets/layr.js</span> (the <span class="mono">ORDER</span> list) and in the field notes. The widget list lives in <span class="mono">assets/widgets.js</span>, and <span class="mono">toolbar-options.html</span> chooses which widgets sit in the tray. The encoder is a Layr tool, so it stays off the tool bar. The radio embed list lives in <span class="mono">assets/widgets.js</span> (the <span class="mono">RADIO</span> list); it loads only while the radio panel is open. The map in the nnv comes from <span class="mono">assets/nnv-data.js</span>: add a node or a stitch there, and the viewer follows. The console paths live in <span class="mono">assets/layr.js</span>. The boot text is the <span class="mono">LAYR_BOOT</span> list in <span class="mono">assets/layr.js</span>. The radio tune text is the <span class="mono">desc</span> lines in <span class="mono">assets/widgets.js</span>. The transitions switch lives in <span class="mono">assets/fx.js</span> under <span class="mono">avbv.fx.v1</span>; it is on the Tool bar options page. The retro monitor skin (bezel, curved glass, scanlines, SVG filters) lives in <span class="mono">assets/site.css</span> under THE LAYR and in the <span class="mono">.crt</span> layers of this page; the filters are the <span class="mono">crt-defs</span> SVG at the top.
+            </div>
+
+            <p><a href="./index.html#tools">&larr; Back to the front page</a> &middot; <a href="./disclosure.html">Disclosure</a></p>
+          </div>
+
+          <aside class="side">
+            <section class="card">
+              <h2 class="card__title">Node state</h2>
+              <dl class="kv">
+                <dt>Node</dt><dd>layr-04</dd>
+                <dt>Opened by</dt><dd>tool bar</dd>
+                <dt>Kept for</dt><dd>4 weeks</dd>
+                <dt>Indexed</dt><dd>no</dd>
+                <dt>Sent</dt><dd>nothing</dd>
+              </dl>
+            </section>
+
+            <section class="card">
+              <h2 class="card__title">Reminder</h2>
+              <p>This page is fiction, like the rest of the site. The tools are props. No command here touches a real machine.</p>
+            </section>
+          </aside>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <div class="wrap footer__grid">
+          <p class="footer__note">A Voice Beyond the Veil is a work of fiction. The Kessler County Records Office does not exist, and neither do the people, companies and documents on this site.</p>
+          <p class="footer__meta">Published for a game. Every telephone number is a 555 number. Do not contact anyone named here. <a href="./disclosure.html">Disclosure and safety</a>.</p>
+          <p class="footer__small"><a href="./disclosure.html">Disclosure</a><a href="./glossary.html">Glossary</a><a href="./whois.html">WhoIs</a><span style="float:right">The Layr &middot; not in the menu</span></p>
+        </div>
+      </footer>
+
+    </div>
+
+    <!-- Screen layers. They take no clicks. -->
+    <div class="crt__glow" aria-hidden="true"></div>
+    <div class="crt__haze" aria-hidden="true"></div>
+    <div class="crt__scan" aria-hidden="true"></div>
+    <div class="crt__glass" aria-hidden="true"></div>
+    <div class="crt__vignette" aria-hidden="true"></div>
+
+    <!-- Layr tool panels. They sit on the glass, above the scrolling page and
+         under the scanline, glass and vignette layers. -->
+    <section class="wpanel" data-panel="encoder" data-cipher="encode" hidden aria-label="Encoder">
+      <div class="wpanel__bar">
+        <span>Encoder &middot; letter shift</span>
+        <button class="wpanel__close" type="button" data-panel-close>Close</button>
+      </div>
+      <div class="wpanel__body">
+        <label class="wpanel__label" for="encoder-in">Plain line</label>
+        <textarea class="wpanel__field" id="encoder-in" rows="3" spellcheck="false" autocomplete="off" placeholder="Type a message to code." data-cipher-in></textarea>
+        <div class="wheel" role="group" aria-label="Shift">
+          <button class="wheel__btn" type="button" data-step="-1" aria-label="Shift back one place">&larr;</button>
+          <input class="wheel__range" type="range" min="0" max="25" step="1" value="0" data-cipher-shift aria-label="Shift, 0 to 25">
+          <button class="wheel__btn" type="button" data-step="1" aria-label="Shift on one place">&rarr;</button>
+          <span class="wheel__out" data-shift-out>Shift 0</span>
+        </div>
+        <p class="wpanel__label" id="encoder-out-label">Coded line</p>
+        <div class="wpanel__field wpanel__field--out" id="encoder-out" aria-labelledby="encoder-out-label" data-cipher-out></div>
+        <p class="wpanel__hint">Each letter moves along the alphabet by the shift. Copy the coded line into a video description. The reader needs the shift to open it.</p>
+        <div class="wpanel__acts">
+          <button class="wpanel__btn" type="button" data-copy>Copy coded line</button>
+          <span class="wpanel__note" data-cipher-status role="status"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="wpanel wpanel--wide" data-panel="nnv" hidden aria-label="Network node viewer">
+      <div class="wpanel__bar">
+        <span>Network node viewer</span>
+        <button class="wpanel__close" type="button" data-panel-close>Close</button>
+      </div>
+      <div class="wpanel__body">
+        <p class="nnv__count" data-nnv-count></p>
+        <div class="nnv">
+          <div class="nnv__map" data-nnv-map></div>
+          <div class="nnv__detail" data-nnv-detail></div>
+        </div>
+        <p class="wpanel__hint">Pick a node to read its file. Pick a stitch to jump to the other end.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="monitor__plate" aria-hidden="true">
+    <span>AVBTV <b>// layr node 04</b></span>
+    <span class="monitor__led"></span>
   </div>
 </div>
-
-<header class="masthead">
-  <div class="wrap masthead__top">
-    <a class="brand" href="./layr.html">
-      <span class="brand__name">The Layr</span>
-      <span class="brand__strap">Hidden register &middot; node 04 &middot; curators only</span>
-    </a>
-    <div class="masthead__meta">
-      <span>Node <b>layr-04</b></span><br>
-      <span>State <b>open</b></span><br>
-      <span>Traces <b>0</b></span>
-    </div>
-  </div>
-  <nav class="nav wrap" aria-label="Sections">
-    <a href="./index.html">Front page</a>
-    <a href="./article.html">Dispatches</a>
-    <a href="./notice.html">Notices</a>
-    <a href="./registry.html">Registries</a>
-    <a href="./casefile.html">Case files</a>
-    <a href="./archive.html">Archive</a>
-    <a href="./glossary.html">Glossary</a>
-    <a href="./whois.html">WhoIs</a>
-    <a class="nav__end" href="./disclosure.html">About this site</a>
-  </nav>
-</header>
-
-<!-- Layr tool panels. The tools list and the console open these. -->
-<section class="wpanel" data-panel="encoder" data-cipher="encode" hidden aria-label="Encoder">
-  <div class="wpanel__bar">
-    <span>Encoder &middot; letter shift</span>
-    <button class="wpanel__close" type="button" data-panel-close>Close</button>
-  </div>
-  <div class="wpanel__body">
-    <label class="wpanel__label" for="encoder-in">Plain line</label>
-    <textarea class="wpanel__field" id="encoder-in" rows="3" spellcheck="false" autocomplete="off" placeholder="Type a message to code." data-cipher-in></textarea>
-    <div class="wheel" role="group" aria-label="Shift">
-      <button class="wheel__btn" type="button" data-step="-1" aria-label="Shift back one place">&larr;</button>
-      <input class="wheel__range" type="range" min="0" max="25" step="1" value="0" data-cipher-shift aria-label="Shift, 0 to 25">
-      <button class="wheel__btn" type="button" data-step="1" aria-label="Shift on one place">&rarr;</button>
-      <span class="wheel__out" data-shift-out>Shift 0</span>
-    </div>
-    <p class="wpanel__label" id="encoder-out-label">Coded line</p>
-    <div class="wpanel__field wpanel__field--out" id="encoder-out" aria-labelledby="encoder-out-label" data-cipher-out></div>
-    <p class="wpanel__hint">Each letter moves along the alphabet by the shift. Copy the coded line into a video description. The reader needs the shift to open it.</p>
-    <div class="wpanel__acts">
-      <button class="wpanel__btn" type="button" data-copy>Copy coded line</button>
-      <span class="wpanel__note" data-cipher-status role="status"></span>
-    </div>
-  </div>
-</section>
-
-<section class="wpanel wpanel--wide" data-panel="nnv" hidden aria-label="Network node viewer">
-  <div class="wpanel__bar">
-    <span>Network node viewer</span>
-    <button class="wpanel__close" type="button" data-panel-close>Close</button>
-  </div>
-  <div class="wpanel__body">
-    <p class="nnv__count" data-nnv-count></p>
-    <div class="nnv">
-      <div class="nnv__map" data-nnv-map></div>
-      <div class="nnv__detail" data-nnv-detail></div>
-    </div>
-    <p class="wpanel__hint">Pick a node to read its file. Pick a stitch to jump to the other end.</p>
-  </div>
-</section>
-
-<main class="wrap">
-  <div class="layout">
-    <div class="main">
-      <p class="kicker">Layr &middot; test build</p>
-      <h1 class="headline">You found the door</h1>
-      <p class="dek">This is the other side of the office. Hints, tools and the PhiberWire newspaper live here, for people who read the dull pages twice. The menu does not lead here. The tool bar does.</p>
-
-      <div class="term" style="margin:24px 0 28px">
-        <div class="term__bar">
-          <span class="term__dots"><i></i><i></i><i></i></span>
-          <span>AVBTV // layr node 04</span>
-        </div>
-        <div class="term__body" data-term-body></div>
-        <form class="term__input" data-term-form>
-          <span>curator@layr:<span data-term-prompt>~$</span></span>
-          <input type="text" data-term-input name="cmd" autocomplete="off" spellcheck="false" aria-label="Command">
-        </form>
-      </div>
-
-      <div class="layr-grid">
-        <section class="card">
-          <h2 class="card__title">Field notes</h2>
-          <ul>
-            <li>The office works in one order: ask for help first, decode the answer, read the news, then take up the tools.</li>
-            <li>A tow ticket the office does not issue is still a tow ticket the office filed.</li>
-            <li>Compare the header date with the notice date. One page is always older.</li>
-            <li>A name that changed holder keeps both dates. The gap is the story.</li>
-          </ul>
-        </section>
-
-        <section class="card">
-          <h2 class="card__title">Fitted to this node</h2>
-          <ul class="ntools">
-            <li>
-              <button class="ntool" type="button" data-open-tool="nnv">
-                <span class="ntool__name">nnv <span class="tag">works now</span></span>
-                <span class="ntool__what">Network node viewer. Explore the static world as it is built: every node, and every stitch between them.</span>
-              </button>
-            </li>
-            <li>
-              <button class="ntool" type="button" data-open-tool="encoder">
-                <span class="ntool__name">encoder <span class="tag">kept in the Layr</span></span>
-                <span class="ntool__what">Write a coded line for the decoder, then copy it into a video description.</span>
-              </button>
-            </li>
-            <li class="ntool ntool--off"><span class="ntool__name">tuner <span class="tag tag--muted">test</span></span><span class="ntool__what">Read a carrier on line 04. Not fitted in this build.</span></li>
-            <li class="ntool ntool--off"><span class="ntool__name">indexer <span class="tag tag--muted">test</span></span><span class="ntool__what">Search the public record. Not fitted in this build.</span></li>
-            <li class="ntool ntool--off"><span class="ntool__name">tracewatch <span class="tag tag--muted">test</span></span><span class="ntool__what">Watch an agent follow a line. Not fitted in this build.</span></li>
-          </ul>
-        </section>
-      </div>
-
-      <h3 class="subhead">What lives here at launch</h3>
-      <div class="prose">
-        <p>The <b>PhiberWire</b> publishes here. It is the hacker newspaper, and the name is one word. Say "the Wire". It carries what the Curators print: a lead, a name, a file that did not survive the official record.</p>
-        <p>Hints for the current chapter, a tools panel that starts the desktop programs, and the steps for the beta. The node keeps a record of what a player reads, so a hint can arrive before it is needed.</p>
-        <p>Some of this runs now. The tools list starts the network node viewer and the encoder. The console above answers the command list: <span class="mono">ls</span> lists the paths, and <span class="mono">cd</span> opens a page or starts a tool. Try <span class="mono">cd //article</span>. The rest arrives with the episodes.</p>
-      </div>
-
-      <div class="notice-box">
-        <strong>For the build, not for players</strong>
-        This is the twelfth page type. The tool bar on the front page opens it. The strip is a shortcut list on number keys 1 to 4: add or remove shortcuts, or drag one onto another to swap them. When the four shortcuts hold the order the field notes give, the door tool appears. Remove one, and the door goes. Put the order back, and the door returns. The Layr key is kept in the browser for four weeks. The shortcut list is kept under <span class="mono">avbv.bar.slots.v1</span>. Change the order in <span class="mono">assets/layr.js</span> (the <span class="mono">ORDER</span> list) and in the field notes. The widget list lives in <span class="mono">assets/widgets.js</span>, and <span class="mono">toolbar-options.html</span> chooses which widgets sit in the tray. The encoder is a Layr tool, so it stays off the tool bar. The radio embed list lives in <span class="mono">assets/widgets.js</span> (the <span class="mono">RADIO</span> list); it loads only while the radio panel is open. The map in the nnv comes from <span class="mono">assets/nnv-data.js</span>: add a node or a stitch there, and the viewer follows. The console paths live in <span class="mono">assets/layr.js</span>. The boot text is the <span class="mono">LAYR_BOOT</span> list in <span class="mono">assets/layr.js</span>. The radio tune text is the <span class="mono">desc</span> lines in <span class="mono">assets/widgets.js</span>. The transitions switch lives in <span class="mono">assets/fx.js</span> under <span class="mono">avbv.fx.v1</span>; it is on the Tool bar options page.
-      </div>
-
-      <p><a href="./index.html#tools">&larr; Back to the front page</a> &middot; <a href="./disclosure.html">Disclosure</a></p>
-    </div>
-
-    <aside class="side">
-      <section class="card">
-        <h2 class="card__title">Node state</h2>
-        <dl class="kv">
-          <dt>Node</dt><dd>layr-04</dd>
-          <dt>Opened by</dt><dd>tool bar</dd>
-          <dt>Kept for</dt><dd>4 weeks</dd>
-          <dt>Indexed</dt><dd>no</dd>
-          <dt>Sent</dt><dd>nothing</dd>
-        </dl>
-      </section>
-
-      <section class="card">
-        <h2 class="card__title">Reminder</h2>
-        <p>This page is fiction, like the rest of the site. The tools are props. No command here touches a real machine.</p>
-      </section>
-    </aside>
-  </div>
-</main>
-
-<footer class="footer">
-  <div class="wrap footer__grid">
-    <p class="footer__note">A Voice Beyond the Veil is a work of fiction. The Kessler County Records Office does not exist, and neither do the people, companies and documents on this site.</p>
-    <p class="footer__meta">Published for a game. Every telephone number is a 555 number. Do not contact anyone named here. <a href="./disclosure.html">Disclosure and safety</a>.</p>
-    <p class="footer__small"><a href="./disclosure.html">Disclosure</a><a href="./glossary.html">Glossary</a><a href="./whois.html">WhoIs</a><span style="float:right">The Layr &middot; not in the menu</span></p>
-  </div>
-</footer>
 
 <script src="./assets/site.js" defer></script>
 <script src="./assets/gate.js" defer></script>

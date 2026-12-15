@@ -436,25 +436,181 @@ h3.subhead::before { content: "▚ "; color: var(--accent-dim); }
 @keyframes door-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
 /* ============================================================ THE LAYR */
+/* The Layr shows through a retro monitor: a curved glass screen in a dark bezel.
+   Layers, bottom to top inside .crt:
+     1. .crt__scroll   the page, slightly stretched and skewed, with SVG filter #crt-bend
+     2. .crt__glow     green phosphor glow
+     3. .crt__haze     soft glass smudge from SVG filter #crt-haze
+     4. .wpanel        Layr tool panels, fixed to the glass
+     5. .crt__scan     scanlines and a slow roll bar
+     6. .crt__glass    reflections on the glass
+     7. .crt__vignette dark curved edges
+   The tube shape comes from an oval border-radius, inset shadows and a small 3D tilt.
+   The SVG filters live in layr.html (svg.crt-defs). */
 body.page--layr {
-  background:
-    repeating-linear-gradient(0deg, rgba(127,227,164,.05) 0 1px, transparent 1px 34px),
-    repeating-linear-gradient(90deg, rgba(127,227,164,.04) 0 1px, transparent 1px 34px),
-    radial-gradient(900px 600px at 50% -20%, #0d1a13 0%, #050907 60%, #030504 100%);
   --ink: #d9f2e2;
   --accent: #7fe3a4;
   --accent-dim: #3f7a58;
   --rule: #1d3326;
   --rule-soft: #14251b;
   --muted: #6f9580;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(90% 85% at 50% 46%, #0b110d 0%, #050806 46%, #020302 100%);
 }
-body.page--layr::after { background: repeating-linear-gradient(0deg, rgba(0,0,0,.3) 0 1px, transparent 1px 3px); opacity: .5; }
+body.page--layr::after { display: none; }
+.crt-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.monitor {
+  position: fixed; inset: clamp(6px, 1.4vw, 16px); z-index: 10;
+  display: flex; flex-direction: column; gap: clamp(5px, 0.8vw, 9px);
+  padding: clamp(8px, 1.6vw, 22px) clamp(8px, 1.9vw, 26px) clamp(6px, 1vw, 12px);
+  border-radius: clamp(16px, 2.4vw, 30px);
+  background:
+    radial-gradient(120% 60% at 20% 0%, rgba(190,235,205,.10), transparent 46%),
+    linear-gradient(166deg, #232b24 0%, #101510 24%, #070a08 56%, #131a14 100%);
+  box-shadow:
+    0 34px 90px -26px #000,
+    0 0 0 1px #1b231c,
+    0 0 0 2px #050806,
+    inset 0 1px 0 rgba(200,240,215,.14),
+    inset 0 -3px 10px rgba(0,0,0,.8);
+  perspective: 1600px;
+}
+.monitor__plate {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 clamp(8px, 1.6vw, 20px); min-height: clamp(12px, 1.6vw, 18px);
+  font: 8.5px/1 var(--mono); letter-spacing: .24em; text-transform: uppercase; color: #55705f;
+}
+.monitor__plate b { color: #7fe3a4; font-weight: 400; }
+.monitor__led {
+  width: 6px; height: 6px; border-radius: 50%; background: #7fe3a4;
+  box-shadow: 0 0 8px rgba(127,227,164,.9), 0 0 2px #eafff2;
+  animation: crt-led 4.6s ease-in-out infinite;
+}
+@keyframes crt-led { 0%, 100% { opacity: 1; } 46% { opacity: 1; } 50% { opacity: .55; } 54% { opacity: 1; } 78% { opacity: .85; } }
+
+.crt {
+  position: relative; flex: 1; min-height: 0;
+  overflow: hidden;
+  border-radius: 4.2% / 6.2%;
+  background:
+    radial-gradient(125% 100% at 50% 38%, rgba(24,52,36,.45) 0%, rgba(7,18,12,.18) 45%, transparent 75%),
+    radial-gradient(130% 105% at 50% 36%, #0a1a10 0%, #050f09 46%, #020604 100%);
+  box-shadow:
+    0 0 0 2px #040806,
+    0 0 0 4px #0d130f,
+    inset 0 0 34px 10px rgba(0,0,0,.85),
+    inset 0 0 120px 24px rgba(0,0,0,.55),
+    inset 0 2px 1px rgba(210,255,232,.10),
+    0 0 34px rgba(127,227,164,.10);
+  transform: perspective(1600px) rotateX(0.5deg) rotateY(-0.4deg) scale(0.997, 1.004) skewX(-0.15deg);
+  transform-origin: 50% 46%;
+  filter: contrast(1.03) saturate(1.06);
+  isolation: isolate;
+}
+.crt__scroll {
+  position: absolute; inset: 0;
+  overflow-y: auto; overflow-x: hidden;
+  padding: clamp(6px, 1.4vw, 16px) clamp(8px, 1.8vw, 20px) 64px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin; scrollbar-color: #1d3326 transparent;
+  transform: scaleX(1.004) skewX(-0.18deg);
+  transform-origin: 50% 0;
+  filter: url(#crt-bend) brightness(1.12) contrast(1.04);
+}
+.crt__scroll::-webkit-scrollbar { width: 8px; }
+.crt__scroll::-webkit-scrollbar-thumb { background: #173024; border: 2px solid #040a06; border-radius: 4px; }
+.crt__glow {
+  position: absolute; inset: 0; z-index: 43; pointer-events: none;
+  background:
+    radial-gradient(72% 56% at 50% 42%, rgba(127,227,164,.075) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(127,227,164,.05), transparent 10%, transparent 90%, rgba(127,227,164,.04));
+  mix-blend-mode: screen;
+}
+.crt__haze {
+  position: absolute; inset: 0; z-index: 44; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(127,227,164,.02), rgba(127,227,164,.008));
+  filter: url(#crt-haze);
+  opacity: .14; mix-blend-mode: screen;
+}
+.crt__scan {
+  position: absolute; inset: 0; z-index: 46; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply; opacity: .55;
+}
+.crt__scan::after {
+  content: ""; position: absolute; left: 0; right: 0; top: -22%; height: 18%;
+  background: linear-gradient(180deg, transparent, rgba(127,227,164,.07) 46%, rgba(180,255,214,.12) 50%, rgba(127,227,164,.05) 56%, transparent);
+  animation: crt-roll 8.5s linear infinite;
+}
+@keyframes crt-roll { from { transform: translateY(0); } to { transform: translateY(720%); } }
+.crt__glass {
+  position: absolute; inset: 0; z-index: 47; pointer-events: none;
+  background:
+    radial-gradient(120% 78% at 12% -10%, rgba(224,255,238,.15) 0%, rgba(224,255,238,.05) 22%, transparent 46%),
+    linear-gradient(114deg, rgba(216,255,232,.10) 0%, rgba(216,255,232,.02) 15%, transparent 30%, transparent 68%, rgba(190,255,220,.055) 86%, transparent 100%),
+    radial-gradient(64% 34% at 84% 106%, rgba(127,227,164,.12), transparent 70%);
+  mix-blend-mode: screen;
+}
+.crt__vignette {
+  position: absolute; inset: 0; z-index: 48; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(116% 102% at 50% 50%, transparent 55%, rgba(2,6,4,.4) 82%, rgba(1,3,2,.8) 100%);
+  box-shadow:
+    inset 0 0 28px 8px rgba(0,0,0,.85),
+    inset 0 0 130px 30px rgba(0,0,0,.5),
+    inset 0 2px 0 rgba(214,255,234,.12),
+    inset 0 -36px 60px -30px rgba(0,0,0,.75);
+}
+
 body.page--layr .masthead { background: linear-gradient(180deg, #07120c, #050b08); border-bottom-color: #2c5c40; }
 body.page--layr .masthead::before { background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: .5; }
 body.page--layr .brand__name { font-family: var(--mono); letter-spacing: .12em; font-size: 26px; }
 body.page--layr .trail { border-bottom-color: #1d3326; }
 body.page--layr .card { background: #081009; border-color: #1d3326; }
 body.page--layr .doc { background: #070e0a; border-color: #1d3326; }
+
+/* Layr tool panels sit on the glass, not on the page. */
+body.page--layr .wpanel {
+  width: min(560px, calc(100% - 20px));
+  top: clamp(48px, 10%, 110px);
+  background: linear-gradient(180deg, #0b1710, #060e09);
+  border-color: #2c5c40; border-top-color: var(--accent);
+  box-shadow: 0 0 0 1px #030604, 0 26px 60px -22px #000, 0 0 30px rgba(127,227,164,.12);
+}
+body.page--layr .wpanel--wide { width: min(760px, calc(100% - 20px)); }
+body.page--layr .wpanel--wide .wpanel__body { max-height: calc(100vh - 260px); }
+body.page--layr .wpanel__bar { background: #07120c; }
+body.page--layr .wpanel__field { background: #040a06; }
+
+/* The fiction reminder bar sits on the bezel, not in the page flow. */
+body.page--layr .gate-bar {
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+  z-index: 120; width: max-content; max-width: calc(100vw - 40px);
+  padding: 6px 12px; text-align: left;
+  background: rgba(3, 9, 6, .92); border: 1px solid #1d3326; border-left: 2px solid var(--accent);
+  font-size: 10px; line-height: 1.5; color: var(--muted);
+  box-shadow: 0 14px 34px -14px #000;
+}
+
+@media (max-width: 860px) {
+  .monitor { inset: 4px; padding: 6px 6px 4px; gap: 4px; border-radius: 14px; }
+  .crt { border-radius: 14px / 20px; transform: perspective(1200px) rotateX(0.3deg) scale(0.999, 1.002); }
+  .crt__scroll { padding: 6px 8px 58px; transform: none; }
+  .monitor__plate { min-height: 10px; font-size: 8px; letter-spacing: .18em; justify-content: flex-end; }
+  .monitor__plate span:first-child { display: none; }
+  body.page--layr .wpanel { top: 40px; }
+  body.page--layr .wpanel--wide .wpanel__body { max-height: calc(100vh - 150px); }
+  body.page--layr .gate-bar { bottom: 8px; max-width: calc(100vw - 20px); font-size: 9.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt { transform: none; }
+  .crt__scroll { transform: none; }
+  .crt__scan::after, .monitor__led { animation: none; }
+  .crt__scan::after { display: none; }
+}
 
 .term {
   border: 1px solid #1d3326; background: #040a06; font-family: var(--mono);
