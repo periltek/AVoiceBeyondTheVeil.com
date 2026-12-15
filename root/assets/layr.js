@@ -1,10 +1,13 @@
 // The tool bar, the Layr, and the Layr console.
-// Four widgets fit one order. When they sit in that order, the door appears.
-// Tool widgets open their own panel. The answer is kept in this browser for
-// four weeks, the same as the fiction answer. Nothing is sent anywhere.
+// The strip is a shortcut list: four places, number keys 1 to 4.
+// The door shows while the four shortcuts hold the right order. Remove one,
+// and the door goes. Put the order back, and the door returns.
+// Tool widgets open their own panel. The Layr key is kept in this browser
+// for four weeks, the same as the fiction answer. Nothing is sent anywhere.
 
 (function () {
   var KEY = "avbv.layr.v2";
+  var SLOTS_KEY = "avbv.bar.slots.v1";
   var ORDER = ["radio", "news", "tools", "help"];
   var LIFETIME = 4 * 7 * 24 * 60 * 60 * 1000;
   var page = location.pathname.split("/").pop() || "index.html";
@@ -45,17 +48,91 @@
     var tools = Array.prototype.slice.call(document.querySelectorAll("[data-key]"));
     var slotEls = Array.prototype.slice.call(document.querySelectorAll("[data-slot]"));
     var door = document.querySelector("[data-door]");
+    var toast = document.querySelector("[data-toast]");
     var slots = new Array(ORDER.length).fill(null);
-    var open = false;
+    var doorShown = false;
+    var sayTimer = 0;
+    var hitTimers = {};
+
+    // A shortcut can hold any widget on the tray, except a tool widget.
+    function allowed(id) {
+      return tools.some(function (t) {
+        return t.dataset.key === id && t.dataset.tool !== "1";
+      });
+    }
+
+    // The last shortcut list stays in this browser. An older solver keeps the door.
+    function loadSlots() {
+      var out = new Array(ORDER.length).fill(null);
+      var raw = null;
+      var list = null;
+      try {
+        raw = localStorage.getItem(SLOTS_KEY);
+      } catch (e) {
+        raw = null;
+      }
+      if (raw) {
+        try {
+          list = JSON.parse(raw);
+        } catch (e) {
+          list = null;
+        }
+      } else if (unlocked()) {
+        list = ORDER.slice();
+      }
+      if (Array.isArray(list)) {
+        list.slice(0, ORDER.length).forEach(function (id, i) {
+          if (typeof id === "string" && allowed(id) && out.indexOf(id) === -1) out[i] = id;
+        });
+      }
+      return out;
+    }
+
+    function saveSlots() {
+      try {
+        localStorage.setItem(SLOTS_KEY, JSON.stringify(slots));
+      } catch (e) {
+        // Storage blocked: the shortcuts last for this visit only.
+      }
+    }
+
+    function say(text) {
+      if (!toast) return;
+      toast.textContent = text;
+      toast.classList.add("is-show");
+      clearTimeout(sayTimer);
+      sayTimer = setTimeout(function () {
+        toast.classList.remove("is-show");
+      }, 2600);
+    }
+
+    // Pressing a number key 1 to 4 runs the shortcut in that place.
+    function hit(i) {
+      var el = slotEls[i];
+      if (!el) return;
+      el.classList.remove("is-hit");
+      void el.offsetWidth;
+      el.classList.add("is-hit");
+      clearTimeout(hitTimers[i]);
+      hitTimers[i] = setTimeout(function () {
+        el.classList.remove("is-hit");
+      }, 420);
+
+      var key = slots[i];
+      if (!key) {
+        say("Shortcut " + (i + 1) + " is empty.");
+        return;
+      }
+      say(label(key) + " is not fitted in this build. It arrives at launch.");
+    }
 
     tools.forEach(function (t) {
       t.addEventListener("click", function () {
-        // A tool widget opens its panel. Other widgets fit the strip.
+        // A tool widget opens its panel. Other widgets go on the shortcut list.
         if (t.dataset.tool === "1") {
           if (window.AVBVWidgets) window.AVBVWidgets.toggle(t.dataset.key);
           return;
         }
-        if (open) return;
         var at = slots.indexOf(t.dataset.key);
         if (at !== -1) {
           slots[at] = null;
@@ -63,13 +140,16 @@
           return;
         }
         var free = slots.indexOf(null);
-        if (free === -1) return;
+        if (free === -1) {
+          say("The shortcut list is full.");
+          return;
+        }
         slots[free] = t.dataset.key;
         render();
       });
 
       t.addEventListener("dragstart", function (ev) {
-        if (open || t.dataset.tool === "1") {
+        if (t.dataset.tool === "1") {
           ev.preventDefault();
           return;
         }
@@ -80,7 +160,7 @@
 
     slotEls.forEach(function (el, i) {
       el.addEventListener("click", function () {
-        if (open || !slots[i]) return;
+        if (!slots[i]) return;
         slots[i] = null;
         render();
       });
@@ -91,8 +171,17 @@
         el.click();
       });
 
+      // A filled shortcut can be dragged onto another place to swap the two.
+      el.addEventListener("dragstart", function (ev) {
+        if (!slots[i]) {
+          ev.preventDefault();
+          return;
+        }
+        ev.dataTransfer.setData("text/plain", "slot:" + i);
+        ev.dataTransfer.effectAllowed = "move";
+      });
+
       el.addEventListener("dragover", function (ev) {
-        if (open) return;
         ev.preventDefault();
         el.style.borderColor = "var(--accent)";
       });
@@ -102,49 +191,70 @@
       el.addEventListener("drop", function (ev) {
         ev.preventDefault();
         el.style.borderColor = "";
-        if (open) return;
-        var key = ev.dataTransfer.getData("text/plain");
-        if (!key) return;
-        var old = slots.indexOf(key);
+        var data = ev.dataTransfer.getData("text/plain");
+        if (!data) return;
+
+        if (data.indexOf("slot:") === 0) {
+          var from = parseInt(data.slice(5), 10);
+          if (isNaN(from) || from === i || from < 0 || from >= slots.length) return;
+          var moved = slots[from];
+          slots[from] = slots[i];
+          slots[i] = moved;
+          render();
+          return;
+        }
+
+        if (!allowed(data)) return;
+        var old = slots.indexOf(data);
         if (old !== -1) slots[old] = null;
-        slots[i] = key;
+        slots[i] = data;
         render();
       });
     });
 
-    if (unlocked()) {
-      slots = ORDER.slice();
-      open = true;
-    }
+    // Number keys 1 to 4 run the shortcut in that place. Skip typing and browser keys.
+    document.addEventListener("keydown", function (ev) {
+      if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat) return;
+      var t = ev.target;
+      if (t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName || ""))) return;
+      var i = "1234".indexOf(ev.key);
+      if (i === -1 || i >= slots.length) return;
+      ev.preventDefault();
+      hit(i);
+    });
 
+    slots = loadSlots();
     render();
 
     function render() {
       slotEls.forEach(function (el, i) {
         var key = slots[i];
         el.dataset.filled = key ? "1" : "0";
+        el.setAttribute("draggable", key ? "true" : "false");
         el.querySelector("[data-slot-label]").textContent = key ? label(key) : "—";
-        el.setAttribute("aria-label", key ? label(key) + ", fitting " + (i + 1) + ", click to remove" : "Fitting " + (i + 1) + ", empty");
-        if (key) el.setAttribute("title", "Remove " + label(key));
-        else el.removeAttribute("title");
+        el.setAttribute("aria-label", key
+          ? "Shortcut " + (i + 1) + ", " + label(key) + ". Press " + (i + 1) + " to run it, click to remove."
+          : "Shortcut " + (i + 1) + ", empty");
+        el.setAttribute("title", key
+          ? "Shortcut " + (i + 1) + ": " + label(key) + ". Drag to move. Click to remove."
+          : "Shortcut " + (i + 1) + ": empty");
       });
 
       tools.forEach(function (t) {
         if (t.dataset.tool === "1") return;
-        var used = open || slots.indexOf(t.dataset.key) !== -1;
+        var used = slots.indexOf(t.dataset.key) !== -1;
         t.setAttribute("aria-pressed", used ? "true" : "false");
+        t.title = used
+          ? "Remove " + label(t.dataset.key) + " from the shortcuts."
+          : label(t.dataset.key) + ": click to add to the shortcuts.";
       });
 
-      var all = slots.every(Boolean);
-      var right = slots.filter(function (k, i) { return k === ORDER[i]; }).length;
-
-      if (!open && all && right === ORDER.length) {
-        open = true;
-        saveOpen();
-      }
-
-      if (door) door.hidden = !open;
-      bar.classList.toggle("is-open", open);
+      var match = slots.every(function (k, i) { return k === ORDER[i]; });
+      if (match && !doorShown) saveOpen();
+      doorShown = match;
+      if (door) door.hidden = !match;
+      bar.classList.toggle("is-open", match);
+      saveSlots();
     }
   }
 

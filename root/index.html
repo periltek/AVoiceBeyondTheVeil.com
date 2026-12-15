@@ -45,16 +45,17 @@
   </nav>
 </header>
 
-<!-- Tool bar. Four widget places on the strip, and a tray of widgets from the options page.
+<!-- Tool bar. A shortcut list of four places on number keys 1 to 4, and a tray of
+     widgets from the options page. Drag one shortcut onto another to swap them.
      It stays in view while the page moves. -->
 <div class="toolbar" id="tools" data-desk>
   <div class="wrap toolbar__in">
     <span class="toolbar__tag">AVBTV <b>/ tools</b></span>
-    <div class="toolbar__dock" role="group" aria-label="Fitted widgets">
-      <div class="slot" data-slot="0" role="button" tabindex="0" aria-label="Fitting 1, empty"><span data-slot-label>&mdash;</span></div>
-      <div class="slot" data-slot="1" role="button" tabindex="0" aria-label="Fitting 2, empty"><span data-slot-label>&mdash;</span></div>
-      <div class="slot" data-slot="2" role="button" tabindex="0" aria-label="Fitting 3, empty"><span data-slot-label>&mdash;</span></div>
-      <div class="slot" data-slot="3" role="button" tabindex="0" aria-label="Fitting 4, empty"><span data-slot-label>&mdash;</span></div>
+    <div class="toolbar__dock" role="group" aria-label="Keyboard shortcuts">
+      <div class="slot" data-slot="0" role="button" tabindex="0" aria-label="Shortcut 1, empty"><kbd class="slot__key">1</kbd><span class="slot__name" data-slot-label>&mdash;</span></div>
+      <div class="slot" data-slot="1" role="button" tabindex="0" aria-label="Shortcut 2, empty"><kbd class="slot__key">2</kbd><span class="slot__name" data-slot-label>&mdash;</span></div>
+      <div class="slot" data-slot="2" role="button" tabindex="0" aria-label="Shortcut 3, empty"><kbd class="slot__key">3</kbd><span class="slot__name" data-slot-label>&mdash;</span></div>
+      <div class="slot" data-slot="3" role="button" tabindex="0" aria-label="Shortcut 4, empty"><kbd class="slot__key">4</kbd><span class="slot__name" data-slot-label>&mdash;</span></div>
     </div>
     <a class="tool tool--door" data-door href="./layr.html" hidden aria-label="Open the door">
       <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4h12v17"/><path d="M3 21h18"/><circle cx="13.5" cy="12" r="1.4"/></svg>
@@ -218,6 +219,8 @@
     <p class="footer__small"><a href="./disclosure.html">Disclosure</a><a href="./archive.html">Archive</a><a href="./notice.html">Notices</a><span style="float:right">Page 1 of 1</span></p>
   </div>
 </footer>
+
+<div class="toast" data-toast role="status"></div>
 
 <script src="./assets/site.js" defer></script>
 <script src="./assets/gate.js" defer></script>
