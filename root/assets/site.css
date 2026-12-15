@@ -393,7 +393,13 @@ h3.subhead::before { content: "▚ "; color: var(--accent-dim); }
 .slot[data-filled="1"]:hover { border-color: var(--alert); color: #e8c9c3; }
 .slot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-.toolbar__tray { display: flex; gap: 5px; margin-left: auto; }
+.toolbar__tray { display: flex; gap: 5px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+.toolbar__opt {
+  font: 9.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase;
+  color: var(--accent-dim); text-decoration: none; padding: 8px 9px;
+  border: 1px solid var(--rule-soft); white-space: nowrap;
+}
+.toolbar__opt:hover, .toolbar__opt:focus-visible { color: var(--accent); border-color: var(--accent-dim); outline: none; }
 .tool {
   width: 54px; height: 44px; padding: 0; text-decoration: none;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
@@ -470,6 +476,92 @@ body.page--layr .doc { background: #070e0a; border-color: #1d3326; }
 .kv dt { color: #6f9580; letter-spacing: .1em; text-transform: uppercase; font-size: 10px; }
 .kv dd { margin: 0; color: #c9ecd6; overflow-wrap: anywhere; }
 
+/* ============================================================ WIDGET PANELS */
+.wpanel {
+  position: fixed; z-index: 40; left: 50%; top: 120px; transform: translateX(-50%);
+  width: min(560px, calc(100vw - 24px));
+  border: 1px solid var(--accent-dim); border-top: 2px solid var(--accent);
+  background: linear-gradient(180deg, #111612, #0b0f0c);
+  box-shadow: 0 30px 60px -24px #000, 0 0 0 1px #050706;
+  color: var(--ink);
+  animation: panel-in .18s ease-out both;
+}
+.wpanel[hidden] { display: none; }
+.wpanel::after {
+  content: ""; position: absolute; right: -1px; top: -2px; width: 10px; height: 10px;
+  border-top: 2px solid var(--accent); border-right: 2px solid var(--accent);
+}
+@keyframes panel-in { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.wpanel__bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 14px; border-bottom: 1px solid var(--rule); background: #0c110e;
+  font: 10px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent);
+}
+.wpanel__close {
+  font: 9.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  background: transparent; border: 1px solid var(--rule); color: var(--muted);
+  padding: 7px 10px; cursor: pointer;
+}
+.wpanel__close:hover, .wpanel__close:focus-visible { color: var(--ink); border-color: var(--accent-dim); outline: none; }
+.wpanel__body { padding: 14px 14px 12px; font-family: var(--mono); }
+.wpanel__label {
+  display: block; margin: 0 0 6px;
+  font: 9.5px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+}
+.wpanel__field {
+  display: block; width: 100%; min-height: 60px; margin: 0 0 12px; padding: 10px 12px;
+  background: #060a07; border: 1px solid var(--rule); color: #d9f2e2;
+  font: 13px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+textarea.wpanel__field { resize: vertical; }
+.wpanel__field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px rgba(200,162,94,.3); }
+.wpanel__field--out { min-height: 56px; background: #050806; color: var(--accent); }
+.wheel { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; flex-wrap: wrap; }
+.wheel__btn {
+  width: 34px; height: 30px; border: 1px solid var(--accent-dim); background: #0c110e;
+  color: var(--accent); font: 13px/1 var(--mono); cursor: pointer;
+}
+.wheel__btn:hover, .wheel__btn:focus-visible { background: var(--accent); color: #0a0a08; outline: none; }
+.wheel__range { flex: 1 1 150px; min-width: 120px; accent-color: var(--accent); }
+.wheel__out {
+  min-width: 70px; text-align: right;
+  font: 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+}
+.wpanel__hint { margin: 0 0 10px; font: 10.5px/1.7 var(--mono); color: var(--muted); }
+.wpanel__acts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.wpanel__btn {
+  font: 9.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase;
+  padding: 10px 12px; border: 1px solid var(--accent-dim); color: var(--accent);
+  background: rgba(200,162,94,.05); cursor: pointer;
+}
+.wpanel__btn:hover, .wpanel__btn:focus-visible { background: var(--accent); color: #0a0a08; border-color: var(--accent); outline: none; }
+.wpanel__note { font: 10px/1.5 var(--mono); color: var(--muted); }
+
+/* ============================================================ TOOL BAR OPTIONS */
+.opt-list { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.opt {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 6px 14px;
+  align-items: center; padding: 13px 0; border-bottom: 1px solid var(--rule-soft);
+}
+.opt__icon {
+  width: 32px; height: 32px; display: grid; place-items: center;
+  border: 1px solid var(--rule); background: #0b110d; color: var(--accent);
+}
+.opt__icon .tool__icon { width: 18px; height: 18px; }
+.opt__icon .tool__img { width: 26px; height: 18px; }
+.opt__name { margin: 0 0 3px; font: 13px/1.5 var(--mono); letter-spacing: .06em; color: var(--ink); }
+.opt__what { margin: 0; font: 13px/1.6 var(--serif); color: #c9c5b7; max-width: 34rem; }
+.opt__btn {
+  font: 9.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  padding: 10px 12px; white-space: nowrap; cursor: pointer;
+  border: 1px solid var(--accent-dim); color: var(--accent); background: rgba(200,162,94,.06);
+}
+.opt__btn:hover, .opt__btn:focus-visible { background: var(--accent); color: #0a0a08; border-color: var(--accent); outline: none; }
+.opt__btn[data-on="1"] { border-color: var(--rule); color: var(--muted); background: transparent; }
+.opt__btn[data-on="1"]:hover, .opt__btn[data-on="1"]:focus-visible {
+  background: transparent; color: #e8c9c3; border-color: var(--alert);
+}
+
 /* --------------------------------------------------------------- small screens */
 @media (max-width: 860px) {
   .layout { grid-template-columns: 1fr; gap: 30px; padding-top: 22px; }
@@ -488,7 +580,11 @@ body.page--layr .doc { background: #070e0a; border-color: #1d3326; }
   .toolbar__in { padding: 6px 12px; gap: 8px; }
   .toolbar__tag { display: none; }
   .slot, .tool { width: 46px; height: 40px; }
-  .toolbar__tray { margin-left: 0; }
+  .toolbar__tray { margin-left: 0; justify-content: flex-start; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; }
+  .toolbar__opt { padding: 8px 7px; }
+  .wpanel { top: 96px; }
+  .opt { grid-template-columns: 30px minmax(0, 1fr); }
+  .opt__btn { grid-column: 2; justify-self: start; }
   .layr-grid { grid-template-columns: 1fr; }
   .nav { gap: 0 14px; }
   .nav a { font-size: 10px; letter-spacing: .1em; }

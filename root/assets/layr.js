@@ -1,11 +1,11 @@
 // The tool bar and the Layr.
-// Three tools fit one order. When they sit in that order, a fourth tool
-// appears. The answer is kept in this browser for four weeks, the same as the
-// fiction answer. Nothing is sent anywhere.
+// Four widgets fit one order. When they sit in that order, the door appears.
+// Tool widgets open their own panel. The answer is kept in this browser for
+// four weeks, the same as the fiction answer. Nothing is sent anywhere.
 
 (function () {
-  var KEY = "avbv.layr.v1";
-  var ORDER = ["radio", "news", "tools"];
+  var KEY = "avbv.layr.v2";
+  var ORDER = ["radio", "news", "tools", "help"];
   var LIFETIME = 4 * 7 * 24 * 60 * 60 * 1000;
   var page = location.pathname.split("/").pop() || "index.html";
 
@@ -50,6 +50,11 @@
 
     tools.forEach(function (t) {
       t.addEventListener("click", function () {
+        // A tool widget opens its panel. Other widgets fit the strip.
+        if (t.dataset.tool === "1") {
+          if (window.AVBVWidgets) window.AVBVWidgets.toggle(t.dataset.key);
+          return;
+        }
         if (open) return;
         var at = slots.indexOf(t.dataset.key);
         if (at !== -1) {
@@ -64,7 +69,10 @@
       });
 
       t.addEventListener("dragstart", function (ev) {
-        if (open) return;
+        if (open || t.dataset.tool === "1") {
+          ev.preventDefault();
+          return;
+        }
         ev.dataTransfer.setData("text/plain", t.dataset.key);
         ev.dataTransfer.effectAllowed = "move";
       });
@@ -122,6 +130,7 @@
       });
 
       tools.forEach(function (t) {
+        if (t.dataset.tool === "1") return;
         var used = open || slots.indexOf(t.dataset.key) !== -1;
         t.setAttribute("aria-pressed", used ? "true" : "false");
       });
@@ -140,7 +149,8 @@
   }
 
   function label(key) {
-    return { radio: "Radio", news: "News", tools: "Tools" }[key] || key;
+    var el = document.querySelector('[data-key="' + key + '"]');
+    return (el && el.dataset.label) || key;
   }
 
   // ------------------------------------------------------------- console
@@ -151,7 +161,7 @@
     if (!body || !form || !input) return;
 
     var hints = [
-      "The office works in one order: listen, then read, then act.",
+      "The office works in one order: listen, then read, then act. Ask for help when the work is done.",
       "A tow ticket that the office does not issue is still a tow ticket the office filed.",
       "Compare the header date with the notice date. One page is always older.",
       "A name that changed holder keeps both dates. The gap is the story.",

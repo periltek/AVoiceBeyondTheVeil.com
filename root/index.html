@@ -45,35 +45,74 @@
   </nav>
 </header>
 
-<!-- Tool bar. Three fittings, one tray. It stays in view while the page moves. -->
+<!-- Tool bar. Four widget places on the strip, and a tray of widgets from the options page.
+     It stays in view while the page moves. -->
 <div class="toolbar" id="tools" data-desk>
   <div class="wrap toolbar__in">
     <span class="toolbar__tag">AVBTV <b>/ tools</b></span>
-    <div class="toolbar__dock" role="group" aria-label="Fitted tools">
+    <div class="toolbar__dock" role="group" aria-label="Fitted widgets">
       <div class="slot" data-slot="0" role="button" tabindex="0" aria-label="Fitting 1, empty"><span data-slot-label>&mdash;</span></div>
       <div class="slot" data-slot="1" role="button" tabindex="0" aria-label="Fitting 2, empty"><span data-slot-label>&mdash;</span></div>
       <div class="slot" data-slot="2" role="button" tabindex="0" aria-label="Fitting 3, empty"><span data-slot-label>&mdash;</span></div>
+      <div class="slot" data-slot="3" role="button" tabindex="0" aria-label="Fitting 4, empty"><span data-slot-label>&mdash;</span></div>
     </div>
-    <a class="tool tool--door" data-door href="./layr.html" hidden aria-label="Fitting 4">
+    <a class="tool tool--door" data-door href="./layr.html" hidden aria-label="Open the door">
       <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4h12v17"/><path d="M3 21h18"/><circle cx="13.5" cy="12" r="1.4"/></svg>
       <span class="tool__name">Door</span>
     </a>
-    <div class="toolbar__tray" role="group" aria-label="Loose tools">
-      <button class="tool" type="button" data-key="radio" aria-pressed="false" draggable="true">
-        <img class="tool__img" src="./assets/img/radio-frame.png" alt="">
-        <span class="tool__name">Radio</span>
-      </button>
-      <button class="tool" type="button" data-key="news" aria-pressed="false" draggable="true">
-        <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8 M8 13h8 M8 17h5"/></svg>
-        <span class="tool__name">News</span>
-      </button>
-      <button class="tool" type="button" data-key="tools" aria-pressed="false" draggable="true">
-        <svg class="tool__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M7 10l2 2-2 2 M11 14h4"/></svg>
-        <span class="tool__name">Tools</span>
-      </button>
-    </div>
+    <div class="toolbar__tray" role="group" aria-label="Widgets" data-tray></div>
+    <a class="toolbar__opt" href="./toolbar-options.html" title="Tool bar options">Options</a>
   </div>
 </div>
+
+<!-- Tool panels. The tool widgets enabled on the Tool bar options page open these. -->
+<section class="wpanel" data-panel="decoder" data-cipher="decode" hidden aria-label="Decoder">
+  <div class="wpanel__bar">
+    <span>Decoder &middot; letter shift</span>
+    <button class="wpanel__close" type="button" data-panel-close>Close</button>
+  </div>
+  <div class="wpanel__body">
+    <label class="wpanel__label" for="decoder-in">Coded line</label>
+    <textarea class="wpanel__field" id="decoder-in" rows="3" spellcheck="false" autocomplete="off" placeholder="Paste a line from a video description." data-cipher-in></textarea>
+    <div class="wheel" role="group" aria-label="Shift">
+      <button class="wheel__btn" type="button" data-step="-1" aria-label="Shift back one place">&larr;</button>
+      <input class="wheel__range" type="range" min="0" max="25" step="1" value="0" data-cipher-shift aria-label="Shift, 0 to 25">
+      <button class="wheel__btn" type="button" data-step="1" aria-label="Shift on one place">&rarr;</button>
+      <span class="wheel__out" data-shift-out>Shift 0</span>
+    </div>
+    <p class="wpanel__label" id="decoder-out-label">Plain line</p>
+    <div class="wpanel__field wpanel__field--out" id="decoder-out" aria-labelledby="decoder-out-label" data-cipher-out></div>
+    <p class="wpanel__hint">Each letter moves along the alphabet by the shift. The wheel has 26 places. Shift 0 leaves the line as written.</p>
+    <div class="wpanel__acts">
+      <button class="wpanel__btn" type="button" data-copy>Copy plain line</button>
+      <span class="wpanel__note" data-cipher-status role="status"></span>
+    </div>
+  </div>
+</section>
+
+<section class="wpanel" data-panel="encoder" data-cipher="encode" hidden aria-label="Encoder">
+  <div class="wpanel__bar">
+    <span>Encoder &middot; letter shift</span>
+    <button class="wpanel__close" type="button" data-panel-close>Close</button>
+  </div>
+  <div class="wpanel__body">
+    <label class="wpanel__label" for="encoder-in">Plain line</label>
+    <textarea class="wpanel__field" id="encoder-in" rows="3" spellcheck="false" autocomplete="off" placeholder="Type a message to code." data-cipher-in></textarea>
+    <div class="wheel" role="group" aria-label="Shift">
+      <button class="wheel__btn" type="button" data-step="-1" aria-label="Shift back one place">&larr;</button>
+      <input class="wheel__range" type="range" min="0" max="25" step="1" value="0" data-cipher-shift aria-label="Shift, 0 to 25">
+      <button class="wheel__btn" type="button" data-step="1" aria-label="Shift on one place">&rarr;</button>
+      <span class="wheel__out" data-shift-out>Shift 0</span>
+    </div>
+    <p class="wpanel__label" id="encoder-out-label">Coded line</p>
+    <div class="wpanel__field wpanel__field--out" id="encoder-out" aria-labelledby="encoder-out-label" data-cipher-out></div>
+    <p class="wpanel__hint">Each letter moves along the alphabet by the shift. Copy the coded line into a video description. The reader needs the shift to open it.</p>
+    <div class="wpanel__acts">
+      <button class="wpanel__btn" type="button" data-copy>Copy coded line</button>
+      <span class="wpanel__note" data-cipher-status role="status"></span>
+    </div>
+  </div>
+</section>
 
 <main class="wrap">
   <section class="teaser" aria-labelledby="teaser-title">
@@ -89,6 +128,7 @@
           <li><a href="./notice.html">Notice</a> &mdash; a document sheet with a stamp</li>
           <li><a href="./registry.html">Registry</a> &mdash; a lookup that returns one record</li>
           <li><a href="./casefile.html">Case file</a> &mdash; a page with three redactions</li>
+          <li><a href="./toolbar-options.html">Tool bar options</a> &mdash; choose your widgets, and try the decoder</li>
           <li><a href="./archive.html">Archive</a> &mdash; everything published, by month</li>
           <li><a href="./glossary.html">Glossary</a> &mdash; the words the game uses</li>
           <li><a href="./whois.html">WhoIs</a> &mdash; a name lookup for the invented web</li>
@@ -158,7 +198,7 @@
       <section class="card">
         <h2 class="card__title">What this office does</h2>
         <p>The Records Office publishes what the county files: closures, liens, dissolutions, auction lists and hearing agendas. We do not report the news. We keep what the news is written from.</p>
-        <p class="mono" style="font-size:11.5px;color:var(--muted)">Office habit: listen first, then read, then act.</p>
+        <p class="mono" style="font-size:11.5px;color:var(--muted)">Office habit: listen, then read, then act, then ask for help.</p>
         <p><a href="./archive.html">Browse the archive</a></p>
       </section>
 
@@ -203,6 +243,7 @@
 
 <script src="./assets/site.js" defer></script>
 <script src="./assets/gate.js" defer></script>
+<script src="./assets/widgets.js" defer></script>
 <script src="./assets/layr.js" defer></script>
 </body>
 </html>
