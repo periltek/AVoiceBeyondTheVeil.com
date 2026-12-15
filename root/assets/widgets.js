@@ -23,7 +23,7 @@
     },
     {
       id: "tools", name: "Tools", state: "works now",
-      what: "Opens the tools list: Vehicle Registry, WhoIs, Archive, Inbox, the Warez library and the Steganography tools.",
+      what: "Opens the tools list: Vehicle Registry, WhoIs, Archive, Inbox and the Steganography tools.",
       icon: '<path d="M4 6h16v12H4z"/><path d="M7 10l2 2-2 2 M11 14h4"/>',
     },
     {
@@ -73,12 +73,12 @@
     },
   ];
 
-  // The tools list opened by the Tools widget. The site tools open their pages,
-  // and the Warez Library opens warez.html. The two Steganography entries are
-  // placeholder promotional links for now: one points to Periltek.com, the other
-  // to the Spit on It video on YouTube. For the build: keep both on the
-  // editor/wizard list so they are easy to find and replace with real tools later
-  // if they cannot be built now.
+  // The tools list opened by the Tools widget. The site tools open their pages.
+  // The two Steganography entries are placeholder promotional links for now: one
+  // points to Periltek.com, the other to the Spit on It video on YouTube. For the
+  // build: keep both on the editor/wizard list so they are easy to find and
+  // replace with real tools later if they cannot be built now. The Warez library
+  // is hidden in the Layr, not in this public list.
   var STEG_PLACEHOLDERS = [
     {
       id: "steg-hide", name: "Steganography: Hide", promo: true, external: true,
@@ -118,12 +118,6 @@
       what: "Reads notices from the office. This replaces the Notices title only.",
       href: "./notice.html",
       icon: '<path d="M4 5h16v14H4z"/><path d="M4 13h5l1.2 2h3.6L15 13h5"/>',
-    },
-    {
-      id: "warez-library", name: "Warez Library",
-      what: "Lists homebrew Appz and Warez by tool type and function, with a download hook for each package.",
-      href: "./warez.html",
-      icon: '<path d="M4 3h13l3 3v15H4z"/><path d="M8 3v6h8V3"/><path d="M7 14h10v6H7z"/>',
     },
   ].concat(STEG_PLACEHOLDERS);
 

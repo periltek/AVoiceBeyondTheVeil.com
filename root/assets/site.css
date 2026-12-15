@@ -886,6 +886,7 @@ body.page--crt .gate-bar {
   .crt__scroll { transform: none; }
   .crt__scan::after, .monitor__led { animation: none; }
   .crt__scan::after { display: none; }
+  .pcbase__drive.is-loaded .pcbase__disk, .pcbase__drive.is-reading .pcbase__drive-led { animation: none; }
 }
 
 .term {
@@ -1037,10 +1038,12 @@ a.opt__btn { text-decoration: none; display: inline-block; }
   font: 700 12.5px/1.4 var(--mono); letter-spacing: .06em; color: var(--ink);
 }
 .ntool__what { display: block; font: 13px/1.55 var(--serif); color: #c3d6c9; }
-button.ntool { cursor: pointer; }
-button.ntool:hover, button.ntool:focus-visible { background: rgba(127,227,164,.07); outline: none; }
-button.ntool:hover .ntool__name, button.ntool:focus-visible .ntool__name { color: #eafff2; }
-button.ntool .ntool__name::after {
+button.ntool, a.ntool { cursor: pointer; }
+a.ntool { text-decoration: none; }
+button.ntool:hover, button.ntool:focus-visible, a.ntool:hover, a.ntool:focus-visible { background: rgba(127,227,164,.07); outline: none; }
+button.ntool:hover .ntool__name, button.ntool:focus-visible .ntool__name,
+a.ntool:hover .ntool__name, a.ntool:focus-visible .ntool__name { color: #eafff2; }
+button.ntool .ntool__name::after, a.ntool .ntool__name::after {
   content: " \2192 open"; color: var(--accent); font-weight: 400;
   font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase;
 }
@@ -1186,10 +1189,55 @@ button.ntool .ntool__name::after {
 .wdetail__hint { margin: 10px 0 0; font: 10px/1.65 var(--mono); color: var(--muted); }
 .wdetail__hint:empty { display: none; }
 
+/* Layr Warez disk. The tool reads the base floppy, then lists the cache in a
+   DOS-style window. The panel lives in layr.html; assets/warez-dos.js runs it. */
+body.page--crt .wpanel--dos {
+  width: min(820px, calc(100% - 20px)); background: #020704;
+  border-color: #2c5c40; border-top-color: #ffb35c;
+}
+body.page--crt .wpanel--dos .wpanel__bar { background: #040b06; color: #ffcf9a; }
+body.page--crt .wpanel--dos .wpanel__body { padding: 0; overflow: hidden; max-height: calc(100vh - 250px); }
+.dos {
+  display: flex; flex-direction: column; height: min(52vh, 380px);
+  background: #010503; color: #b9d6c4; font: 12px/1.65 var(--mono);
+}
+.dos__out {
+  flex: 1; min-height: 0; overflow: auto; padding: 14px 16px 4px;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  scrollbar-width: thin; scrollbar-color: #1d3326 transparent;
+  text-shadow: 0 0 7px rgba(127,227,164,.22);
+}
+.dos__out::-webkit-scrollbar { width: 8px; }
+.dos__out::-webkit-scrollbar-thumb { background: #173024; border: 2px solid #010503; border-radius: 4px; }
+.dos__row { min-height: 1.2em; }
+.dos__row--prompt { color: #ffb35c; }
+.dos__row--dim { color: #6f9580; }
+.dos__row--head { color: #f2fff7; font-weight: 700; }
+.dos__row--bad { color: #e08b7c; }
+.dos__row--file { color: #d9f2e2; }
+.dos__line {
+  display: flex; align-items: center; gap: 7px; margin: 0; padding: 9px 16px 11px;
+  border-top: 1px solid #12271a; background: #020805;
+}
+.dos__line[hidden] { display: none; }
+.dos__line span { color: #ffb35c; white-space: nowrap; }
+.dos__in {
+  flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent;
+  color: #eafff2; font: 12px/1.5 var(--mono); caret-color: #ffb35c;
+}
+.dos__in:disabled { opacity: .5; }
+.dos__hint {
+  margin: 0; padding: 9px 16px 11px; border-top: 1px solid #12271a;
+  font: 9.5px/1.6 var(--mono); color: #6f9580; background: #030a06;
+}
+.dos__hint b { color: #ffb35c; font-weight: 400; letter-spacing: .1em; }
+
 @media (max-width: 620px) {
   .warez-grid { grid-template-columns: 1fr; }
   .wdetail__meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .warez-filter__row .wpanel__label { width: 100%; }
+  .dos { height: min(48vh, 330px); font-size: 11px; }
+  .dos__hint { font-size: 8.5px; }
 }
 
 /* --------------------------------------------------------------- toast */

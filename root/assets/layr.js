@@ -321,6 +321,7 @@
     var NODE_TOOLS = [
       ["nnv", "view the static networks", true],
       ["encoder", "write a coded line for the decoder", true],
+      ["warez", "load the hidden warez cache on drive A", true],
       ["tuner", "read a carrier on line 04", false],
       ["indexer", "search the public record", false],
       ["tracewatch", "watch an agent follow a line", false],
@@ -545,7 +546,7 @@
         line("node      layr-04");
         line("state     open");
         line("traces    0");
-        line("records   11 public, 1 hidden");
+        line("records   11 public, 2 hidden");
         if (window.NNV && window.NNV.nodes) {
           line("map       " + window.NNV.nodes.length + " nodes, " + (window.NNV.links || []).length + " stitches");
         }

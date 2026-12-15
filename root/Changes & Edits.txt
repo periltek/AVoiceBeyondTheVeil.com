@@ -11,3 +11,7 @@
 - Add the Warez library (warez.html): a filterable database of 10 common 90s hacker tool types with 20 invented Appz and Warez packages. Each package lists its title, function, details and a secret in-game download hook placeholder. The library stays available after re-education and gives a software crafting head start.
 - Link the Warez library from the top menu on every page, the front page examples, the Tools widget and the Layr console.
 - Note for the build: keep every Warez library package and its download hook on the editor/wizard list until the secret in-game download pages and software crafting hooks exist.
+- Make the Warez library a hidden Layr page: remove it from the top menu, front page examples, Tools widget and glossary links. Add it to the Layr as a warez tool button and a warez library entry, and add cd //tools/warez.
+- The front page Warez floppy and the PC base drive now play the disk read and then open warez.html. The eject button cancels a read.
+- Add the Layr warez DOS panel: tapping warez plays the floppy read on the PC base, then lists the Appz and Warez like an old DOS directory. The prompt answers DIR, DIR APPZ, DIR WAREZ, TYPE <file>, CLS, VER, VOL and EXIT.
+- Backstory: the Curators installed the cache as a backdoor inside the county's own records network, under the Records Office's nose.

@@ -34,10 +34,12 @@ website and the newsletter. That is the project name, not the game name.
   power button on that page returns to `index.html` and boots the site again. The
   first arrival in a browser session also plays the PC boot overlay. The Transitions
   switch and reduced-motion setting control the boot overlay.
-- The front page tool bar has a floppy-shaped Warez tool. Drag it onto the 3.5 inch
-  disc drive on the PC base to insert it, or click the floppy or the drive. The drive
-  LED and LCD show the read. Click the floppy or the eject button to remove it.
-  Warez covers homebrew applications (Appz) and hacker-made software (Warez).
+- The front page tool bar has a floppy-shaped Warez tool. Click it, or drag it onto
+  the 3.5 inch disc drive on the PC base, to play the disk read. The drive LED and LCD
+  show the read, then the browser opens the hidden `warez.html` page through the CRT
+  tube. The eject button cancels a read. The same drive read is exposed to the Layr as
+  `window.AVBVFloppy` from `assets/machine.js`. Warez covers homebrew applications
+  (Appz) and hacker-made software (Warez).
 - The Tools widget opens the tools list from `TOOLS` in `assets/widgets.js`. Vehicle
   Registry, WhoIs, Archive and Inbox open their pages. Inbox replaces Notices in the
   title only; the page content is still the notice page.
@@ -48,19 +50,27 @@ website and the newsletter. That is the project name, not the game name.
   as links until those tools exist. Change `STEG_PLACEHOLDERS` in
   `assets/widgets.js`, the Tool bar options build note and the editor/wizard entry
   together.
-- The Warez library is `warez.html`. It lists 10 common tool types from the old
-  scene and 20 invented packages (10 Appz and 10 Warez) from `assets/warez-data.js`,
-  drawn by `assets/warez.js`. Curators use a base-set of tools for all common jobs,
-  and the library is there for them to use as needed. It stays open after
-  re-education. Each package has a `hook` and an empty `download` field. Set
-  `download` to the secret in-game download page path when that page exists, so the
-  detail button skips discovery and opens the page. Register the package id with the
-  software crafting list at the same time. The library is in the top menu, the front
-  page example list, the Tools widget (`TOOLS` in `assets/widgets.js`) and the Layr
-  console (`cd //warez`).
+- The Warez library is a hidden Layr page at `warez.html`. It is noindex, nofollow
+  and has no public menu link. It hides inside the county's own records network as a
+  backdoor, under the Records Office's nose. It lists 10 common tool types from the
+  old scene and 20 invented packages (10 Appz and 10 Warez) from
+  `assets/warez-data.js`, drawn by `assets/warez.js`. Curators use a base-set of tools
+  for all common jobs, and the library is there for them to use as needed. It stays
+  open after re-education. Each package has a `hook` and an empty `download` field.
+  Set `download` to the secret in-game download page path when that page exists, so
+  the detail button skips discovery and opens the page. Register the package id with
+  the software crafting list at the same time.
+- The Layr exposes the cache as two tools on `layr.html`: the `warez` tool button and
+  the `warez library` hidden-page entry. The `warez` tool opens a DOS window. It plays
+  the floppy read on the PC base through `AVBVFloppy`, then lists the Appz and Warez
+  like an old DOS directory. The prompt answers `DIR`, `DIR APPZ`, `DIR WAREZ`,
+  `TYPE <file>`, `CLS`, `VER`, `VOL` and `EXIT`. The logic lives in
+  `assets/warez-dos.js`; the panel uses `.wpanel--dos` and `.dos` in `assets/site.css`.
+  The Layr console also opens the cache with `cd //tools/warez` and the full hidden
+  page with `cd //warez`.
 - Warez library packages are data only in this preview. No download page exists yet,
-  and no file is sent. Change `assets/warez-data.js`, the `warez.html` build note and
-  the editor/wizard entry together.
+  and no file is sent. Change `assets/warez-data.js`, `assets/warez-dos.js`,
+  `assets/warez.js`, the `warez.html` build note and the editor/wizard entry together.
 
 ## Editor/wizard list
 

@@ -126,59 +126,96 @@
   }
 
   // ------------------------------------------------------- Warez floppy drive
+  // Click or drop the floppy to read the disk and open the hidden Warez page.
+  // The Layr warez tool also calls window.AVBVFloppy.insert(cb) to play the read
+  // before it shows the DOS listing. Eject cancels a read.
   var floppy = document.querySelector("[data-warez]");
   var drive = document.querySelector("[data-floppy-drive]");
   var lcd = document.querySelector("[data-floppy-lcd]");
+  var floppyApi = null;
   if (drive && !shutting) {
     var loaded = false;
     var readTimer = 0;
-    var lcdTimer = 0;
+    var lcdTimers = [];
+    var pending = null;
+    var launching = false;
+    var READ_MS = 1900;
 
     function say(text) {
       if (lcd) lcd.textContent = text;
+    }
+
+    function clearLcd() {
+      for (var i = 0; i < lcdTimers.length; i++) clearTimeout(lcdTimers[i]);
+      lcdTimers = [];
     }
 
     function setButton() {
       if (!floppy) return;
       floppy.classList.toggle("is-used", loaded);
       floppy.setAttribute("aria-pressed", loaded ? "true" : "false");
-      floppy.title = loaded
-        ? "Warez disk is in drive A. Click to eject, or drag again."
-        : "Warez: drag this floppy to the disc drive on the PC base. Click to insert.";
-    }
-
-    function insert() {
-      if (loaded) return;
-      loaded = true;
-      drive.classList.remove("is-reading");
-      drive.classList.add("is-loaded");
-      void drive.offsetWidth;
-      drive.classList.add("is-reading");
-      setButton();
-      say("A: READ");
-      clearTimeout(readTimer);
-      clearTimeout(lcdTimer);
-      lcdTimer = setTimeout(function () { say("A:\\> WAREZ"); }, 650);
-      lcdTimer = setTimeout(function () { say("A:\\> APPZ"); }, 1250);
-      lcdTimer = setTimeout(function () { say("A:\\> WAREZ OK"); }, 1850);
-      readTimer = setTimeout(function () { drive.classList.remove("is-reading"); }, 2100);
+      floppy.title = launching
+        ? "Reading the Warez disk ..."
+        : "Warez: click to read the disk and open the hidden library, or drag it to the disc drive.";
     }
 
     function eject() {
-      if (!loaded) return;
       loaded = false;
-      drive.classList.remove("is-loaded", "is-reading");
+      launching = false;
+      pending = null;
       clearTimeout(readTimer);
-      clearTimeout(lcdTimer);
+      clearLcd();
+      drive.classList.remove("is-loaded", "is-reading", "is-over");
       say("A:");
       setButton();
     }
 
+    function insert(after, instant) {
+      if (loaded) {
+        if (typeof after === "function") after();
+        return;
+      }
+      loaded = true;
+      drive.classList.remove("is-reading");
+      drive.classList.add("is-loaded");
+      void drive.offsetWidth;
+      setButton();
+      if (instant) {
+        say("A:\\> WAREZ OK");
+        if (typeof after === "function") setTimeout(after, 0);
+        return;
+      }
+      drive.classList.add("is-reading");
+      say("A: READ");
+      pending = typeof after === "function" ? after : null;
+      clearTimeout(readTimer);
+      clearLcd();
+      lcdTimers.push(setTimeout(function () { say("A:\\> WAREZ"); }, 500));
+      lcdTimers.push(setTimeout(function () { say("A:\\> APPZ"); }, 1000));
+      lcdTimers.push(setTimeout(function () { say("A:\\> WAREZ OK"); }, 1500));
+      readTimer = setTimeout(function () {
+        drive.classList.remove("is-reading");
+        var done = pending;
+        pending = null;
+        if (done) done();
+      }, READ_MS);
+    }
+
+    function skipRead() {
+      return reduced() || (window.AVBVFX && !window.AVBVFX.on());
+    }
+
+    // Read the disk, then open the hidden Warez page.
+    function launch() {
+      if (!floppy || launching) return;
+      eject();
+      launching = true;
+      setButton();
+      insert(function () { go("./warez.html"); }, skipRead());
+    }
+
     if (floppy) {
-      floppy.addEventListener("click", function () {
-        if (loaded) eject();
-        else insert();
-      });
+      floppy.addEventListener("click", launch);
       floppy.addEventListener("dragstart", function (ev) {
         if (!ev.dataTransfer) return;
         ev.dataTransfer.setData("text/plain", "warez");
@@ -202,13 +239,15 @@
     drive.addEventListener("click", function (ev) {
       if (!floppy) return;
       if (ev.target && ev.target.closest && ev.target.closest("[data-floppy-eject]")) return;
-      if (!loaded) insert();
+      launch();
     });
     drive.addEventListener("dragenter", function (ev) {
+      if (!floppy) return;
       ev.preventDefault();
       drive.classList.add("is-over");
     });
     drive.addEventListener("dragover", function (ev) {
+      if (!floppy) return;
       ev.preventDefault();
       try {
         if (ev.dataTransfer) ev.dataTransfer.dropEffect = "copy";
@@ -218,7 +257,8 @@
       drive.classList.add("is-over");
     });
     drive.addEventListener("dragleave", function (ev) {
-      if (!drive.contains(ev.relatedTarget)) drive.classList.remove("is-over");
+      if (drive.contains(ev.relatedTarget)) return;
+      drive.classList.remove("is-over");
     });
     drive.addEventListener("drop", function (ev) {
       ev.preventDefault();
@@ -230,9 +270,15 @@
       } catch (e) {
         data = "";
       }
-      if (data === "warez" && floppy) insert();
+      if (data === "warez" && floppy) launch();
     });
 
     setButton();
+    floppyApi = {
+      insert: function (after) { insert(after, skipRead()); },
+      eject: eject,
+      loaded: function () { return loaded; },
+    };
   }
+  if (floppyApi) window.AVBVFloppy = floppyApi;
 })();

@@ -1,5 +1,7 @@
 // The Warez library data.
-// Ten common tool types from the 90s scene, two invented packages of each.
+// Read by the hidden page warez.html (assets/warez.js) and by the Layr DOS tool
+// (assets/warez-dos.js). Ten common tool types from the 90s scene, two
+// invented packages of each.
 // kind: "Appz" is a small single-job app. "Warez" is a heavier package.
 // hook: the planned route of the secret in-game download page.
 // download: leave empty until that page exists. Set it to the page path (for
