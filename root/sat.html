@@ -84,6 +84,7 @@
           <button class="wpanel__btn" type="button" data-sat-out>Zoom out to SubLayr</button>
           <button class="wpanel__btn" type="button" data-sat-zoom="1" aria-label="Zoom in" title="Zoom in">+</button>
           <button class="wpanel__btn" type="button" data-sat-zoom="-1" aria-label="Zoom out" title="Zoom out">&minus;</button>
+          <button class="wpanel__btn" type="button" data-sat-full-btn aria-pressed="false" title="Fill the screen and keep the file in a pane">Full screen</button>
           <span class="sat__view" data-sat-view aria-live="polite">SubLayr map</span>
         </div>
         <div class="sat__stage" data-sat-stage>
@@ -93,7 +94,7 @@
             <span>KESSLER COUNTY // EASTERN KENTUCKY</span>
           </div>
         </div>
-        <p class="sat__foot">Drag to pan. Use the wheel or the buttons to zoom. Pick a hub to read its file. Zoom in on a hub to see its nodes. Kessler County is the active hub. Other hubs are placeholders in canon, still connected to SubLayr Networks.</p>
+        <p class="sat__foot">Drag to pan. Use the wheel or the buttons to zoom. Pick a hub to read its file. Zoom in on a hub to see its nodes. Use Full screen to fill the screen and keep the selected file in a pane on the right. Kessler County is the active hub. Other hubs are placeholders in canon, still connected to SubLayr Networks.</p>
       </div>
 
       <h3 class="subhead">How the node canon works</h3>
@@ -105,7 +106,7 @@
 
       <div class="notice-box">
         <strong>For the build, not for players</strong>
-        This is the Satellite agency tool page. It uses the site JPG copy of the map at <span class="mono">assets/img/world-map.jpg</span>; the sharpened PNG at <span class="mono">Assets/_Environments/World Map - Large.png</span> stays the game source. The map, hubs, hub nodes and SubLayr trunks live in <span class="mono">assets/sat-data.js</span> (window.SAT). The map view, zoom, pan and detail live in <span class="mono">assets/sat.js</span>. Kessler County is the active hub. The other eight hubs are placeholders in canon and stay connected to SubLayr. Inyo County is a small county hub with one named node, Pearsonville Auto Salvage. Change the hub list, the side text and the node lists together. This page keeps its own map zoom into Kessler County; all page changes use the CRT tube transition in <span class="mono">assets/fx.js</span> and <span class="mono">assets/site.css</span>. Add Satellite to the county tool bar and the Tools list in <span class="mono">assets/widgets.js</span>.
+        This is the Satellite agency tool page. It uses the site JPG copy of the map at <span class="mono">assets/img/world-map.jpg</span>; the sharpened PNG at <span class="mono">Assets/_Environments/World Map - Large.png</span> stays the game source. The map, hubs, hub nodes and SubLayr trunks live in <span class="mono">assets/sat-data.js</span> (window.SAT). The map view, zoom, pan, full screen mode and detail live in <span class="mono">assets/sat.js</span>. In full screen mode, the map fills the screen and the selected hub or node file stays in a pane on the right. Press Escape or Full screen again to leave it. Kessler County is the active hub. The other eight hubs are placeholders in canon and stay connected to SubLayr. Inyo County is a small county hub with one named node, Pearsonville Auto Salvage. Change the hub list, the side text and the node lists together. This page keeps its own map zoom into Kessler County; all page changes use the CRT tube transition in <span class="mono">assets/fx.js</span> and <span class="mono">assets/site.css</span>. Add Satellite to the county tool bar and the Tools list in <span class="mono">assets/widgets.js</span>.
       </div>
 
       <p><a href="./index.html#tools">&larr; Back to the tool bar</a> &middot; <a href="./toolbar-options.html">Tool bar options</a> &middot; <a href="./disclosure.html">Disclosure</a></p>
@@ -141,6 +142,13 @@
   </div>
 </footer>
 
+    </div>
+
+    <!-- Full screen Satellite mode. sat.js moves the map and the selected
+         detail card here, so the info sits in a pane on the right. -->
+    <div class="sat-full" data-sat-fullview hidden>
+      <div class="sat-full__map" data-sat-full-map></div>
+      <aside class="sat-full__pane" data-sat-full-pane aria-label="Selected hub details"></aside>
     </div>
 
     <!-- Screen layers. They take no clicks. -->

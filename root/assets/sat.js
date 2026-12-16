@@ -11,7 +11,15 @@
   var mapEl = document.querySelector("[data-sat-map]");
   var detailEl = document.querySelector("[data-sat-detail]");
   var viewEl = document.querySelector("[data-sat-view]");
+  var satEl = stage && stage.closest ? stage.closest(".sat") : null;
+  var fullEl = document.querySelector("[data-sat-fullview]");
+  var fullMap = document.querySelector("[data-sat-full-map]");
+  var fullPane = document.querySelector("[data-sat-full-pane]");
+  var fullBtn = document.querySelector("[data-sat-full-btn]");
   if (!stage || !mapEl || !DATA || !Array.isArray(DATA.hubs) || !DATA.hubs.length) return;
+  var isFull = false;
+  var satHome = satEl && satEl.parentNode ? { parent: satEl.parentNode, next: satEl.nextSibling } : null;
+  var detailHome = detailEl && detailEl.parentNode ? { parent: detailEl.parentNode, next: detailEl.nextSibling } : null;
 
   var NS = "http://www.w3.org/2000/svg";
   var MAP = DATA.map || {};
@@ -117,7 +125,7 @@
   // ------------------------------------------------------------------ map
   var svg = svgEl("svg", {
     viewBox: viewText(FULL),
-    preserveAspectRatio: "xMidYMid slice",
+    preserveAspectRatio: "xMidYMid meet",
     class: "sat__svg",
     role: "img",
     "aria-label": "SubLayr Networks satellite map of Kessler County and connected hubs",
@@ -188,17 +196,28 @@
   function setView(v) {
     vb = clampView(v);
     svg.setAttribute("viewBox", viewText(vb));
+    var W = stage.clientWidth || 1;
+    var H = stage.clientHeight || 1;
+    // The map keeps its own ratio and is centred in the stage. Project the
+    // markers through the same fit so they stay on their map points.
+    var scale = Math.min(W / vb[2], H / vb[3]);
+    var cw = vb[2] * scale;
+    var ch = vb[3] * scale;
+    var ox = (W - cw) / 2;
+    var oy = (H - ch) / 2;
     markers.forEach(function (m) {
       var item = m.item;
       var el = m.el;
       var fx = (item.x - vb[0]) / vb[2];
       var fy = (item.y - vb[1]) / vb[3];
-      var inside = fx > -0.06 && fx < 1.06 && fy > -0.1 && fy < 1.1;
+      var px = ox + fx * cw;
+      var py = oy + fy * ch;
+      var inside = px > -W * 0.06 && px < W * 1.06 && py > -H * 0.1 && py < H * 1.1;
       // A node inside a hub shows only when the map is zoomed in, so the full
       // map stays clear and the hub view shows its local nodes.
       var on = inside && (!m.node || vb[2] <= 520);
-      el.style.left = (fx * 100).toFixed(3) + "%";
-      el.style.top = (fy * 100).toFixed(3) + "%";
+      el.style.left = (px / W * 100).toFixed(3) + "%";
+      el.style.top = (py / H * 100).toFixed(3) + "%";
       el.dataset.visible = on ? "1" : "0";
       if (!on) el.blur();
     });
@@ -333,6 +352,40 @@
     if (fly) flyTo(viewForHub(h), 760);
   }
 
+  // ------------------------------------------------------------ full screen
+  function setFull(on) {
+    if (on === isFull) return;
+    if (on) {
+      if (!fullEl || !fullMap || !fullPane || !satEl) return;
+      fullEl.hidden = false;
+      fullMap.appendChild(satEl);
+      if (detailEl) fullPane.appendChild(detailEl);
+      isFull = true;
+      document.body.classList.add("sat-is-full");
+      if (fullBtn) {
+        fullBtn.textContent = "Exit full screen";
+        fullBtn.setAttribute("aria-pressed", "true");
+      }
+    } else {
+      if (satHome && satHome.parent && satEl) {
+        if (satHome.next && satHome.next.parentNode === satHome.parent) satHome.parent.insertBefore(satEl, satHome.next);
+        else satHome.parent.appendChild(satEl);
+      }
+      if (detailHome && detailHome.parent && detailEl) {
+        if (detailHome.next && detailHome.next.parentNode === detailHome.parent) detailHome.parent.insertBefore(detailEl, detailHome.next);
+        else detailHome.parent.appendChild(detailEl);
+      }
+      if (fullEl) fullEl.hidden = true;
+      isFull = false;
+      document.body.classList.remove("sat-is-full");
+      if (fullBtn) {
+        fullBtn.textContent = "Full screen";
+        fullBtn.setAttribute("aria-pressed", "false");
+      }
+    }
+    setView(vb);
+  }
+
   // --------------------------------------------------------------- controls
   function wire() {
     var homeBtn = document.querySelector("[data-sat-home]");
@@ -354,6 +407,14 @@
         var dir = btn.dataset.satZoom;
         zoomBy(dir === "1" ? 0.78 : 1.28);
       });
+    });
+    if (fullBtn) {
+      fullBtn.addEventListener("click", function () {
+        setFull(!isFull);
+      });
+    }
+    document.addEventListener("keydown", function (ev) {
+      if (isFull && (ev.key === "Escape" || ev.key === "Esc")) setFull(false);
     });
 
     stage.addEventListener("wheel", function (ev) {
@@ -403,6 +464,11 @@
         sayView(homeHub.name);
       });
     }, 160);
+  }
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () { setView(vb); }).observe(stage);
+  } else {
+    window.addEventListener("resize", function () { setView(vb); });
   }
   wire();
 })();
