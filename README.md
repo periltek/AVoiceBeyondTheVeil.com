@@ -30,27 +30,40 @@ website and the newsletter. That is the project name, not the game name.
 - The Satellite agency tool at `sat.html` has its own transition inside the page: it
   zooms smoothly into Kessler County, then lets the player pull back, pan and pick
   other connected city hubs. The map, hubs and SubLayr trunks live in
-  `assets/sat-data.js` (`window.SAT`); the view, zoom, pan, detail and road layer
-  toggle live in `assets/sat.js`. Kessler County is the active hub and Inyo County is
-  a small county hub; the other hubs are placeholders in canon. The Satellite map
-  shows all ten locations from `Assets/_Environments/World Map - Large With Legend.png`,
-  plus the other city hubs and ruins. Any hub still connected to SubLayr Networks is
-  canon and feeds the node system on the web and in the game. The same open trunks
-  hide the Layr back door in Kessler County. Satellite is addable to the county tool
-  bar and appears in the Tools list.
+  `assets/sat-data.js` (`window.SAT`); the view, zoom, pan, detail, local hub viewer
+  and the Roads and Nodes layer toggles live in `assets/sat.js`. Kessler County is the
+  active hub. Hubs carry a `localHub` for an NNV-style micro hub (Kessler County,
+  North Rockford, East Crater, Inyo County, Acid Flats, Burning Lake and Crater Lake)
+  or `connectOnly` for an info node: York City Ruins, Seattle, Dallas, Denver, Atlanta
+  and The Angelen Reach are open connections to ruins, data and archives with no
+  local hub. The Ivory Temple at Washington, D.C. is an open node reachable only from
+  the East Crater Civic Hub. Select a hub or one of its nodes and use Open local hub
+  to zoom into the hub and open its local network in the Satellite stage, in normal
+  and full screen mode; the local view uses the NNV 100 by 68 grid and a
+  `localHub.region` crop of `assets/img/world-map.jpg`. The Satellite map shows all
+  ten locations from `Assets/_Environments/World Map - Large With Legend.png`, plus
+  the other city hubs, ruins and The Ivory Temple. Any hub still connected to SubLayr
+  Networks is canon and feeds the node system on the web and in the game. The same
+  open trunks hide the Layr back door in Kessler County. Satellite is addable to the
+  county tool bar and appears in the Tools list.
 - The Satellite map has a road layer for the continental highway network from the
-  game level `Phiber Highway Level`. The Roads button hides or shows the layer. The
-  layer draws three routes, numbered exits and mile ticks every 10 miles over the
-  primary map image. Interstate 1 (Continental Highway 1) connects Acid Flats to
-  South Harbor Ruins. Interstate 2 (Great Lakes-Crater Loop) loops from South Harbor
-  Ruins through South Rockford, North Rockford, East Crater, Crater Bay and West
-  Crater back to South Harbor Ruins. Interstate 3 (Inyo Loop) loops from Inyo County
-  through Crater Lake, Burning Lake and Acid Flats back to Inyo County. The loops
-  meet Interstate 1 at Acid Flats and South Harbor Ruins. `window.SAT.roads` in
+  game level `Phiber Highway Level`. The Roads button hides or shows the layer, and
+  the Nodes button hides or shows the SubLayr green nodes and lines. The layer draws
+  three routes, numbered exits and mile ticks every 10 miles over the primary map
+  image. Interstate 1 (Continental Highway 1) connects Acid Flats to South Harbor
+  Ruins. Interstate 2 (Great Lakes-Crater Loop) loops from South Harbor Ruins through
+  North Rockford, South Rockford, East Crater, Crater Bay and West Crater back to
+  South Harbor Ruins. Interstate 3 (Inyo Loop) loops from Inyo County (Pearsonville
+  Junction) through Crater Lake, Burning Lake and Acid Flats back to Inyo County. The
+  loops meet Interstate 1 at Acid Flats and South Harbor Ruins. `window.SAT.roads` in
   `assets/sat-data.js` holds the route lines, exits, miles, the two projection
-  anchors and the marker spacing. Keep it in step with `PhiberHighwayLevelBuilder`,
-  `PhiberHighwaySigns` and `PhiberRoadMapProjection` under
-  `Assets/_Phiber/MasterEditors/HighwayLevel`. The legend map
+  anchors and the marker spacing. The website pass moved the hub markers and the
+  preview road points and exit grids to their corrected real-world and canon
+  positions (North and South Rockford swapped, Yellowstone Acid Flats, Salt Lake
+  Burning Lake, Oregon Crater Lake, Inyo/Pearsonville Junction and others). After the
+  website review, move the game highway level, signs, road map overlay and nodes in
+  step with `PhiberHighwayLevelBuilder`, `PhiberHighwaySigns` and
+  `PhiberRoadMapProjection` under `Assets/_Phiber/MasterEditors/HighwayLevel`. The legend map
   `Assets/_Environments/World Map - Large With Legend.png` names the ten locations
   (North Rockford, South Rockford, West Crater, Crater Bay, East Crater, South Harbor
   Ruins, Acid Flats, Burning Lake, Inyo County and Crater Lake). Its numbers label

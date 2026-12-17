@@ -17,8 +17,15 @@
   var fullMap = document.querySelector("[data-sat-full-map]");
   var fullPane = document.querySelector("[data-sat-full-pane]");
   var fullBtn = document.querySelector("[data-sat-full-btn]");
+  var localEl = document.querySelector("[data-sat-local]");
+  var localMapEl = document.querySelector("[data-sat-local-map]");
+  var localDetailEl = document.querySelector("[data-sat-local-detail]");
+  var localTitleEl = document.querySelector("[data-sat-local-title]");
+  var localViewEl = document.querySelector("[data-sat-local-view]");
+  var localCloseBtn = document.querySelector("[data-sat-local-close]");
   if (!stage || !mapEl || !DATA || !Array.isArray(DATA.hubs) || !DATA.hubs.length) return;
   var isFull = false;
+  var activeLocal = null;
   var satHome = satEl && satEl.parentNode ? { parent: satEl.parentNode, next: satEl.nextSibling } : null;
   var detailHome = detailEl && detailEl.parentNode ? { parent: detailEl.parentNode, next: detailEl.nextSibling } : null;
 
@@ -288,11 +295,16 @@
     b.dataset.hub = item.id;
     b.dataset.node = isNode ? "1" : "0";
     b.dataset.placeholder = !isNode && item.placeholder ? "1" : "0";
+    b.dataset.info = !isNode && item.connectOnly ? "1" : "0";
+    b.dataset.localHub = !isNode && item.localHub ? "1" : "0";
     b.appendChild(htmlEl("span", "sat__hub-dot"));
-    b.appendChild(htmlEl("span", "sat__hub-name", item.short || item.name));
-    b.title = item.name + " · " +
-      (isNode ? "node in " + item.parent.name : (item.placeholder ? "placeholder hub" : "county hub")) +
-      " · connected to SubLayr";
+    var markerName = htmlEl("span", "sat__hub-name", item.short || item.name);
+    if (!isNode && item.connectOnly) markerName.appendChild(htmlEl("em", "sat__hub-tag", "info"));
+    b.appendChild(markerName);
+    var markerKind = isNode ? "node in " + item.parent.name :
+      (item.connectOnly ? (item.connectLabel || "info node") + " · connect only" :
+        (item.localHub ? "local hub · NNV network" : (item.placeholder ? "placeholder hub" : "county hub")));
+    b.title = item.name + " · " + markerKind + " · connected to SubLayr";
     b.addEventListener("click", function () {
       select(item.id, true);
     });
@@ -403,13 +415,29 @@
     detailEl.appendChild(htmlEl("h2", "sat__detail-name", h.name));
     var tags = htmlEl("div", "sat__detail-tags");
     tags.appendChild(makeTag("connected · canon"));
+    if (h.connectOnly) tags.appendChild(makeTag(h.connectLabel || "info · connect only"));
     if (h.parent) {
       tags.appendChild(makeTag("part of " + h.parent.name));
     } else {
       if (h.primary) tags.appendChild(makeTag("active hub"));
+      if (h.localHub) tags.appendChild(makeTag("local hub · NNV"));
       if (h.placeholder) tags.appendChild(makeTag("placeholder hub", true));
     }
     detailEl.appendChild(tags);
+
+    var localOwner = h.localHub ? h : (h.parent && h.parent.localHub ? h.parent : null);
+    if (localOwner) {
+      var actions = htmlEl("div", "sat__actions");
+      var localBtn = htmlEl("button", "wpanel__btn sat__local-open", "Open local hub · " + (localOwner.short || localOwner.name));
+      localBtn.type = "button";
+      localBtn.title = "Zoom into " + localOwner.name + " and open its NNV local network";
+      localBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        openLocal(localOwner, h);
+      });
+      actions.appendChild(localBtn);
+      detailEl.appendChild(actions);
+    }
 
     var hubId = h.parent ? h.parent.id : h.id;
     var trunks = [];
@@ -438,8 +466,10 @@
         ].concat(roadRows)
       : [
           ["Place", h.place],
+          ["Terrain", h.terrain],
           ["Role", h.role],
           ["Holds", h.holds],
+          ["Access", h.access],
           ["Nodes", nodeNames.length ? nodeNames.join(" · ") : ""],
           ["Trunks", trunks.length ? trunks.join(" · ") : "No open trunk"],
         ].concat(roadRows);
@@ -457,6 +487,7 @@
   function select(id, fly) {
     var h = byId[id] || nodeById[id];
     if (!h) return;
+    if (activeLocal) closeLocal();
     selected = id;
     var hubId = h.parent ? h.parent.id : id;
 
@@ -481,6 +512,176 @@
       : (h.placeholder ? h.name + " · placeholder hub" : h.name);
     sayView(status);
     if (fly) flyTo(viewForHub(h), 760);
+  }
+
+  // ------------------------------------------------------------ local hub
+  // NNV-style micro hub view inside the Satellite stage. Each hub with a
+  // localHub carries nodes and stitches on the NNV 100 by 68 grid over
+  // localHub.region of the world map. Opening it zooms the main map into the
+  // region, then shows the local network and its node file.
+  function localRow(dl, label, value) {
+    if (!value) return;
+    dl.appendChild(htmlEl("dt", "", label));
+    dl.appendChild(htmlEl("dd", "", value));
+  }
+
+  function renderLocalDetail(nodeId) {
+    if (!activeLocal || !localDetailEl) return;
+    var L = activeLocal;
+    var node = L.byNode[nodeId];
+    if (!node) return;
+    L.selected = nodeId;
+    Object.keys(L.nodeEls).forEach(function (id) {
+      L.nodeEls[id].classList.toggle("is-on", id === nodeId);
+    });
+    L.linkEls.forEach(function (pair) {
+      var lit = pair.link.from === nodeId || pair.link.to === nodeId;
+      pair.el.classList.toggle("is-lit", lit);
+      pair.el.classList.toggle("is-dim", !lit);
+    });
+    localDetailEl.textContent = "";
+    localDetailEl.appendChild(htmlEl("h3", "nnv__name", node.name));
+    if (node.kind) localDetailEl.appendChild(htmlEl("p", "nnv__kind", node.kind));
+    var dl = htmlEl("dl", "nnv__meta");
+    localRow(dl, "Local hub", L.hub.name);
+    localRow(dl, "Place", node.place);
+    localRow(dl, "Job", node.job);
+    localRow(dl, "Holds", node.holds);
+    localRow(dl, "Wrong fact", node.wrong);
+    localDetailEl.appendChild(dl);
+    var mine = L.links.filter(function (l) {
+      return l.from === nodeId || l.to === nodeId;
+    });
+    localDetailEl.appendChild(htmlEl("h4", "nnv__h", "Stitches · " + mine.length));
+    var list = htmlEl("ul", "nnv__links");
+    mine.forEach(function (l) {
+      var otherId = l.from === nodeId ? l.to : l.from;
+      var other = L.byNode[otherId];
+      var row = htmlEl(other ? "button" : "div", "nnv__link" + (other ? "" : " nnv__link--flat"));
+      if (other) row.type = "button";
+      row.appendChild(htmlEl("span", "nnv__stitch", "↔ " + (other ? other.name : "Every network")));
+      row.appendChild(htmlEl("span", "nnv__fact", l.carries || "Carries traffic."));
+      if (l.seen) {
+        row.appendChild(htmlEl("span", "tag" + (l.seen === "The ends disagree" ? " tag--alert" : " tag--muted"), l.seen));
+      }
+      if (other) {
+        row.addEventListener("click", function () { renderLocalDetail(otherId); });
+      }
+      var li = htmlEl("li", "");
+      li.appendChild(row);
+      list.appendChild(li);
+    });
+    localDetailEl.appendChild(list);
+    localDetailEl.scrollTop = 0;
+  }
+
+  function buildLocal(hub, focusNodeId) {
+    var lh = hub.localHub;
+    if (!lh || !localMapEl || !localDetailEl) return;
+    var reg = (lh.region || []).map(Number);
+    if (reg.length < 4 || !(reg[2] > 0) || !(reg[3] > 0)) return;
+    localMapEl.textContent = "";
+    var byNode = {};
+    var order = [];
+    (lh.nodes || []).forEach(function (raw) {
+      if (!raw || !raw.id) return;
+      var n = {
+        id: raw.id, name: raw.name || raw.id, short: raw.short || raw.name || raw.id,
+        kind: raw.kind || "", place: raw.place || "", job: raw.job || "",
+        holds: raw.holds || "", wrong: raw.wrong || "",
+      };
+      var gx = Number(raw.x) || 0;
+      var gy = Number(raw.y) || 0;
+      n.x = reg[0] + (gx / 100) * reg[2];
+      n.y = reg[1] + (gy / 68) * reg[3];
+      byNode[n.id] = n;
+      order.push(n);
+    });
+    var stageBox = htmlEl("div", "nnv__stage");
+    var lsvg = svgEl("svg", {
+      viewBox: reg.join(" "),
+      preserveAspectRatio: "xMidYMid meet",
+      class: "nnv__svg",
+      role: "group",
+      "aria-label": "Local network map of " + hub.name,
+    });
+    lsvg.appendChild(svgEl("image", {
+      href: SRC, x: "0", y: "0", width: String(MAP_W), height: String(MAP_H),
+      preserveAspectRatio: "none", class: "nnv__satimg",
+    }));
+    var linkLayer = svgEl("g", {});
+    var nodeLayer = svgEl("g", {});
+    var linkEls = [];
+    (lh.links || []).forEach(function (l) {
+      if (!byNode[l.from] || !byNode[l.to]) return;
+      var p = svgEl("path", { d: linkPath(byNode[l.from], byNode[l.to], 0), class: "nnv-link" });
+      linkEls.push({ link: l, el: p });
+      linkLayer.appendChild(p);
+    });
+    var nodeEls = {};
+    order.forEach(function (n) {
+      var g = svgEl("g", {
+        class: "nnv-node", "data-local-node": n.id, tabindex: "0", role: "button",
+        "aria-label": n.name,
+      });
+      g.appendChild(svgEl("circle", { cx: n.x.toFixed(2), cy: n.y.toFixed(2), r: (reg[2] * 0.030).toFixed(2) }));
+      var t = svgEl("text", {
+        x: n.x.toFixed(2), y: (n.y + reg[2] * 0.052).toFixed(2), "text-anchor": "middle",
+      });
+      t.textContent = n.short || n.name;
+      g.appendChild(t);
+      g.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        renderLocalDetail(n.id);
+      });
+      g.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          renderLocalDetail(n.id);
+        }
+      });
+      nodeEls[n.id] = g;
+      nodeLayer.appendChild(g);
+    });
+    lsvg.appendChild(linkLayer);
+    lsvg.appendChild(nodeLayer);
+    stageBox.appendChild(lsvg);
+    localMapEl.appendChild(stageBox);
+    if (localTitleEl) localTitleEl.textContent = hub.name + " · local hub";
+    if (localViewEl) localViewEl.textContent = lh.label || "NNV local network";
+    activeLocal = {
+      hub: hub, data: lh, byNode: byNode, nodeEls: nodeEls,
+      links: lh.links || [], linkEls: linkEls, selected: null,
+    };
+    var pick = focusNodeId && byNode[focusNodeId] ? focusNodeId :
+      (byNode[lh.start] ? lh.start : (order[0] && order[0].id));
+    if (pick) renderLocalDetail(pick);
+  }
+
+  function closeLocal() {
+    var hub = activeLocal && activeLocal.hub;
+    activeLocal = null;
+    if (localEl) {
+      localEl.hidden = true;
+      localEl.classList.remove("is-open");
+    }
+    if (localMapEl) localMapEl.textContent = "";
+    if (localDetailEl) localDetailEl.textContent = "";
+    if (hub) sayView(hub.name);
+  }
+
+  function openLocal(hub, from) {
+    if (!hub || !hub.localHub || !localEl) return;
+    var focus = from && from.parent ? (from.localNode || from.id) : null;
+    var reg = (hub.localHub.region || [0, 0, 176, 117.3]).map(Number);
+    var target = clampView([reg[0], reg[1], reg[2], reg[3]]);
+    cancelFly();
+    flyTo(target, still ? 0 : 520, function () {
+      buildLocal(hub, focus);
+      localEl.hidden = false;
+      localEl.classList.add("is-open");
+      sayView(hub.name + " · local hub");
+    });
   }
 
   // ------------------------------------------------------------ full screen
@@ -528,6 +729,7 @@
     var outBtn = document.querySelector("[data-sat-out]");
     if (outBtn) {
       outBtn.addEventListener("click", function () {
+        if (activeLocal) closeLocal();
         flyTo(FULL, 900, function () {
           sayView("SubLayr map · " + hubs.length + " connected hubs");
         });
@@ -558,11 +760,31 @@
         setRoads(satEl ? satEl.classList.contains("sat--noroads") : true);
       });
     }
+    var nodesBtn = document.querySelector("[data-sat-nodes]");
+    function setNodes(on) {
+      if (satEl) satEl.classList.toggle("sat--nonodes", !on);
+      if (nodesBtn) {
+        nodesBtn.setAttribute("aria-pressed", on ? "true" : "false");
+        nodesBtn.textContent = on ? "Nodes on" : "Nodes off";
+      }
+    }
+    if (nodesBtn) {
+      setNodes(true);
+      nodesBtn.addEventListener("click", function () {
+        setNodes(satEl ? satEl.classList.contains("sat--nonodes") : true);
+      });
+    }
+    if (localCloseBtn) {
+      localCloseBtn.addEventListener("click", function () { closeLocal(); });
+    }
     document.addEventListener("keydown", function (ev) {
-      if (isFull && (ev.key === "Escape" || ev.key === "Esc")) setFull(false);
+      if (ev.key !== "Escape" && ev.key !== "Esc") return;
+      if (activeLocal) closeLocal();
+      else if (isFull) setFull(false);
     });
 
     stage.addEventListener("wheel", function (ev) {
+      if (ev.target.closest && ev.target.closest(".sat-local")) return;
       ev.preventDefault();
       var r = stage.getBoundingClientRect();
       var fx = clamp((ev.clientX - r.left) / r.width, 0, 1);
@@ -571,7 +793,7 @@
     }, { passive: false });
 
     stage.addEventListener("pointerdown", function (ev) {
-      if (ev.button !== 0 || ev.target.closest(".sat__hub") || ev.target.closest("button")) return;
+      if (ev.button !== 0 || (ev.target.closest && ev.target.closest(".sat-local")) || ev.target.closest(".sat__hub") || ev.target.closest("button")) return;
       cancelFly();
       drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, vb: vb.slice() };
       try { stage.setPointerCapture(ev.pointerId); } catch (e) {}

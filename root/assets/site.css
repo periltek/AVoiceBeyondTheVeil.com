@@ -1186,6 +1186,7 @@ button.ntool .ntool__name::after, a.ntool .ntool__name::after {
   paint-order: stroke; stroke: #061008; stroke-width: 3px; stroke-linejoin: round; pointer-events: none;
 }
 .sat--noroads .sat-roads, .sat--noroads .sat-road-exits { display: none; }
+.sat--nonodes .sat__hubs, .sat--nonodes .sat-link, .sat--nonodes .sat-spot-link { display: none; }
 .sat-link {
   fill: none; stroke: #7fe3a4; stroke-width: 1.1; opacity: .5; pointer-events: none;
   vector-effect: non-scaling-stroke; transition: opacity .18s ease, stroke .18s ease;
@@ -1211,6 +1212,21 @@ button.ntool .ntool__name::after, a.ntool .ntool__name::after {
 .sat__hub[data-placeholder="1"] .sat__hub-dot {
   width: 8px; height: 8px; background: #0b1710; border-color: var(--accent);
   box-shadow: 0 0 5px rgba(127,227,164,.35);
+}
+/* Connect-only info nodes use an open diamond so they read apart from the
+   local hubs. The dotted name plate marks the open link at a glance. */
+.sat__hub[data-info="1"] .sat__hub-dot {
+  width: 8px; height: 8px; border-radius: 1px; background: #0b1710;
+  border-color: #7fe3a4; box-shadow: 0 0 5px rgba(127,227,164,.35);
+  transform: rotate(45deg);
+}
+.sat__hub[data-info="1"] .sat__hub-name {
+  border-style: dotted; border-color: rgba(127,227,164,.5);
+}
+.sat__hub[data-info="1"].is-on .sat__hub-dot { transform: rotate(45deg) scale(1.08); }
+.sat__hub-tag {
+  margin-left: 4px; font-style: normal; font-size: 6.5px; letter-spacing: .12em;
+  color: var(--accent); opacity: .8;
 }
 .sat__hub--node { z-index: 1; font-size: 7px; gap: 2px; }
 .sat__hub--node .sat__hub-dot {
@@ -1247,12 +1263,57 @@ button.ntool .ntool__name::after, a.ntool .ntool__name::after {
 .sat__detail-name { margin: 0 0 6px; font: 700 16px/1.25 var(--mono); letter-spacing: .04em; color: var(--ink); }
 .sat__detail-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
 .sat__detail-tags .tag { margin: 0; font-size: 8px; }
+.sat__actions { margin: 0 0 12px; }
+.sat__local-open { width: 100%; text-align: center; }
 .sat__meta { display: grid; grid-template-columns: 4.8rem minmax(0, 1fr); gap: 5px 10px; margin: 0 0 10px; }
 .sat__meta dt { font: 8.5px/1.7 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .sat__meta dd { margin: 0; font: 12.5px/1.55 var(--serif); color: #cfe3d5; }
 .sat__note { margin: 0; font: 10px/1.7 var(--mono); color: var(--muted); }
 @media (max-width: 860px) {
   .sat__view { width: 100%; margin-left: 0; }
+}
+/* Local hub view. The Satellite stage zooms into the hub region, then this
+   NNV-style layer opens over the stage with the micro hub map and node file.
+   Data: localHub in assets/sat-data.js; view: assets/sat.js. */
+.sat-local {
+  position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column;
+  background: #040a06; animation: sat-local-in .28s ease both;
+}
+.sat-local[hidden] { display: none; }
+@keyframes sat-local-in {
+  from { opacity: 0; transform: scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
+.sat-local__bar {
+  display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap;
+  padding: 7px 10px; border-bottom: 1px solid var(--rule); background: #081009;
+}
+.sat-local__bar .wpanel__btn { padding: 7px 9px; font-size: 8.5px; }
+.sat-local__title {
+  font: 700 10px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ink);
+}
+.sat-local__bar .sat__view { margin-left: auto; }
+.sat-local__body {
+  flex: 1; min-height: 0; display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 300px);
+}
+.sat-local__map {
+  min-width: 0; min-height: 0; padding: 8px; display: flex; align-items: stretch;
+  background: #040a06;
+}
+.sat-local__map .nnv__stage { width: 100%; height: 100%; aspect-ratio: auto; }
+.sat-local__detail {
+  border: 0; border-left: 1px solid var(--rule); max-height: none; height: 100%;
+  padding: 14px; background: #070e0a; overflow-y: auto;
+}
+@media (max-width: 720px) {
+  .sat-local__body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 42%);
+  }
+  .sat-local__detail { border-left: 0; border-top: 1px solid var(--rule); }
+  .sat-local__bar .sat__view { width: 100%; margin-left: 0; }
 }
 
 /* Full screen mode. The overlay fills the CRT screen. sat.js moves the .sat
