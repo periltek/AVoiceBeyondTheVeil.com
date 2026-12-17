@@ -1166,6 +1166,26 @@ button.ntool .ntool__name::after, a.ntool .ntool__name::after {
 .sat__map { position: absolute; inset: 0; }
 .sat__svg { display: block; width: 100%; height: 100%; }
 .sat__satimg { filter: sepia(.2) saturate(.78) brightness(.72) contrast(1.12); }
+/* Road layer over the primary map image. Mirrors the game road map overlay.
+   Data: window.SAT.roads in assets/sat-data.js; drawn in assets/sat.js. */
+.sat-road-halo { fill: none; stroke: #ffc86b; stroke-width: 8; opacity: .14; pointer-events: none; vector-effect: non-scaling-stroke; }
+.sat-road-case { fill: none; stroke: #07100a; stroke-width: 5; opacity: .92; pointer-events: none; vector-effect: non-scaling-stroke; }
+.sat-road-core { fill: none; stroke: #ffd27a; stroke-width: 2.4; pointer-events: none; vector-effect: non-scaling-stroke; }
+.sat-road-tick { stroke: #ffe2a8; stroke-width: 1.3; opacity: .85; pointer-events: none; vector-effect: non-scaling-stroke; }
+.sat-exit__ring { fill: #07100a; stroke: #ffd27a; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+.sat-exit__disc { fill: #ffd27a; }
+.sat-exit__num { font: 700 10px var(--mono); fill: #08100a; text-anchor: middle; pointer-events: none; }
+.sat-exit__num--multi { font-size: 7px; letter-spacing: -.04em; }
+.sat-road-label {
+  font: 700 11px var(--mono); letter-spacing: .06em; fill: #ffd27a;
+  paint-order: stroke; stroke: #061008; stroke-width: 3px; stroke-linejoin: round; pointer-events: none;
+}
+.sat-exit--hub:hover .sat-exit__disc, .sat-exit--hub:focus .sat-exit__disc { fill: #fff2c4; }
+.sat-exit__label {
+  font: 700 11px var(--mono); letter-spacing: .06em; fill: #ffe2a8;
+  paint-order: stroke; stroke: #061008; stroke-width: 3px; stroke-linejoin: round; pointer-events: none;
+}
+.sat--noroads .sat-roads, .sat--noroads .sat-road-exits { display: none; }
 .sat-link {
   fill: none; stroke: #7fe3a4; stroke-width: 1.1; opacity: .5; pointer-events: none;
   vector-effect: non-scaling-stroke; transition: opacity .18s ease, stroke .18s ease;

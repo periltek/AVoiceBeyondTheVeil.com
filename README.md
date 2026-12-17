@@ -30,12 +30,31 @@ website and the newsletter. That is the project name, not the game name.
 - The Satellite agency tool at `sat.html` has its own transition inside the page: it
   zooms smoothly into Kessler County, then lets the player pull back, pan and pick
   other connected city hubs. The map, hubs and SubLayr trunks live in
-  `assets/sat-data.js` (`window.SAT`); the view, zoom, pan and detail live in
-  `assets/sat.js`. Kessler County is the active hub; Chicago, New York, Atlanta,
-  Dallas, Denver, Los Angeles and Seattle are placeholder city hubs in canon. Any hub
-  still connected to SubLayr Networks is canon and feeds the node system on the web
-  and in the game. The same open trunks hide the Layr back door in Kessler County.
-  Satellite is addable to the county tool bar and appears in the Tools list.
+  `assets/sat-data.js` (`window.SAT`); the view, zoom, pan, detail and road layer
+  toggle live in `assets/sat.js`. Kessler County is the active hub and Inyo County is
+  a small county hub; the other hubs are placeholders in canon. The Satellite map
+  shows all ten locations from `Assets/_Environments/World Map - Large With Legend.png`,
+  plus the other city hubs and ruins. Any hub still connected to SubLayr Networks is
+  canon and feeds the node system on the web and in the game. The same open trunks
+  hide the Layr back door in Kessler County. Satellite is addable to the county tool
+  bar and appears in the Tools list.
+- The Satellite map has a road layer for the continental highway network from the
+  game level `Phiber Highway Level`. The Roads button hides or shows the layer. The
+  layer draws three routes, numbered exits and mile ticks every 10 miles over the
+  primary map image. Interstate 1 (Continental Highway 1) connects Acid Flats to
+  South Harbor Ruins. Interstate 2 (Great Lakes-Crater Loop) loops from South Harbor
+  Ruins through South Rockford, North Rockford, East Crater, Crater Bay and West
+  Crater back to South Harbor Ruins. Interstate 3 (Inyo Loop) loops from Inyo County
+  through Crater Lake, Burning Lake and Acid Flats back to Inyo County. The loops
+  meet Interstate 1 at Acid Flats and South Harbor Ruins. `window.SAT.roads` in
+  `assets/sat-data.js` holds the route lines, exits, miles, the two projection
+  anchors and the marker spacing. Keep it in step with `PhiberHighwayLevelBuilder`,
+  `PhiberHighwaySigns` and `PhiberRoadMapProjection` under
+  `Assets/_Phiber/MasterEditors/HighwayLevel`. The legend map
+  `Assets/_Environments/World Map - Large With Legend.png` names the ten locations
+  (North Rockford, South Rockford, West Crater, Crater Bay, East Crater, South Harbor
+  Ruins, Acid Flats, Burning Lake, Inyo County and Crater Lake). Its numbers label
+  places and are not exit numbers.
 - The map source files live in `Assets/_Environments/`: `World Map - Large.png`
   (4096x2731, sharpened source for the game and for future copies) and `World Map.jpg`
   (1248x832). The game uses the PNG for the full satellite simulation and FX. The site
@@ -140,12 +159,12 @@ and tools exist:
   `Welcome - Enc/Dec Calibration Tested & Working`. Use it to test the Encoder and
   Decoder. Replace it with the later story hint when that pass is ready, and keep
   the door value, the Layr card and this note in step.
-- SubLayr hubs: `assets/sat-data.js` holds the eight city hubs and SubLayr trunks for
-  the Satellite tool. Kessler County is the active hub; the other seven are
-  placeholder cities. Any hub still connected to SubLayr is canon and feeds the node
-  system; keep the hub list, the node lists and the Satellite copy in step. Add the
-  real city networks when their chapters are ready, and cut a hub from SubLayr when it
-  must leave canon.
+- SubLayr hubs: `assets/sat-data.js` holds the hubs, hub positions and SubLayr trunks
+  for the Satellite tool. Kessler County is the active hub; the other hubs are
+  placeholders in canon. Any hub still connected to SubLayr is canon and feeds the
+  node system; keep the hub list, the node lists and the Satellite copy in step. Add
+  the real city networks when their chapters are ready, and cut a hub from SubLayr
+  when it must leave canon.
 - World map: `Assets/_Environments/World Map - Large.png` is the 4096x2731
   sharpened source. `Assets/_Environments/World Map.jpg` is the 1248x832 site copy
   at `root/assets/img/world-map.jpg`. The game uses the PNG for full satellite
@@ -153,3 +172,10 @@ and tools exist:
   Update the PNG first, then export the JPG and copy it into the site. Keep the NNV
   crop, Satellite hubs, Kessler County location and placeholder trackers in step with
   the map.
+- Highway road layer: `window.SAT.roads` in `assets/sat-data.js` mirrors the three
+  routes of the game highway network (Interstates 1, 2 and 3). Keep the route
+  control points, exit grid points, hub ids, mile values, total miles and the two
+  projection anchors in step with `PhiberHighwayLevelBuilder.ApplyDefaultPlan`,
+  `PhiberHighwaySigns` and `PhiberRoadMapProjection`. The game builds its overlay as
+  `PH_RoadMapOverlay.png`; the site draws the layer as SVG in `assets/sat.js`.
+  Update the Signs, road map and Satellite road layer together.

@@ -82,6 +82,7 @@
         <div class="sat__bar" role="group" aria-label="Map controls">
           <button class="wpanel__btn" type="button" data-sat-home>Kessler County</button>
           <button class="wpanel__btn" type="button" data-sat-out>Zoom out to SubLayr</button>
+          <button class="wpanel__btn" type="button" data-sat-roads aria-pressed="true" title="Toggle the highway road layer">Roads on</button>
           <button class="wpanel__btn" type="button" data-sat-zoom="1" aria-label="Zoom in" title="Zoom in">+</button>
           <button class="wpanel__btn" type="button" data-sat-zoom="-1" aria-label="Zoom out" title="Zoom out">&minus;</button>
           <button class="wpanel__btn" type="button" data-sat-full-btn aria-pressed="false" title="Fill the screen and keep the file in a pane">Full screen</button>
@@ -90,11 +91,11 @@
         <div class="sat__stage" data-sat-stage>
           <div class="sat__map" data-sat-map></div>
           <div class="sat__hud" aria-hidden="true">
-            <span>SUBLAYR NETWORKS // <b>LIVE TRUNKS</b></span>
+            <span>SUBLAYR NETWORKS // <b>LIVE TRUNKS</b> · CONTINENTAL HIGHWAY NETWORK // <b>ROAD LAYER</b></span>
             <span>KESSLER COUNTY // EASTERN KENTUCKY</span>
           </div>
         </div>
-        <p class="sat__foot">Drag to pan. Use the wheel or the buttons to zoom. Pick a hub to read its file. Zoom in on a hub to see its nodes. Use Full screen to fill the screen and keep the selected file in a pane on the right. Kessler County is the active hub. Other hubs are placeholders in canon, still connected to SubLayr Networks.</p>
+                    <p class="sat__foot">Drag to pan. Use the wheel or the buttons to zoom. Pick a hub to read its file. Zoom in on a hub to see its nodes. Use Full screen to fill the screen and keep the selected file in a pane on the right. The Roads button turns the highway road layer on or off. The road layer draws Interstates 1, 2 and 3 over the map, with numbered exits and mile ticks every 10 miles. Kessler County is the active hub. Other hubs are placeholders in canon, still connected to SubLayr Networks.</p>
       </div>
 
       <h3 class="subhead">How the node canon works</h3>
@@ -102,11 +103,12 @@
         <p><b>SubLayr Networks</b> is the shared trunk under Kessler County and other hubs. Any hub that still holds a link to SubLayr is canon. It feeds the node system on the site and in the game, so the nodes a player can reach come from the hubs still connected here.</p>
         <p>The same open trunks are how hackers hide. A link on SubLayr looks like ordinary county traffic. That is why the Layr back door sits inside the Kessler County hub, under the Records Office's own network.</p>
         <p>If a hub is cut from SubLayr, its networks leave the node system. Add a hub or a trunk in <span class="mono">assets/sat-data.js</span> and keep the node lists in step.</p>
+        <p><b>The continental highway network</b> connects all ten locations on the World Map - Large With Legend map. The road layer draws the same routes, exits and mile ticks as the in-game road map. <b>Interstate 1 (Continental Highway 1)</b> runs from Acid Flats to South Harbor Ruins. <b>Interstate 2 (Great Lakes-Crater Loop)</b> loops from South Harbor Ruins through South Rockford, North Rockford, East Crater, Crater Bay and West Crater back to South Harbor Ruins. <b>Interstate 3 (Inyo Loop)</b> loops from Inyo County through Crater Lake, Burning Lake and Acid Flats back to Inyo County. The two loops meet Interstate 1 at Acid Flats and South Harbor Ruins. Pick a numbered exit with a hub, or a hub on the route, to read its file. The Roads button hides or shows the layer.</p>
       </div>
 
       <div class="notice-box">
         <strong>For the build, not for players</strong>
-        This is the Satellite agency tool page. It uses the site JPG copy of the map at <span class="mono">assets/img/world-map.jpg</span>; the sharpened PNG at <span class="mono">Assets/_Environments/World Map - Large.png</span> stays the game source. The map, hubs, hub nodes and SubLayr trunks live in <span class="mono">assets/sat-data.js</span> (window.SAT). The map view, zoom, pan, full screen mode and detail live in <span class="mono">assets/sat.js</span>. In full screen mode, the map fills the screen and the selected hub or node file stays in a pane on the right. Press Escape or Full screen again to leave it. Kessler County is the active hub. The other eight hubs are placeholders in canon and stay connected to SubLayr. Inyo County is a small county hub with one named node, Pearsonville Auto Salvage. Change the hub list, the side text and the node lists together. This page keeps its own map zoom into Kessler County; all page changes use the CRT tube transition in <span class="mono">assets/fx.js</span> and <span class="mono">assets/site.css</span>. Add Satellite to the county tool bar and the Tools list in <span class="mono">assets/widgets.js</span>.
+        This is the Satellite agency tool page. It uses the site JPG copy of the map at <span class="mono">assets/img/world-map.jpg</span>; the sharpened PNG at <span class="mono">Assets/_Environments/World Map - Large.png</span> stays the game source. The map, hubs, hub nodes, SubLayr trunks and the road layer live in <span class="mono">assets/sat-data.js</span> (window.SAT). The map view, zoom, pan, full screen mode, detail and the road layer toggle live in <span class="mono">assets/sat.js</span>. In full screen mode, the map fills the screen and the selected hub or node file stays in a pane on the right. Press Escape or Full screen again to leave it. Kessler County is the active hub. The other hubs are placeholders in canon and stay connected to SubLayr. Inyo County is a small county hub with one named node, Pearsonville Auto Salvage. The highway network (Interstates 1, 2 and 3) mirrors the game highway level: the game routes, exits, mile values and the two map projection anchors in <span class="mono">window.SAT.roads</span> must stay in step with <span class="mono">PhiberHighwayLevelBuilder.ApplyDefaultPlan</span>, <span class="mono">PhiberHighwaySigns</span> and <span class="mono">PhiberRoadMapProjection</span> in <span class="mono">Assets/_Phiber/MasterEditors/HighwayLevel</span>. The game draws the same layer as a PNG overlay (<span class="mono">PH_RoadMapOverlay.png</span>) over the large map and shows navigation signs along the road. Change the hub list, the road layer, the side text and the node lists together. This page keeps its own map zoom into Kessler County; all page changes use the CRT tube transition in <span class="mono">assets/fx.js</span> and <span class="mono">assets/site.css</span>. Add Satellite to the county tool bar and the Tools list in <span class="mono">assets/widgets.js</span>.
       </div>
 
       <p><a href="./index.html#tools">&larr; Back to the tool bar</a> &middot; <a href="./toolbar-options.html">Tool bar options</a> &middot; <a href="./disclosure.html">Disclosure</a></p>

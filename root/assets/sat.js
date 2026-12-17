@@ -7,6 +7,7 @@
 
 (function () {
   var DATA = window.SAT;
+  var ROADS = DATA.roads || null;
   var stage = document.querySelector("[data-sat-stage]");
   var mapEl = document.querySelector("[data-sat-map]");
   var detailEl = document.querySelector("[data-sat-detail]");
@@ -136,6 +137,125 @@
     preserveAspectRatio: "none",
     class: "sat__satimg",
   }));
+
+  // ------------------------------------------------------------------ road layer
+  // Mirrors the game road map overlay: the same routes, exits and mile ticks drawn
+  // over the primary map image. Data live in window.SAT.roads (assets/sat-data.js).
+  function roadProject(g) {
+    var a = ROADS.anchors[0], b = ROADS.anchors[1];
+    var sx = (b.px - a.px) / (b.gx - a.gx);
+    var sy = (b.py - a.py) / (b.gy - a.gy);
+    return [a.px + (g[0] - a.gx) * sx, a.py + (g[1] - a.gy) * sy];
+  }
+
+  if (ROADS && Array.isArray(ROADS.routes) && ROADS.routes.length && Array.isArray(ROADS.anchors) && ROADS.anchors.length > 1) {
+    var roadsG = svgEl("g", { class: "sat-roads" });
+    var exitsG = svgEl("g", { class: "sat-road-exits" });
+    var exitGroups = [];
+    var marker = Number(ROADS.markerMiles) || 10;
+
+    ROADS.routes.forEach(function (route) {
+      if (!Array.isArray(route.route) || route.route.length < 2) return;
+      var rp = route.route.map(roadProject);
+      var roadD = "M" + rp[0][0].toFixed(1) + " " + rp[0][1].toFixed(1);
+      for (var ri = 1; ri < rp.length; ri++) roadD += " L" + rp[ri][0].toFixed(1) + " " + rp[ri][1].toFixed(1);
+      roadsG.appendChild(svgEl("path", { d: roadD, class: "sat-road-halo" }));
+      roadsG.appendChild(svgEl("path", { d: roadD, class: "sat-road-case" }));
+      roadsG.appendChild(svgEl("path", { d: roadD, class: "sat-road-core" }));
+
+      // Mile ticks every markerMiles. Route legs are scaled to totalMiles so the ticks
+      // match the game mile markers even where the game route rounds its corners.
+      var totalMiles = Number(route.totalMiles) || 0;
+      var legLen = [], cum = [0], lenSum = 0;
+      for (var li = 1; li < rp.length; li++) {
+        var lx = rp[li][0] - rp[li - 1][0], ly = rp[li][1] - rp[li - 1][1];
+        var leg = Math.sqrt(lx * lx + ly * ly);
+        legLen.push(leg);
+        lenSum += leg;
+        cum.push(lenSum);
+      }
+      if (totalMiles > 0 && marker > 0 && lenSum > 0) {
+        for (var m = marker; m < totalMiles - 0.01; m += marker) {
+          var target = (m / totalMiles) * lenSum;
+          var k = 1;
+          while (k < cum.length - 1 && cum[k] < target) k++;
+          var t = (target - cum[k - 1]) / Math.max(1e-6, legLen[k - 1]);
+          var tx = rp[k][0] - rp[k - 1][0], ty = rp[k][1] - rp[k - 1][1];
+          var tl = Math.sqrt(tx * tx + ty * ty) || 1;
+          var nx = -ty / tl, ny = tx / tl;
+          var px = rp[k - 1][0] + tx * t, py = rp[k - 1][1] + ty * t;
+          var half = (Math.round(m) % 50 === 0) ? 3.4 : 1.9;
+          roadsG.appendChild(svgEl("line", {
+            x1: (px - nx * half).toFixed(2), y1: (py - ny * half).toFixed(2),
+            x2: (px + nx * half).toFixed(2), y2: (py + ny * half).toFixed(2),
+            class: "sat-road-tick",
+          }));
+        }
+      }
+
+      // Route number label near the middle of the drawn route line.
+      if (lenSum > 0) {
+        var mid = lenSum * 0.5, mk = 1;
+        while (mk < cum.length - 1 && cum[mk] < mid) mk++;
+        var mt = (mid - cum[mk - 1]) / Math.max(1e-6, legLen[mk - 1]);
+        var mx = rp[mk - 1][0] + (rp[mk][0] - rp[mk - 1][0]) * mt;
+        var my = rp[mk - 1][1] + (rp[mk][1] - rp[mk - 1][1]) * mt;
+        var tag = svgEl("text", { x: mx.toFixed(1), y: (my - 7).toFixed(1), class: "sat-road-label" });
+        tag.textContent = "I-" + route.routeNumber;
+        roadsG.appendChild(tag);
+      }
+
+      if (Array.isArray(route.exits)) {
+        route.exits.forEach(function (ex) {
+          var key = ex.hub || ex.name;
+          var group = null;
+          for (var gi = 0; gi < exitGroups.length && !group; gi++) {
+            if (exitGroups[gi].key === key) group = exitGroups[gi];
+          }
+          if (!group) {
+            group = { key: key, exits: [], hub: ex.hub || "", grid: ex.grid };
+            exitGroups.push(group);
+          }
+          group.exits.push({
+            exit: ex.exit, name: ex.name, miles: ex.miles,
+            hub: ex.hub || "", routeNumber: route.routeNumber, routeName: route.name,
+          });
+        });
+      }
+    });
+    svg.appendChild(roadsG);
+
+    exitGroups.forEach(function (group) {
+      var p = roadProject(group.grid);
+      var g = svgEl("g", { class: "sat-exit" + (group.hub ? " sat-exit--hub" : ""), "data-exit": String(group.exits[0].exit) });
+      g.appendChild(svgEl("circle", { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: "8", class: "sat-exit__ring" }));
+      g.appendChild(svgEl("circle", { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: "6", class: "sat-exit__disc" }));
+      var num = svgEl("text", {
+        x: p[0].toFixed(1), y: (p[1] + 3.2).toFixed(1),
+        class: "sat-exit__num" + (group.exits.length > 1 ? " sat-exit__num--multi" : ""),
+      });
+      num.textContent = group.exits.map(function (e) { return String(e.exit); }).join("·");
+      g.appendChild(num);
+      var tip = svgEl("title", {});
+      tip.textContent = group.exits.map(function (e) {
+        return "I-" + e.routeNumber + " Exit " + e.exit + " · " + e.name + " · Mile " + Math.round(e.miles);
+      }).join(" | ");
+      g.appendChild(tip);
+      if (group.hub) {
+        g.style.cursor = "pointer";
+        g.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          if (byId[group.hub]) select(group.hub, true);
+        });
+      } else {
+        var lab = svgEl("text", { x: (p[0] + 12).toFixed(1), y: (p[1] - 12).toFixed(1), class: "sat-exit__label" });
+        lab.textContent = "EXIT " + group.exits[0].exit + " · " + group.exits[0].name.toUpperCase();
+        g.appendChild(lab);
+      }
+      exitsG.appendChild(g);
+    });
+    svg.appendChild(exitsG);
+  }
 
   links.forEach(function (l) {
     var a = byId[l.from];
@@ -298,20 +418,31 @@
     });
 
     var nodeNames = (h.nodes || []).map(function (n) { return n.name; });
+    var roadRows = [];
+    if (ROADS && Array.isArray(ROADS.routes)) {
+      ROADS.routes.forEach(function (route) {
+        if (!Array.isArray(route.exits)) return;
+        route.exits.forEach(function (ex) {
+          if (ex.hub && ex.hub === hubId) {
+            roadRows.push(["Highway", "I-" + route.routeNumber + " " + route.name + " · Exit " + ex.exit + " · Mile " + Math.round(ex.miles)]);
+          }
+        });
+      });
+    }
     var rows = h.parent
       ? [
           ["Hub", h.parent.name],
           ["Place", h.place],
           ["Role", h.role],
           ["Holds", h.holds],
-        ]
+        ].concat(roadRows)
       : [
           ["Place", h.place],
           ["Role", h.role],
           ["Holds", h.holds],
           ["Nodes", nodeNames.length ? nodeNames.join(" · ") : ""],
           ["Trunks", trunks.length ? trunks.join(" · ") : "No open trunk"],
-        ];
+        ].concat(roadRows);
 
     var dl = htmlEl("dl", "sat__meta");
     rows.forEach(function (row) {
@@ -411,6 +542,20 @@
     if (fullBtn) {
       fullBtn.addEventListener("click", function () {
         setFull(!isFull);
+      });
+    }
+    var roadsBtn = document.querySelector("[data-sat-roads]");
+    function setRoads(on) {
+      if (satEl) satEl.classList.toggle("sat--noroads", !on);
+      if (roadsBtn) {
+        roadsBtn.setAttribute("aria-pressed", on ? "true" : "false");
+        roadsBtn.textContent = on ? "Roads on" : "Roads off";
+      }
+    }
+    if (roadsBtn) {
+      setRoads(true);
+      roadsBtn.addEventListener("click", function () {
+        setRoads(satEl ? satEl.classList.contains("sat--noroads") : true);
       });
     }
     document.addEventListener("keydown", function (ev) {
