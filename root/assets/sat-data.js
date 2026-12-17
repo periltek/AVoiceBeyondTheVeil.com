@@ -31,9 +31,11 @@ window.SAT = {
   // step with Assets/_Phiber/MasterEditors/HighwayLevel when the game is updated.
   // Positions are in map pixels (1248 x 832). The game uses the same anchors as
   // normalized coordinates on the large PNG (4096 x 2731).
-  // Three routes: I-1 connects Acid Flats to South Harbor Ruins, I-2 is the
-  // Great Lakes-Crater Loop, and I-3 is the Inyo Loop. Both loops meet I-1 at
-  // Acid Flats and South Harbor Ruins. Closed loops follow the game travel order.
+  // Three routes: I-1 connects the Inyo Loop junction east of Acid Flats to
+  // South Harbor Ruins, I-2 is the Great Lakes-Crater Loop, and I-3 is the Inyo
+  // Loop through Inyo, Crater Lake, Burning Lake, Acid Flats and the I-1
+  // junction. Both loops meet I-1 at the I-3 junction east of Acid Flats and
+  // at South Harbor Ruins. Closed loops follow the game travel order.
   roads: {
     markerMiles: 10,
     anchors: [
@@ -45,14 +47,13 @@ window.SAT = {
         name: "Continental Highway 1",
         routeNumber: 1,
         closedLoop: false,
-        totalMiles: 599.2,
+        totalMiles: 517.4,
         // Route control points in the game's 32 x 22 grid (100 km tiles).
         route: [
-          [5.94, 2.11], [12.20, 3.05], [15.50, 3.45], [19.31, 4.36],
+          [11.40, 4.20], [13.10, 3.16], [15.50, 3.45], [19.31, 4.36],
         ],
         exits: [
-          { exit: 1, name: "Acid Flats - Volcanic Remnants", grid: [5.94, 2.11], miles: 0.0, hub: "acidflats" },
-          { exit: 2, name: "South Harbor Ruins", grid: [19.31, 4.36], miles: 599.2, hub: "southharbor" },
+          { exit: 1, name: "South Harbor Ruins", grid: [19.31, 4.36], miles: 517.4, hub: "southharbor" },
         ],
       },
       {
@@ -79,14 +80,14 @@ window.SAT = {
         closedLoop: true,
         totalMiles: 1578.9,
         route: [
-          [3.11, 6.64], [2.08, 2.33], [5.84, 4.50], [5.94, 2.11],
-          [11.40, 4.20], [8.60, 7.60], [3.20, 8.20], [3.11, 6.64],
+          [2.96, 6.33], [3.88, 1.56], [6.22, 3.83], [9.80, 2.94],
+          [11.40, 4.20], [8.60, 7.60], [3.20, 8.20], [2.96, 6.33],
         ],
         exits: [
-          { exit: 1, name: "Inyo County - Pearsonville Junction", grid: [3.11, 6.64], miles: 0.0, hub: "inyo" },
-          { exit: 2, name: "Crater Lake", grid: [2.08, 2.33], miles: 299.0, hub: "craterlake" },
-          { exit: 3, name: "Burning Lake - Super Polluted Salt Lake", grid: [5.84, 4.50], miles: 498.5, hub: "burninglake" },
-          { exit: 4, name: "Acid Flats - Volcanic Remnants", grid: [5.94, 2.11], miles: 727.4, hub: "acidflats" },
+          { exit: 1, name: "Inyo County - Pearsonville Junction", grid: [2.96, 6.33], miles: 0.0, hub: "inyo" },
+          { exit: 2, name: "Crater Lake", grid: [3.88, 1.56], miles: 299.0, hub: "craterlake" },
+          { exit: 3, name: "Burning Lake - Super Polluted Salt Lake", grid: [6.22, 3.83], miles: 498.5, hub: "burninglake" },
+          { exit: 4, name: "Acid Flats - Volcanic Remnants", grid: [9.80, 2.94], miles: 727.4, hub: "acidflats" },
         ],
       },
     ],
@@ -241,7 +242,7 @@ window.SAT = {
       placeholder: true,
       role: "Placeholder ruin hub on the north-central SubLayr trunk. Junction of Interstate 1 and Interstate 2.",
       holds: "Placeholder · local networks not written yet",
-      note: "Still connected to SubLayr Networks, so it is canon. Its networks join the node system when the story names them. Interstate 1 ends here at Exit 2, and Interstate 2 starts here at Exit 1.",
+      note: "Still connected to SubLayr Networks, so it is canon. Its networks join the node system when the story names them. Interstate 1 ends here at Exit 1, and Interstate 2 starts here at its Exit 1.",
     },
     {
       id: "yorkcity",
@@ -275,19 +276,19 @@ window.SAT = {
       id: "acidflats",
       name: "Acid Flats Hub",
       short: "Acid Flats",
-      x: 300, y: 262, width: 280,
+      x: 450, y: 292, width: 280,
       place: "Acid Flats · Yellowstone volcanic region · Volcanic Remnants",
       state: "connected",
       canon: true,
-      role: "Hub at the junction of Interstate 1 and the Inyo Loop (Interstate 3), in the old Yellowstone volcanic region. Local NNV micro hub.",
+      role: "Hub on the Inyo Loop (Interstate 3) in the old Yellowstone volcanic region. Local NNV micro hub.",
       holds: "4 local networks · 5 stitches · acid pool monitors",
-      note: "After the desert claimed the Yellowstone region, the volcanic pools turned extremely acidic, partly from the volcano and mostly from the pollution. The hub monitors the pools and keeps the junction between Interstate 1 and Interstate 3. It sits on Exit 1 of Interstate 1 and Exit 4 of Interstate 3.",
+      note: "After the desert claimed the Yellowstone region, the volcanic pools turned extremely acidic, partly from the volcano and mostly from the pollution. The hub monitors the pools and sits on Exit 4 of Interstate 3. The junction where the Inyo Loop meets Interstate 1 is east of the hub.",
       localHub: {
         label: "Acid Flats Hub · local NNV network",
-        region: [212, 203, 176, 117.3],
+        region: [362, 233, 176, 117.3],
         start: "acidstation",
         nodes: [
-          { id: "acidstation", name: "Acid Flats Station", short: "Station", x: 46, y: 34, kind: "Junction station between Interstate 1 and the Inyo Loop.", job: "Keeps the junction, the acid monitors and the road ledgers.", holds: "Junction logs, acid sensor reads, road ledgers.", wrong: "An acid sensor reports clean air while the next sensor reports a burn warning." },
+          { id: "acidstation", name: "Acid Flats Station", short: "Station", x: 46, y: 34, kind: "Station on the Inyo Loop next to the I-1 junction east of the hub.", job: "Keeps the acid monitors and the road ledgers.", holds: "Junction logs, acid sensor reads, road ledgers.", wrong: "An acid sensor reports clean air while the next sensor reports a burn warning." },
           { id: "poolwatch", name: "Acid Pool Watch", short: "Pool Watch", x: 24, y: 18, kind: "Monitoring post on the volcanic pools.", job: "Measures the acid in the pools left by the volcano and the pollution.", holds: "Pool readings, pH logs, sample labels.", wrong: "A pool sample is dated after the pool was sealed." },
           { id: "caldera", name: "Caldera Rim Post", short: "Caldera Rim", x: 70, y: 14, kind: "Lookout on the old Yellowstone rim.", job: "Watches the vents and the geyser fields.", holds: "Vent logs, steam notes, rim photos.", wrong: "A vent log names a vent that was filled in before the Rods fell." },
           { id: "garage", name: "Acid Flats Garage", short: "Garage", x: 32, y: 54, kind: "The only repair bay between the loops.", job: "Patches cars that come through the acid dust.", holds: "Repair tickets, part stock, tow notes.", wrong: "A repair ticket is open for a car that is still listed as abandoned in Inyo." },
@@ -306,7 +307,7 @@ window.SAT = {
       id: "burninglake",
       name: "Burning Lake Hub",
       short: "Burning Lake",
-      x: 296, y: 348, width: 300,
+      x: 311, y: 324, width: 300,
       place: "Burning Lake · Salt Lake · Super Polluted Salt Lake",
       state: "connected",
       canon: true,
@@ -315,7 +316,7 @@ window.SAT = {
       note: "Burning Lake is Salt Lake. The water holds enough hydrocarbon pollution to run a vehicle, though it does not burn cleanly and adds wear: wear rate and mileage are slightly higher. Still connected to SubLayr Networks, so it is canon. It sits on Exit 3 of Interstate 3, the Inyo Loop.",
       localHub: {
         label: "Burning Lake Hub · local NNV network",
-        region: [208, 289, 176, 117.3],
+        region: [223, 265, 176, 117.3],
         start: "lakeworks",
         nodes: [
           { id: "lakeworks", name: "Burning Lake Works", short: "Works", x: 46, y: 30, kind: "Fuel works on the shore of the polluted salt lake.", job: "Skims and cracks the lake water into fuel for the Inyo Loop.", holds: "Fuel logs, skim reports, pump permits, wear notices.", wrong: "A fuel log lists a batch that was pumped before the skim line was built." },
@@ -337,7 +338,7 @@ window.SAT = {
       id: "craterlake",
       name: "Crater Lake Hub",
       short: "Crater Lake",
-      x: 150, y: 270, width: 250,
+      x: 220, y: 242, width: 250,
       place: "Crater Lake · Oregon Cascades · Inyo Loop",
       state: "connected",
       canon: true,
@@ -346,7 +347,7 @@ window.SAT = {
       note: "Crater Lake is the park, and it existed before the Rods fell. The craters across the world were made by the Rods, the rods from the Gods, except this crater site, which was meteoric. Still connected to SubLayr Networks, so it is canon. It sits on Exit 2 of Interstate 3, the Inyo Loop.",
       localHub: {
         label: "Crater Lake Hub · local NNV network",
-        region: [62, 211, 176, 117.3],
+        region: [132, 183, 176, 117.3],
         start: "park",
         nodes: [
           { id: "park", name: "Crater Lake Park Post", short: "Park Post", x: 46, y: 30, kind: "Ranger post and hub for the old national park.", job: "Keeps the park roads, the rim trail and the crater record.", holds: "Park logs, rim surveys, visitor notes, crater file.", wrong: "A rim survey lists a trail that was closed before the war as open." },
@@ -413,7 +414,7 @@ window.SAT = {
       id: "inyo",
       name: "Inyo County Hub",
       short: "Inyo County",
-      x: 190, y: 425, width: 320,
+      x: 184, y: 414, width: 320,
       place: "Inyo County District · eastern California · Owens Valley / Death Valley region",
       state: "connected",
       canon: true,
@@ -425,7 +426,7 @@ window.SAT = {
           id: "pearsonville",
           name: "Pearsonville Auto Salvage",
           short: "Pearsonville Auto Salvage",
-          x: 204, y: 443, width: 210,
+          x: 198, y: 432, width: 210,
           localNode: "pearsonville",
           place: "Inyo County District · Pearsonville Junction · Death Valley region",
           role: "Pre-Zero Hour War era junkyard, the biggest salvage operation in the country and the only one that still operates. The terrain around it is a junk yard the size of a county or two.",
@@ -435,7 +436,7 @@ window.SAT = {
       ],
       localHub: {
         label: "Inyo County Hub · local NNV network",
-        region: [102, 366, 176, 117.3],
+        region: [96, 355, 176, 117.3],
         start: "inyo",
         nodes: [
           { id: "inyo", name: "Inyo County Hub", short: "Inyo County", x: 42, y: 26, kind: "County hub. Small population, very large salvage trade.", job: "Keeps the county register and the salvage deeds.", holds: "County register, salvage deeds, trade ledgers, road notices.", wrong: "A salvage deed covers two counties and neither lists an owner." },
