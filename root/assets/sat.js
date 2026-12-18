@@ -161,6 +161,36 @@
     var exitGroups = [];
     var marker = Number(ROADS.markerMiles) || 10;
 
+    // Back-country roads draw first as thinner, muted lines under the interstates.
+    if (Array.isArray(ROADS.backRoads)) {
+      ROADS.backRoads.forEach(function (road) {
+        if (!Array.isArray(road.route) || road.route.length < 2) return;
+        var bp = road.route.map(roadProject);
+        var bd = "M" + bp[0][0].toFixed(1) + " " + bp[0][1].toFixed(1);
+        for (var bi = 1; bi < bp.length; bi++) bd += " L" + bp[bi][0].toFixed(1) + " " + bp[bi][1].toFixed(1);
+        roadsG.appendChild(svgEl("path", { d: bd, class: "sat-road-back-halo" }));
+        roadsG.appendChild(svgEl("path", { d: bd, class: "sat-road-back-case" }));
+        roadsG.appendChild(svgEl("path", { d: bd, class: "sat-road-back-core" }));
+        var bcum = [0], blen = 0;
+        for (var bj = 1; bj < bp.length; bj++) {
+          var blx = bp[bj][0] - bp[bj - 1][0], bly = bp[bj][1] - bp[bj - 1][1];
+          blen += Math.sqrt(blx * blx + bly * bly);
+          bcum.push(blen);
+        }
+        if (blen > 0 && road.routeNumber) {
+          var bmid = blen * 0.5, bk = 1;
+          while (bk < bcum.length - 1 && bcum[bk] < bmid) bk++;
+          var bseg = Math.max(1e-6, bcum[bk] - bcum[bk - 1]);
+          var bt = (bmid - bcum[bk - 1]) / bseg;
+          var bmx = bp[bk - 1][0] + (bp[bk][0] - bp[bk - 1][0]) * bt;
+          var bmy = bp[bk - 1][1] + (bp[bk][1] - bp[bk - 1][1]) * bt;
+          var blab = svgEl("text", { x: bmx.toFixed(1), y: (bmy + 12).toFixed(1), class: "sat-road-label sat-road-label--back" });
+          blab.textContent = "SR " + road.routeNumber;
+          roadsG.appendChild(blab);
+        }
+      });
+    }
+
     ROADS.routes.forEach(function (route) {
       if (!Array.isArray(route.route) || route.route.length < 2) return;
       var rp = route.route.map(roadProject);
