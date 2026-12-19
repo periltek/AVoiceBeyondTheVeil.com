@@ -605,7 +605,7 @@
         row.appendChild(htmlEl("span", "tag" + (l.seen === "The ends disagree" ? " tag--alert" : " tag--muted"), l.seen));
       }
       if (other) {
-        row.addEventListener("click", function () { renderLocalDetail(otherId); });
+        row.addEventListener("click", function () { connectNode(otherId); });
       }
       var li = htmlEl("li", "");
       li.appendChild(row);
@@ -615,10 +615,66 @@
     localDetailEl.scrollTop = 0;
   }
 
+  // Intelnet connect box: a short animated box shows while the local hub connects to a node,
+  // then it disappears and the node file opens. A second click moves the box to the new node.
+  var localConnectTimer = null;
+  var localConnectingId = null;
+  function hideConnectBox(L) {
+    if (localConnectTimer) { clearTimeout(localConnectTimer); localConnectTimer = null; }
+    if (!L) return;
+    if (L.connectBox && L.connectBox.parentNode) L.connectBox.parentNode.removeChild(L.connectBox);
+    L.connectBox = null;
+    if (localConnectingId && L.nodeEls[localConnectingId]) L.nodeEls[localConnectingId].classList.remove("is-connecting");
+    localConnectingId = null;
+  }
+  function connectNode(nodeId) {
+    if (!activeLocal) return;
+    var L = activeLocal;
+    var n = L.byNode[nodeId];
+    if (!n || !L.stageBox) return;
+    hideConnectBox(L);
+    L.selected = nodeId;
+    Object.keys(L.nodeEls).forEach(function (id) { L.nodeEls[id].classList.remove("is-on"); });
+    if (L.nodeEls[nodeId]) L.nodeEls[nodeId].classList.add("is-connecting");
+    localConnectingId = nodeId;
+    var regv = L.view;
+    var box = htmlEl("div", "intelnet");
+    box.setAttribute("role", "status");
+    var px = (n.x - regv[0]) / regv[2] * 100;
+    var py = (n.y - regv[1]) / regv[3] * 100;
+    box.style.left = Math.max(6, Math.min(94, px)).toFixed(1) + "%";
+    box.style.top = Math.max(12, Math.min(88, py)).toFixed(1) + "%";
+    if (px > 62) box.classList.add("intelnet--left");
+    var head = htmlEl("div", "intelnet__head");
+    head.appendChild(htmlEl("span", "intelnet__tag", "INTELNET"));
+    head.appendChild(htmlEl("span", "intelnet__state", "connecting"));
+    box.appendChild(head);
+    box.appendChild(htmlEl("div", "intelnet__to", n.short || n.name));
+    var steps = htmlEl("div", "intelnet__steps");
+    ["link", "route", "handshake", "auth", "open"].forEach(function (step, i) {
+      var st = htmlEl("span", "intelnet__step", step);
+      st.style.animationDelay = (i * 0.27) + "s";
+      steps.appendChild(st);
+    });
+    box.appendChild(steps);
+    var bar = htmlEl("div", "intelnet__bar");
+    bar.appendChild(htmlEl("i", ""));
+    box.appendChild(bar);
+    L.stageBox.appendChild(box);
+    L.connectBox = box;
+    localConnectTimer = setTimeout(function () {
+      localConnectTimer = null;
+      hideConnectBox(L);
+      if (activeLocal === L) renderLocalDetail(nodeId);
+    }, 1450);
+  }
+
   function buildLocal(hub, focusNodeId) {
     var lh = hub.localHub;
     if (!lh || !localMapEl || !localDetailEl) return;
-    var reg = (lh.region || []).map(Number);
+    // A local hub with its own image (the crater cities) uses imageBox as its view box; otherwise the
+    // view box is localHub.region of the world map.
+    var reg = (lh.image && Array.isArray(lh.imageBox) && lh.imageBox.length >= 4 ? lh.imageBox : (lh.region || [])).map(Number);
     if (reg.length < 4 || !(reg[2] > 0) || !(reg[3] > 0)) return;
     localMapEl.textContent = "";
     var byNode = {};
@@ -646,9 +702,10 @@
       "aria-label": "Local network map of " + hub.name,
     });
     if (lh.image) {
-      // The three crater cities open on the archipelago concept imagery instead of the world map.
+      // The three crater cities open on the archipelago concept imagery instead of the world map. The image sits at
+      // its full size and the view box crops into the city crater; the renderer keeps the element geometry as is.
       lsvg.appendChild(svgEl("image", {
-        href: lh.image, x: reg[0], y: reg[1], width: reg[2], height: reg[3],
+        href: lh.image, x: "0", y: "0", width: String(CRATERS_W), height: String(CRATERS_H),
         preserveAspectRatio: "none", class: "nnv__satimg nnv__satimg--crater",
       }));
     } else {
@@ -667,25 +724,46 @@
       linkLayer.appendChild(p);
     });
     var nodeEls = {};
+    // Small nodes (half the old size) with a bigger invisible hit area. Labels sit outward from
+    // the view centre, so they spread around the city instead of stacking on each other.
+    var dotR = reg[2] * 0.015;
+    var hitR = dotR * 2.6;
+    var fontSize = reg[2] * 0.0118;
+    var midX = reg[0] + reg[2] * 0.5;
+    var midY = reg[1] + reg[3] * 0.5;
+    var labelGap = dotR * 1.55;
+    var minLabelY = reg[1] + fontSize + 0.8;
+    var maxLabelY = reg[1] + reg[3] - 1.2;
     order.forEach(function (n) {
       var g = svgEl("g", {
         class: "nnv-node", "data-local-node": n.id, tabindex: "0", role: "button",
         "aria-label": n.name,
       });
-      g.appendChild(svgEl("circle", { cx: n.x.toFixed(2), cy: n.y.toFixed(2), r: (reg[2] * 0.030).toFixed(2) }));
+      g.appendChild(svgEl("circle", { cx: n.x.toFixed(2), cy: n.y.toFixed(2), r: hitR.toFixed(2), class: "nnv-node__hit" }));
+      g.appendChild(svgEl("circle", { cx: n.x.toFixed(2), cy: n.y.toFixed(2), r: dotR.toFixed(2), class: "nnv-node__dot" }));
+      var dx = n.x - midX, dy = n.y - midY;
+      var len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var ux = dx / len, uy = dy / len;
+      var anchor = ux > 0.35 ? "start" : (ux < -0.35 ? "end" : "middle");
+      var tx = n.x + ux * labelGap;
+      var ty = n.y + (uy > 0 ? labelGap + fontSize * 0.72 : -labelGap + fontSize * 0.08);
+      if (ty > maxLabelY) ty = n.y - labelGap + fontSize * 0.08;
+      if (ty < minLabelY) ty = n.y + labelGap + fontSize * 0.72;
+      if (tx < reg[0] + 1.5) { tx = n.x + 1.5; anchor = "start"; }
+      if (tx > reg[0] + reg[2] - 1.5) { tx = n.x - 1.5; anchor = "end"; }
       var t = svgEl("text", {
-        x: n.x.toFixed(2), y: (n.y + reg[2] * 0.052).toFixed(2), "text-anchor": "middle",
+        x: tx.toFixed(2), y: ty.toFixed(2), "text-anchor": anchor, "font-size": fontSize.toFixed(2),
       });
       t.textContent = n.short || n.name;
       g.appendChild(t);
       g.addEventListener("click", function (ev) {
         ev.stopPropagation();
-        renderLocalDetail(n.id);
+        connectNode(n.id);
       });
       g.addEventListener("keydown", function (ev) {
         if (ev.key === "Enter" || ev.key === " ") {
           ev.preventDefault();
-          renderLocalDetail(n.id);
+          connectNode(n.id);
         }
       });
       nodeEls[n.id] = g;
@@ -700,6 +778,7 @@
     activeLocal = {
       hub: hub, data: lh, byNode: byNode, nodeEls: nodeEls,
       links: lh.links || [], linkEls: linkEls, selected: null,
+      view: reg, stageBox: stageBox, connectBox: null,
     };
     var pick = focusNodeId && byNode[focusNodeId] ? focusNodeId :
       (byNode[lh.start] ? lh.start : (order[0] && order[0].id));
@@ -708,6 +787,7 @@
 
   function closeLocal() {
     var hub = activeLocal && activeLocal.hub;
+    hideConnectBox(activeLocal);
     activeLocal = null;
     if (localEl) {
       localEl.hidden = true;
@@ -734,10 +814,17 @@
 
   // ------------------------------------------------------------ triple craters
   // Concept detail map of the three crater cities (Triple Crater Archipelago) on
-  // assets/img/crater-archipelago.jpg. Rings, gates, radial avenues and grids
-  // use the same design numbers as PhiberCraterCities.cs. Pick a city to zoom
-  // into its crater and show the street grid; use Open local hub for its nodes.
-  var CR_RING = 1500, CR_GRID_SP = 130, CR_NS = 7, CR_EW = 6, CR_CORRIDOR = 20;
+  // assets/img/crater-archipelago.jpg. The ring, rim, gates and radial avenues
+  // use the same design numbers as PhiberCraterCities.cs (1500 m ring, 1900 m
+  // rim, 8 ring exits, 7 N-S and 6 E-W streets each side, 130 m apart). Each
+  // city carries the street grid and ring ellipse measured on the concept art
+  // (window.SAT.craters.cities[].grid and .ring), so the drawn grid and the
+  // local hub nodes sit on the city blocks of the art. Pick a city to zoom into
+  // its crater; use Open local hub for its nodes.
+  var CR_RING = 1500, CR_RIM = 1900, CR_GRID_SP = 130, CR_NS = 7, CR_EW = 6, CR_CORRIDOR = 20;
+  var CR_RIM_SCALE = CR_RIM / CR_RING;
+  var CRATERS_W = (typeof CRATERS !== "undefined" && CRATERS && Number(CRATERS.w)) || 1280;
+  var CRATERS_H = (typeof CRATERS !== "undefined" && CRATERS && Number(CRATERS.h)) || 674;
   var CR_GATES = [0, 45, 90, 135, 180, 225, 270, 315];
   var CR_GATE_NAMES = ["North Gate", "North East Gate", "East Gate", "South East Gate", "South Gate", "South West Gate", "West Gate", "North West Gate"];
   var CR_RADIAL = [1, 2, 3, 5, 6, 7];
@@ -749,12 +836,49 @@
   }
   function craterGeom(c) {
     var r = c.ring;
-    return { cx: Number(r[0]), cy: Number(r[1]), rx: Number(r[2]), ry: Number(r[3]), sx: Number(r[2]) / CR_RING, sy: Number(r[3]) / CR_RING };
+    return { cx: Number(r[0]), cy: Number(r[1]), rx: Number(r[2]), ry: Number(r[3]), grid: c.grid || null };
   }
-  function craterPx(g, mx, mz) { return [g.cx + mx * g.sx, g.cy - mz * g.sy]; }
-  function craterGatePoint(g, bearing) {
-    var b = Number(bearing) * Math.PI / 180;
-    return [g.cx + g.rx * Math.sin(b), g.cy - g.ry * Math.cos(b)];
+  // Ring point at a compass bearing (0 = north). scale 1 is the ring highway centreline,
+  // CR_RIM_SCALE is the rim crest (1900 m).
+  function craterRingPoint(g, bearing, scale) {
+    var b = Number(bearing) * Math.PI / 180, s = scale == null ? 1 : scale;
+    return [g.cx + g.rx * s * Math.sin(b), g.cy - g.ry * s * Math.cos(b)];
+  }
+  function craterGatePoint(g, bearing) { return craterRingPoint(g, bearing, 1); }
+  // Street grid on the concept art: rect [xL, yT, xR, yB], cols = vertical street lines
+  // [x at yT, x at yB], rows = horizontal street lines [y at xL, y at xR], in image pixels.
+  // Fractional line indexes interpolate between lines.
+  function craterCol(grid, i) {
+    var c = grid.cols, n = c.length - 1;
+    var f = Math.max(0, Math.min(1, i / n)) * n, a = Math.floor(f), b = Math.min(n, a + 1), w = f - a;
+    return [c[a][0] + (c[b][0] - c[a][0]) * w, c[a][1] + (c[b][1] - c[a][1]) * w];
+  }
+  function craterRow(grid, j) {
+    var r = grid.rows, n = r.length - 1;
+    var f = Math.max(0, Math.min(1, j / n)) * n, a = Math.floor(f), b = Math.min(n, a + 1), w = f - a;
+    return [r[a][0] + (r[b][0] - r[a][0]) * w, r[a][1] + (r[b][1] - r[a][1]) * w];
+  }
+  function craterGridPoint(g, i, j) {
+    if (!g.grid) return [g.cx, g.cy];
+    var grid = g.grid, xL = grid.rect[0], yT = grid.rect[1], xR = grid.rect[2], yB = grid.rect[3];
+    var c = craterCol(grid, i), r = craterRow(grid, j);
+    var A = c[1] - c[0], B = -(xR - xL), C = yB - yT, D = -(r[1] - r[0]);
+    var r1 = xL - c[0], r2 = r[0] - yT, det = A * D - B * C;
+    if (Math.abs(det) < 0.0001) return [c[0], r[0]];
+    var t = (r1 * D - B * r2) / det;
+    return [c[0] + A * t, yT + C * t];
+  }
+  function craterCorridorX(g) {
+    if (!g.grid) return g.cx;
+    return craterCol(g.grid, (g.grid.cols.length - 1) / 2)[0];
+  }
+  // Grid point for design metres from the crater centre (x east, z north). The design grid
+  // spans +-845 m across and +-780 m in z; the art grid may have fewer, wider blocks (Stonehaven).
+  function craterMetres(g, mx, mz) {
+    if (!g.grid) return [g.cx, g.cy];
+    var xOut = CR_GRID_SP * 0.5 + (CR_NS - 1) * CR_GRID_SP, zOut = CR_EW * CR_GRID_SP;
+    var ni = (g.grid.cols.length - 1) / (CR_NS * 2 - 1), nj = (g.grid.rows.length - 1) / (CR_EW * 2);
+    return craterGridPoint(g, ((mx + xOut) / CR_GRID_SP) * ni, ((zOut - mz) / CR_GRID_SP) * nj);
   }
 
   function buildCraters() {
@@ -766,6 +890,8 @@
       "aria-label": "Triple Crater Archipelago concept map",
     });
     svg.appendChild(svgEl("image", { href: CRATERS.src, x: "0", y: "0", width: String(W), height: String(H), preserveAspectRatio: "none", class: "sat-crater__img" }));
+    var defsG = svgEl("defs", {});
+    svg.appendChild(defsG);
     var linkG = svgEl("g", { class: "sat-crater__links" });
     (CRATERS.links || []).forEach(function (l) {
       var a = craterById(l.from), b = craterById(l.to);
@@ -787,49 +913,47 @@
     svg.appendChild(linkG);
     var citiesG = svgEl("g", { class: "sat-crater__cities" });
     var labelG = svgEl("g", { class: "sat-crater__labels" });
-    var xOut = CR_GRID_SP * 0.5 + (CR_NS - 1) * CR_GRID_SP;
-    var zOut = CR_EW * CR_GRID_SP;
     CRATERS.cities.forEach(function (c) {
       var g = craterGeom(c);
       var grp = svgEl("g", { class: "sat-crater-city", "data-city": c.id });
-      grp.appendChild(svgEl("ellipse", { cx: g.cx, cy: g.cy, rx: (g.rx * 1.20).toFixed(1), ry: (g.ry * 1.20).toFixed(1), class: "sat-crater-rim" }));
+      grp.appendChild(svgEl("ellipse", { cx: g.cx, cy: g.cy, rx: (g.rx * CR_RIM_SCALE).toFixed(1), ry: (g.ry * CR_RIM_SCALE).toFixed(1), class: "sat-crater-rim" }));
       grp.appendChild(svgEl("ellipse", { cx: g.cx, cy: g.cy, rx: g.rx, ry: g.ry, class: "sat-crater-ring-case" }));
       grp.appendChild(svgEl("ellipse", { cx: g.cx, cy: g.cy, rx: g.rx, ry: g.ry, class: "sat-crater-ring" }));
       grp.appendChild(svgEl("ellipse", { cx: g.cx, cy: g.cy, rx: (g.rx * 0.965).toFixed(1), ry: (g.ry * 0.965).toFixed(1), class: "sat-crater-ring" }));
       var gridG = svgEl("g", { class: "sat-crater-grid" });
-      var k, z, s, p1, p2;
-      for (k = 0; k < CR_NS; k++) {
-        var mx = CR_GRID_SP * 0.5 + k * CR_GRID_SP;
-        for (s = -1; s <= 1; s += 2) {
-          p1 = craterPx(g, s * mx, -zOut);
-          p2 = craterPx(g, s * mx, zOut);
-          gridG.appendChild(svgEl("line", { x1: p1[0].toFixed(1), y1: p1[1].toFixed(1), x2: p2[0].toFixed(1), y2: p2[1].toFixed(1), class: "sat-crater-street" }));
-        }
-      }
-      for (z = -CR_EW; z <= CR_EW; z++) {
-        var mz = z * CR_GRID_SP;
-        for (s = -1; s <= 1; s += 2) {
-          p1 = craterPx(g, s > 0 ? CR_CORRIDOR : -xOut, mz);
-          p2 = craterPx(g, s > 0 ? xOut : -CR_CORRIDOR, mz);
-          gridG.appendChild(svgEl("line", { x1: p1[0].toFixed(1), y1: p1[1].toFixed(1), x2: p2[0].toFixed(1), y2: p2[1].toFixed(1), class: "sat-crater-street" }));
-        }
+      var corrX = craterCorridorX(g);
+      // The street grid is clipped to the inner ring, so no street line spills over the ring or the rim.
+      var clipId = "sat-crater-clip-" + c.id;
+      defsG.appendChild(svgEl("clipPath", { id: clipId })).appendChild(svgEl("ellipse", { cx: g.cx, cy: g.cy, rx: (g.rx * 0.96).toFixed(1), ry: (g.ry * 0.96).toFixed(1) }));
+      gridG.setAttribute("clip-path", "url(#" + clipId + ")");
+      if (g.grid) {
+        var gr = g.grid, xL = gr.rect[0], yT = gr.rect[1], xR = gr.rect[2], yB = gr.rect[3];
+        gr.cols.forEach(function (c) {
+          gridG.appendChild(svgEl("line", { x1: c[0].toFixed(1), y1: yT.toFixed(1), x2: c[1].toFixed(1), y2: yB.toFixed(1), class: "sat-crater-street" }));
+        });
+        gr.rows.forEach(function (r) {
+          function rowY(x) { return r[0] + (r[1] - r[0]) * (x - xL) / (xR - xL); }
+          // E-W streets stop at the interstate corridor (about +-20 m on the grid).
+          gridG.appendChild(svgEl("line", { x1: xL.toFixed(1), y1: rowY(xL).toFixed(1), x2: (corrX - 3.5).toFixed(1), y2: rowY(corrX - 3.5).toFixed(1), class: "sat-crater-street" }));
+          gridG.appendChild(svgEl("line", { x1: (corrX + 3.5).toFixed(1), y1: rowY(corrX + 3.5).toFixed(1), x2: xR.toFixed(1), y2: rowY(xR).toFixed(1), class: "sat-crater-street" }));
+        });
       }
       grp.appendChild(gridG);
-      p1 = craterPx(g, 0, -CR_RING);
-      p2 = craterPx(g, 0, CR_RING);
-      grp.appendChild(svgEl("line", { x1: p1[0].toFixed(1), y1: p1[1].toFixed(1), x2: p2[0].toFixed(1), y2: p2[1].toFixed(1), class: "sat-crater-corridor" }));
+      var rimN = craterRingPoint(g, 0, CR_RIM_SCALE), rimS = craterRingPoint(g, 180, CR_RIM_SCALE);
+      grp.appendChild(svgEl("line", { x1: corrX.toFixed(1), y1: rimN[1].toFixed(1), x2: corrX.toFixed(1), y2: rimS[1].toFixed(1), class: "sat-crater-corridor" }));
+      var xOut = CR_GRID_SP * 0.5 + (CR_NS - 1) * CR_GRID_SP;
+      var zOut = CR_EW * CR_GRID_SP;
       CR_RADIAL.forEach(function (gi) {
         var b = CR_GATES[gi] * Math.PI / 180;
         var ux = Math.sin(b), uz = Math.cos(b);
-        var reach = gi === 2 || gi === 6 ? xOut + 5 : zOut / Math.abs(uz);
-        if (gi === 1 || gi === 7) reach = (xOut + 5) / Math.abs(ux) > zOut / Math.abs(uz) ? zOut / Math.abs(uz) : (xOut + 5) / Math.abs(ux);
-        var e1 = craterPx(g, ux * CR_RING, uz * CR_RING);
-        var e2 = craterPx(g, ux * reach, uz * reach);
+        var reach = gi === 2 || gi === 6 ? xOut : Math.min(xOut / Math.abs(ux), zOut / Math.abs(uz));
+        var e1 = craterRingPoint(g, CR_GATES[gi], 1);
+        var e2 = craterMetres(g, ux * reach, uz * reach);
         grp.appendChild(svgEl("line", { x1: e1[0].toFixed(1), y1: e1[1].toFixed(1), x2: e2[0].toFixed(1), y2: e2[1].toFixed(1), class: "sat-crater-radial" }));
       });
       CR_GATES.forEach(function (deg, gi) {
-        var b = deg * Math.PI / 180;
-        var gx = g.cx + g.rx * Math.sin(b), gy = g.cy - g.ry * Math.cos(b);
+        var gp = craterRingPoint(g, deg, 1);
+        var gx = gp[0], gy = gp[1];
         var i2 = gi === 0 || gi === 4;
         var gate = svgEl("g", { class: "sat-crater-gate" + (i2 ? " sat-crater-gate--i2" : "") });
         gate.appendChild(svgEl("circle", { cx: gx.toFixed(1), cy: gy.toFixed(1), r: "6.5", class: "sat-crater-gate__ring" }));
@@ -840,7 +964,9 @@
         grp.appendChild(gate);
       });
       citiesG.appendChild(grp);
-      var hubPx = c.crook ? craterPx(g, 0, c.crook) : craterPx(g, 0, 0);
+      var hubPx = c.crook
+        ? [corrX, g.cy + (Number(c.crook) / CR_RING) * g.ry]
+        : craterGridPoint(g, g.grid ? (g.grid.cols.length - 1) / 2 : 0, g.grid ? (g.grid.rows.length - 1) / 2 : 0);
       var lab = svgEl("g", { class: "sat-crater-label", "data-city": c.id, tabindex: "0", role: "button", "aria-label": c.name + " · zoom in" });
       lab.appendChild(svgEl("circle", { cx: hubPx[0].toFixed(1), cy: hubPx[1].toFixed(1), r: "11", class: "sat-crater-label__dot" }));
       var nm = svgEl("text", { x: hubPx[0].toFixed(1), y: (hubPx[1] - 30).toFixed(1), "text-anchor": "middle", class: "sat-crater-label__name" });
@@ -883,7 +1009,7 @@
     craterView.svg.setAttribute("viewBox", box.join(" "));
     craterView.svg.classList.toggle("is-zoom", !!c);
     if (craterTitleEl) craterTitleEl.textContent = c ? (c.name + " · " + c.hubName) : "Triple Crater Archipelago";
-    if (craterViewEl) craterViewEl.textContent = c ? ("Zoomed in · street grid · " + c.stats) : "Overview · 3 crater cities · 8 ring exits each";
+    if (craterViewEl) craterViewEl.textContent = c ? ("Zoomed in · " + (c.tagline ? c.tagline + " · " : "") + "street grid · " + c.stats) : "Overview · 3 crater cities · 8 ring exits each";
     if (craterTabsEl) {
       Array.prototype.forEach.call(craterTabsEl.querySelectorAll("[data-crater-tab]"), function (b) {
         var on = b.dataset.craterTab === (c ? c.id : "");

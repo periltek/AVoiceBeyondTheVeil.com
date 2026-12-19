@@ -1073,18 +1073,42 @@ button.ntool .ntool__name::after, a.ntool .ntool__name::after {
 .nnv-link.is-lit { stroke: var(--accent); stroke-width: 1.5; opacity: 1; }
 .nnv-link.is-dim { opacity: .15; }
 .nnv-node { cursor: pointer; transition: opacity .15s ease; }
-.nnv-node circle { fill: rgba(4,10,6,.84); stroke: var(--accent); stroke-width: 1.1; transition: fill .15s ease, stroke .15s ease; }
+.nnv-node__hit { fill: transparent; stroke: none; pointer-events: all; }
+.nnv-node__dot { fill: rgba(4,10,6,.84); stroke: var(--accent); stroke-width: 1.05; transition: fill .15s ease, stroke .15s ease; }
 .nnv-node text {
-  fill: #eafff2; font-family: var(--mono); font-size: 4.8px; letter-spacing: .03em;
+  fill: #eafff2; font-family: var(--mono); letter-spacing: .03em;
   paint-order: stroke; stroke: #081009; stroke-width: 1.8px; stroke-linejoin: round;
   pointer-events: none; user-select: none;
 }
-.nnv-node:hover circle, .nnv-node.is-near circle { stroke: #eafff2; }
+.nnv-node:hover .nnv-node__dot, .nnv-node.is-near .nnv-node__dot { stroke: #eafff2; }
 .nnv-node:focus-visible { outline: none; }
-.nnv-node:focus-visible circle { stroke: #eafff2; stroke-width: 1.8; }
-.nnv-node.is-on circle { fill: var(--accent); stroke: #eafff2; }
+.nnv-node:focus-visible .nnv-node__dot { stroke: #eafff2; stroke-width: 1.8; }
+.nnv-node.is-on .nnv-node__dot { fill: var(--accent); stroke: #eafff2; }
 .nnv-node.is-on text { fill: #eafff2; }
+.nnv-node.is-connecting .nnv-node__dot { stroke: #eafff2; animation: node-connect .42s ease-in-out infinite alternate; }
 .nnv-node.is-far { opacity: .4; }
+@keyframes node-connect { from { stroke-opacity: .3; } to { stroke-opacity: 1; } }
+.intelnet {
+  position: absolute; z-index: 4; transform: translate(-50%, -50%);
+  min-width: 128px; padding: 6px 8px 7px; pointer-events: none;
+  background: rgba(3,10,6,.93); border: 1px solid #3fbf7f;
+  box-shadow: 0 0 0 1px rgba(3,10,6,.8), 0 0 14px rgba(63,191,127,.4);
+  font: 8px/1.35 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #c9ffe0;
+  animation: intelnet-in .14s ease both, intelnet-out .2s ease 1.2s both;
+}
+.intelnet--left { transform: translate(-108%, -50%); }
+.intelnet__head { display: flex; justify-content: space-between; gap: 8px; color: #9df5c4; font-weight: 700; }
+.intelnet__state { color: #ffcf7a; animation: intelnet-blink .5s steps(2, start) infinite; }
+.intelnet__to { margin-top: 2px; color: #eafff2; font-weight: 700; letter-spacing: .04em; }
+.intelnet__steps { display: flex; gap: 4px; margin: 4px 0 5px; }
+.intelnet__step { flex: 1; text-align: center; opacity: .26; animation: intelnet-step .24s linear both; }
+.intelnet__bar { height: 3px; background: rgba(157,245,196,.18); overflow: hidden; }
+.intelnet__bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #3fbf7f, #c9ffe0); animation: intelnet-fill 1.38s linear both; }
+@keyframes intelnet-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes intelnet-out { to { opacity: 0; } }
+@keyframes intelnet-blink { to { visibility: hidden; } }
+@keyframes intelnet-step { to { opacity: 1; } }
+@keyframes intelnet-fill { to { width: 100%; } }
 .nnv__trackers { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; transition: opacity .18s ease; }
 .nnv__stage.is-zooming .nnv__trackers { opacity: 0; }
 .nnv__track {
@@ -1588,4 +1612,45 @@ html.is-booting, html.is-booting body { overflow: hidden; }
   body::after { display: none; }
   .doc { box-shadow: none; background: #fff; color: #000; }
   .side { break-inside: avoid; }
+}
+
+/* Triple Crater Archipelago concept layer (sat.html, sat.js, sat-data.js craters).
+   Based on assets/img/crater-archipelago.jpg. Rings, gates, radial avenues and
+   street grids draw from the same design numbers as PhiberCraterCities.cs. */
+.sat-craters {
+  position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column;
+  background: #040a06; animation: sat-local-in .28s ease both;
+}
+.sat-craters[hidden] { display: none; }
+.sat-crater__tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.sat-crater__tabs .wpanel__btn { padding: 7px 9px; font-size: 8.5px; }
+.sat-crater__tabs .wpanel__btn[aria-pressed="true"] { background: #16331f; border-color: #3fbf7f; color: #d9ffe9; }
+.sat-crater__map { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 8px; }
+.sat-crater__svg { display: block; width: 100%; height: 100%; }
+.sat-crater__img { filter: saturate(.94) brightness(.92) contrast(1.04); }
+.sat-crater-link-halo { fill: none; stroke: #030a06; stroke-width: 3.2; stroke-opacity: .85; }
+.sat-crater-link { fill: none; stroke: #ffd27a; stroke-width: 1.1; stroke-dasharray: 5 3; stroke-opacity: .95; }
+.sat-crater-link-label { fill: #ffe6b0; font: 600 8px var(--mono); letter-spacing: .04em; text-anchor: middle; paint-order: stroke; stroke: #050b07; stroke-width: 2.4; }
+.sat-crater-rim { fill: none; stroke: #1b130c; stroke-width: 10; stroke-opacity: .5; }
+.sat-crater-ring-case { fill: none; stroke: #0b0f0c; stroke-width: 5.2; stroke-opacity: .9; }
+.sat-crater-ring { fill: none; stroke: #f4efe2; stroke-width: 2; stroke-opacity: .95; }
+.sat-crater-grid { opacity: 0; transition: opacity .25s ease; }
+.sat-crater__svg.is-zoom .sat-crater-grid { opacity: 1; }
+.sat-crater-street { stroke: #eaf6e8; stroke-width: 1.1; stroke-opacity: .82; }
+.sat-crater-radial { stroke: #ffe7a8; stroke-width: 1.5; stroke-opacity: .9; }
+.sat-crater-corridor { stroke: #ffcf6a; stroke-width: 2.4; stroke-opacity: .92; stroke-dasharray: 7 3; }
+.sat-crater-gate__ring { fill: rgba(4, 10, 6, .6); stroke: #9df5c4; stroke-width: 1.2; }
+.sat-crater-gate__dot { fill: #9df5c4; }
+.sat-crater-gate--i2 .sat-crater-gate__ring { stroke: #ffcf6a; }
+.sat-crater-gate--i2 .sat-crater-gate__dot { fill: #ffcf6a; }
+.sat-crater-label { cursor: pointer; }
+.sat-crater-label__dot { fill: rgba(6, 16, 10, .5); stroke: #b9ffd6; stroke-width: 1.6; }
+.sat-crater-label__name { fill: #f2fff6; font: 700 21px var(--sans, sans-serif); letter-spacing: .04em; text-anchor: middle; paint-order: stroke; stroke: #040a06; stroke-width: 5; }
+.sat-crater-label__sub { fill: #a8e6c0; font: 600 10px var(--mono); letter-spacing: .05em; text-anchor: middle; paint-order: stroke; stroke: #040a06; stroke-width: 3.5; }
+.sat-crater__svg.is-zoom .sat-crater-label__name { font-size: 15px; }
+.sat-crater__svg.is-zoom .sat-crater-label__sub { font-size: 7px; }
+.sat-crater__svg.is-zoom .sat-crater-link-label { font-size: 6px; }
+.nnv__satimg--crater { filter: sepia(.10) saturate(.92) brightness(.86) contrast(1.04); }
+@media (max-width: 720px) {
+  .sat-crater__tabs { order: 5; }
 }
