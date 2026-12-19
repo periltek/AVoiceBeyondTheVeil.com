@@ -1,40 +1,61 @@
 // The network node viewer (NNV).
-// Draws the static world over the Kessler County satellite map.
-// The map crop, nodes, stitches and placeholder trackers come from
-// assets/nnv-data.js. When a node is picked, the view pulls back from a
-// square crop around that node to the full county view. Nothing is sent.
+// Cycles the SubLayr hubs that carry a local network. The hubs, their nodes
+// and their stitches come from window.SAT in assets/sat-data.js, the same
+// canon data the Satellite tool uses. The three crater cities draw on the
+// crater concept art (localHub.image and localHub.imageBox); the other hubs
+// draw on their crop of the world map (localHub.region). Prev hub and Next
+// hub move along the list. When a node is picked, the view pulls back from a
+// square crop around that node to the full hub view. Nothing is sent.
 
 (function () {
   var panel = document.querySelector('[data-panel="nnv"]');
-  var DATA = window.NNV;
-  if (!panel || !DATA || !Array.isArray(DATA.nodes) || !DATA.nodes.length) return;
+  var SAT = window.SAT;
+  if (!panel || !SAT || !Array.isArray(SAT.hubs)) return;
+
+  var hubs = SAT.hubs.filter(function (h) {
+    return h && h.localHub && Array.isArray(h.localHub.nodes) && h.localHub.nodes.length;
+  });
+  if (!hubs.length) return;
 
   var mapEl = panel.querySelector("[data-nnv-map]");
   var detailEl = panel.querySelector("[data-nnv-detail]");
   var countEl = panel.querySelector("[data-nnv-count]");
   var placeEl = panel.querySelector("[data-nnv-place]");
+  var hubEl = panel.querySelector("[data-nnv-hub]");
+  var prevBtn = panel.querySelector("[data-nnv-prev]");
+  var nextBtn = panel.querySelector("[data-nnv-next]");
   if (!mapEl || !detailEl) return;
 
   var NS = "http://www.w3.org/2000/svg";
-  var nodes = DATA.nodes;
-  var links = Array.isArray(DATA.links) ? DATA.links : [];
   var GRID_H = 68;
-  var MAP = DATA.map || {};
+  var MAP = SAT.map || {};
   var SRC = MAP.src || "./assets/img/world-map.jpg";
   var MAP_W = Number(MAP.w) || 1248;
   var MAP_H = Number(MAP.h) || 832;
-  var region = Array.isArray(MAP.region) && MAP.region.length >= 3
-    ? MAP.region.map(Number)
-    : [820, 400, 170, 115.6];
-  if (region.length < 4 || !region[3]) region[3] = region[2] * GRID_H / 100;
-  var byId = {};
-  nodes.forEach(function (n) {
-    n.mx = region[0] + (Number(n.x) || 0) / 100 * region[2];
-    n.my = region[1] + (Number(n.y) || 0) / GRID_H * region[3];
-    byId[n.id] = n;
-  });
-  var selected = DATA.start && byId[DATA.start] ? DATA.start : nodes[0].id;
+  var CR = SAT.craters || {};
+  var CR_W = Number(CR.w) || 1280;
+  var CR_H = Number(CR.h) || 674;
   var still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  var hubIndex = 0;
+  for (var i = 0; i < hubs.length; i++) {
+    if (hubs[i].id === SAT.start) { hubIndex = i; break; }
+  }
+
+  // Current hub state, rebuilt on every cycle.
+  var hub = null;
+  var nodes = [];
+  var links = [];
+  var byId = {};
+  var region = [0, 0, 176, 117.3];
+  var imgW = MAP_W;
+  var imgH = MAP_H;
+  var selected = null;
+  var svg = null;
+  var stage = null;
+  var nodeEls = {};
+  var linkEls = {};
+  var zoomFrame = 0;
 
   function svgEl(name, attrs) {
     var el = document.createElementNS(NS, name);
@@ -68,127 +89,149 @@
   }
 
   // ------------------------------------------------------------------ map
-  var svg = svgEl("svg", {
-    viewBox: viewText(region),
-    preserveAspectRatio: "xMidYMid slice",
-    class: "nnv__svg",
-    role: "group",
-    "aria-label": "Satellite map of the static networks in Kessler County",
-  });
+  function buildHub() {
+    if (zoomFrame) { cancelAnimationFrame(zoomFrame); zoomFrame = 0; }
+    hub = hubs[hubIndex];
+    var lh = hub.localHub;
+    var hasImg = !!(lh.image && Array.isArray(lh.imageBox) && lh.imageBox.length >= 4);
+    var reg = (hasImg ? lh.imageBox : (lh.region || [0, 0, 176, 117.3])).map(Number);
+    if (reg.length < 4 || !(reg[2] > 0) || !(reg[3] > 0)) reg = [0, 0, 176, 117.3];
+    region = reg;
+    imgW = hasImg ? CR_W : MAP_W;
+    imgH = hasImg ? CR_H : MAP_H;
 
-  svg.appendChild(svgEl("image", {
-    href: SRC,
-    x: "0", y: "0", width: String(MAP_W), height: String(MAP_H),
-    preserveAspectRatio: "none",
-    class: "nnv__satimg",
-  }));
+    byId = {};
+    nodes = [];
+    lh.nodes.forEach(function (raw) {
+      if (!raw || !raw.id) return;
+      var n = {
+        id: raw.id, name: raw.name || raw.id, short: raw.short || raw.name || raw.id,
+        kind: raw.kind || "", place: raw.place || "", job: raw.job || "",
+        holds: raw.holds || "", wrong: raw.wrong || "",
+      };
+      n.mx = region[0] + (Number(raw.x) || 0) / 100 * region[2];
+      n.my = region[1] + (Number(raw.y) || 0) / GRID_H * region[3];
+      byId[n.id] = n;
+      nodes.push(n);
+    });
+    links = Array.isArray(lh.links) ? lh.links : [];
+    nodeEls = {};
+    linkEls = {};
 
-  var linkEls = {};
-  var nodeEls = {};
+    svg = svgEl("svg", {
+      viewBox: viewText(region),
+      preserveAspectRatio: "xMidYMid slice",
+      class: "nnv__svg",
+      role: "group",
+      "aria-label": "Local network map of " + hub.name,
+    });
 
-  links.forEach(function (l) {
-    if (l.to === "*" || !byId[l.from] || !byId[l.to]) return;
-    var a = byId[l.from];
-    var b = byId[l.to];
-    var path = svgEl("path", {
-      d: linkPath(a, b, Number(l.bend) || 0),
-      class: "nnv-link",
-      "data-link": l.id,
-    });
-    linkEls[l.id] = path;
-    svg.appendChild(path);
-  });
+    if (hasImg) {
+      svg.appendChild(svgEl("image", {
+        href: lh.image,
+        x: "0", y: "0", width: String(CR_W), height: String(CR_H),
+        preserveAspectRatio: "none",
+        class: "nnv__satimg nnv__satimg--crater",
+      }));
+    } else {
+      svg.appendChild(svgEl("image", {
+        href: SRC,
+        x: "0", y: "0", width: String(MAP_W), height: String(MAP_H),
+        preserveAspectRatio: "none",
+        class: "nnv__satimg",
+      }));
+    }
 
-  // Same node look as the Satellite local hubs: a small dot with a bigger
-  // invisible hit circle for touch, and labels that sit outward from the
-  // view centre so they spread around the map and keep a set font size.
-  var nodeR = region[2] * 0.013;
-  var hitR = nodeR * 2.8;
-  var fontSize = region[2] * 0.023;
-  var midX = region[0] + region[2] * 0.5;
-  var midY = region[1] + region[3] * 0.5;
-  var labelGap = nodeR * 1.55;
-  var minLabelY = region[1] + fontSize + 0.8;
-  var maxLabelY = region[1] + region[3] - 1.2;
-  nodes.forEach(function (n) {
-    var g = svgEl("g", {
-      class: "nnv-node",
-      "data-node": n.id,
-      role: "button",
-      tabindex: "0",
-      "aria-label": n.name + ". " + (n.place ? n.place + ". " : "") + (n.job || ""),
+    links.forEach(function (l) {
+      if (l.to === "*" || !byId[l.from] || !byId[l.to]) return;
+      var a = byId[l.from];
+      var b = byId[l.to];
+      var path = svgEl("path", {
+        d: linkPath(a, b, Number(l.bend) || 0),
+        class: "nnv-link",
+        "data-link": l.id,
+      });
+      linkEls[l.id] = path;
+      svg.appendChild(path);
     });
-    g.appendChild(svgEl("circle", { cx: n.mx, cy: n.my, r: hitR.toFixed(2), class: "nnv-node__hit" }));
-    g.appendChild(svgEl("circle", { cx: n.mx, cy: n.my, r: nodeR.toFixed(2), class: "nnv-node__dot" }));
-    var dx = n.mx - midX;
-    var dy = n.my - midY;
-    var len = Math.sqrt(dx * dx + dy * dy) || 1;
-    var ux = dx / len;
-    var uy = dy / len;
-    var anchor = ux > 0.35 ? "start" : (ux < -0.35 ? "end" : "middle");
-    var tx = n.mx + ux * labelGap;
-    var ty = n.my + (uy > 0 ? labelGap + fontSize * 0.72 : -labelGap + fontSize * 0.08);
-    if (ty > maxLabelY) ty = n.my - labelGap + fontSize * 0.08;
-    if (ty < minLabelY) ty = n.my + labelGap + fontSize * 0.72;
-    if (tx < region[0] + 1.5) { tx = n.mx + 1.5; anchor = "start"; }
-    if (tx > region[0] + region[2] - 1.5) { tx = n.mx - 1.5; anchor = "end"; }
-    var label = svgEl("text", {
-      x: tx.toFixed(2), y: ty.toFixed(2), "text-anchor": anchor, "font-size": fontSize.toFixed(2),
-    });
-    label.textContent = n.short || n.name;
-    g.appendChild(label);
-    g.addEventListener("click", function () {
-      select(n.id, true);
-    });
-    g.addEventListener("keydown", function (ev) {
-      if (ev.key !== "Enter" && ev.key !== " ") return;
-      ev.preventDefault();
-      select(n.id, true);
-    });
-    nodeEls[n.id] = g;
-    svg.appendChild(g);
-  });
 
-  var stage = htmlEl("div", "nnv__stage");
-  stage.appendChild(svg);
-
-  // Placeholder trackers. They show the planned tracker states: idle, moving
-  // and offline. They stay as placeholders until the story characters exist.
-  var trackerList = Array.isArray(DATA.trackers) ? DATA.trackers : [];
-  if (trackerList.length) {
-    var trackWrap = htmlEl("div", "nnv__trackers");
-    trackWrap.setAttribute("aria-hidden", "true");
-    trackerList.forEach(function (tr) {
-      var el = htmlEl("span", "nnv__track");
-      el.dataset.status = tr.status || "idle";
-      el.style.left = (Number(tr.x) || 0) + "%";
-      el.style.top = ((Number(tr.y) || 0) / GRID_H * 100) + "%";
-      if (tr.dx || tr.dy) {
-        el.style.setProperty("--dx", (Number(tr.dx) || 0) + "px");
-        el.style.setProperty("--dy", (Number(tr.dy) || 0) + "px");
-      }
-      el.title = "Tracker " + tr.id + " · " + tr.status + " (placeholder)";
-      el.appendChild(htmlEl("i", "nnv__dot"));
-      el.appendChild(htmlEl("em", "nnv__tlabel", tr.id + " " + tr.status));
-      trackWrap.appendChild(el);
+    // Same node look as the Satellite local hubs: a small dot with a bigger
+    // invisible hit circle for touch, and labels that sit outward from the
+    // view centre so they spread around the map and keep a set font size.
+    var nodeR = region[2] * 0.013;
+    var hitR = nodeR * 2.8;
+    var fontSize = region[2] * 0.023;
+    var midX = region[0] + region[2] * 0.5;
+    var midY = region[1] + region[3] * 0.5;
+    var labelGap = nodeR * 1.55;
+    var minLabelY = region[1] + fontSize + 0.8;
+    var maxLabelY = region[1] + region[3] - 1.2;
+    nodes.forEach(function (n) {
+      var g = svgEl("g", {
+        class: "nnv-node",
+        "data-node": n.id,
+        role: "button",
+        tabindex: "0",
+        "aria-label": n.name + ". " + (n.place ? n.place + ". " : "") + (n.job || ""),
+      });
+      g.appendChild(svgEl("circle", { cx: n.mx, cy: n.my, r: hitR.toFixed(2), class: "nnv-node__hit" }));
+      g.appendChild(svgEl("circle", { cx: n.mx, cy: n.my, r: nodeR.toFixed(2), class: "nnv-node__dot" }));
+      var dx = n.mx - midX;
+      var dy = n.my - midY;
+      var len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var ux = dx / len;
+      var uy = dy / len;
+      var anchor = ux > 0.35 ? "start" : (ux < -0.35 ? "end" : "middle");
+      var tx = n.mx + ux * labelGap;
+      var ty = n.my + (uy > 0 ? labelGap + fontSize * 0.72 : -labelGap + fontSize * 0.08);
+      if (ty > maxLabelY) ty = n.my - labelGap + fontSize * 0.08;
+      if (ty < minLabelY) ty = n.my + labelGap + fontSize * 0.72;
+      if (tx < region[0] + 1.5) { tx = n.mx + 1.5; anchor = "start"; }
+      if (tx > region[0] + region[2] - 1.5) { tx = n.mx - 1.5; anchor = "end"; }
+      var label = svgEl("text", {
+        x: tx.toFixed(2), y: ty.toFixed(2), "text-anchor": anchor, "font-size": fontSize.toFixed(2),
+      });
+      label.textContent = n.short || n.name;
+      g.appendChild(label);
+      g.addEventListener("click", function () {
+        select(n.id, true);
+      });
+      g.addEventListener("keydown", function (ev) {
+        if (ev.key !== "Enter" && ev.key !== " ") return;
+        ev.preventDefault();
+        select(n.id, true);
+      });
+      nodeEls[n.id] = g;
+      svg.appendChild(g);
     });
-    stage.appendChild(trackWrap);
+
+    stage = htmlEl("div", "nnv__stage");
+    stage.appendChild(svg);
+    mapEl.textContent = "";
+    mapEl.appendChild(stage);
+
+    selected = lh.start && byId[lh.start] ? lh.start : nodes[0].id;
+
+    if (hubEl) hubEl.textContent = hub.name || hub.short || "";
+    if (countEl) {
+      countEl.textContent =
+        "hub " + (hubIndex + 1) + " of " + hubs.length + " \u00b7 " +
+        nodes.length + " nodes \u00b7 " + links.length + " stitches" +
+        (SAT.version ? " \u00b7 " + SAT.version : "");
+    }
+    if (placeEl) placeEl.textContent = hub.place || MAP.place || "";
   }
 
-  mapEl.textContent = "";
-  mapEl.appendChild(stage);
-
-  if (countEl) {
-    countEl.textContent =
-      nodes.length + " nodes \u00b7 " + links.length + " stitches" +
-      (trackerList.length ? " \u00b7 " + trackerList.length + " placeholder trackers" : "") +
-      (DATA.version ? " \u00b7 " + DATA.version : "");
+  function cycle(step) {
+    hubIndex = (hubIndex + step + hubs.length) % hubs.length;
+    buildHub();
+    select(selected, false);
   }
-  if (placeEl) placeEl.textContent = MAP.place || "";
+
+  if (prevBtn) prevBtn.addEventListener("click", function () { cycle(-1); });
+  if (nextBtn) nextBtn.addEventListener("click", function () { cycle(1); });
 
   // ------------------------------------------------------------ satellite zoom
-  var zoomFrame = 0;
-
   function zoomTo(n) {
     if (still || !window.requestAnimationFrame) {
       svg.setAttribute("viewBox", viewText(region));
@@ -197,8 +240,8 @@
     if (zoomFrame) cancelAnimationFrame(zoomFrame);
     var side = region[2] * 0.34;
     var from = [
-      Math.max(0, Math.min(n.mx - side / 2, MAP_W - side)),
-      Math.max(0, Math.min(n.my - side / 2, MAP_H - side)),
+      Math.max(0, Math.min(n.mx - side / 2, imgW - side)),
+      Math.max(0, Math.min(n.my - side / 2, imgH - side)),
       side, side,
     ];
     var dur = 620;
@@ -276,6 +319,7 @@
 
     var meta = htmlEl("dl", "nnv__meta");
     [
+      ["Hub", hub.name],
       ["Place", node.place],
       ["Job", node.job],
       ["Holds", node.holds],
@@ -311,7 +355,7 @@
       }
 
       row.appendChild(htmlEl("span", "nnv__stitch", stitchHead(l)));
-      row.appendChild(htmlEl("span", "nnv__fact", l.carries));
+      row.appendChild(htmlEl("span", "nnv__fact", l.carries || ""));
       if (l.seen) row.appendChild(seenTag(l.seen));
       li.appendChild(row);
       list.appendChild(li);
@@ -320,5 +364,6 @@
     detailEl.scrollTop = 0;
   }
 
+  buildHub();
   select(selected, false);
 })();

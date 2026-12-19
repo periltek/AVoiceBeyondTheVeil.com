@@ -1059,6 +1059,14 @@ button.ntool .ntool__name::after, a.ntool .ntool__name::after {
 .tag--alert { border-color: var(--alert); color: #e8c9c3; }
 .nnv__count { margin: 0 0 4px; font: 9.5px/1.6 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .nnv__place { margin: 0 0 8px; font: 9.5px/1.6 var(--mono); letter-spacing: .06em; color: #8fb8a0; }
+.nnv__hubs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 6px; }
+.nnv__step {
+  flex: none; padding: 5px 9px; border: 1px solid var(--rule); background: rgba(127,227,164,.06);
+  color: var(--accent); font: 10px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  cursor: pointer;
+}
+.nnv__step:hover, .nnv__step:focus-visible { background: rgba(127,227,164,.14); border-color: var(--accent); outline: none; }
+.nnv__hub { flex: 1; min-width: 0; font: 700 11px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }
 .nnv { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .nnv__map { border: 1px solid var(--rule); background: #040a06; padding: 6px; }
 .nnv__stage { position: relative; overflow: hidden; aspect-ratio: 100 / 68; border: 1px solid var(--rule-soft); background: #040a06; }
@@ -1684,8 +1692,10 @@ body.page--crt .wpanel.is-modal .wpanel__body,
   padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
   font-family: var(--mono);
 }
+.wpanel.is-modal .nnv__hubs,
 .wpanel.is-modal .nnv__count,
 .wpanel.is-modal .nnv__place { flex: none; margin: 0; }
+.wpanel.is-modal .nnv__hubs { margin-bottom: 2px; }
 .wpanel.is-modal .nnv {
   flex: 1; min-height: 0; display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(250px, 1fr);

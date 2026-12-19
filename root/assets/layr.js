@@ -21,7 +21,7 @@
     "system check ........ ok",
     "letter shift wheel .. 26 places",
     "hotkey list ......... loaded",
-    "node map ............ 8 nodes, 16 stitches",
+    "node map ............ 9 hubs, 111 nodes",
     "console ............. // paths live",
     "mounting //layr .....",
     "ready.",
@@ -343,7 +343,7 @@
       ["disclosure", "disclosure.html", "Disclosure and safety"],
     ];
     var NODE_TOOLS = [
-      ["nnv", "view the static networks", true],
+      ["nnv", "view the hub networks", true],
       ["encoder", "write a coded line for the decoder", true],
       ["decoder", "read a line that was shifted along the alphabet", true],
       ["warez", "load the hidden warez cache on drive A", true],
@@ -574,8 +574,17 @@
         line("state     open");
         line("traces    0");
         line("records   11 public, 2 hidden");
-        if (window.NNV && window.NNV.nodes) {
-          line("map       " + window.NNV.nodes.length + " nodes, " + (window.NNV.links || []).length + " stitches");
+        if (window.SAT && window.SAT.hubs) {
+          var nn = 0;
+          var nl = 0;
+          var nh = 0;
+          window.SAT.hubs.forEach(function (h) {
+            if (!h.localHub) return;
+            nh += 1;
+            nn += (h.localHub.nodes || []).length;
+            nl += (h.localHub.links || []).length;
+          });
+          line("map       " + nh + " hubs, " + nn + " nodes, " + nl + " stitches");
         }
         line("uptime    since the last power failure");
         return;
