@@ -2,7 +2,7 @@
 // Cycles the SubLayr hubs that carry a local network. The hubs, their nodes
 // and their stitches come from window.SAT in assets/sat-data.js, the same
 // canon data the Satellite tool uses. The three crater cities draw on the
-// crater concept art (localHub.image and localHub.imageBox); the other hubs
+// crater map (localHub.image and localHub.imageBox); the other hubs
 // draw on their crop of the world map (localHub.region). Prev hub and Next
 // hub move along the list. When a node is picked, the view pulls back from a
 // square crop around that node to the full hub view. Nothing is sent.

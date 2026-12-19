@@ -702,7 +702,7 @@
       "aria-label": "Local network map of " + hub.name,
     });
     if (lh.image) {
-      // The three crater cities open on the archipelago concept imagery instead of the world map. The image sits at
+      // The three crater cities open on the archipelago map (satellite relief style like the world map) instead of the world map. The image sits at
       // its full size and the view box crops into the city crater; the renderer keeps the element geometry as is.
       lsvg.appendChild(svgEl("image", {
         href: lh.image, x: "0", y: "0", width: String(CRATERS_W), height: String(CRATERS_H),
@@ -813,11 +813,11 @@
   }
 
   // ------------------------------------------------------------ triple craters
-  // Concept detail map of the three crater cities (Triple Crater Archipelago) on
-  // assets/img/crater-archipelago.jpg. The ring, rim, gates and radial avenues
+  // Detail map of the three canon crater cities (Triple Crater Archipelago: West
+  // Crater, East Crater and Crater Bay) on assets/img/crater-archipelago.jpg. The ring, rim, gates and radial avenues
   // use the same design numbers as PhiberCraterCities.cs (1500 m ring, 1900 m
   // rim, 8 ring exits, 7 N-S and 6 E-W streets each side, 130 m apart). Each
-  // city carries the street grid and ring ellipse measured on the concept art
+  // city carries the street grid and ring ellipse measured on the crater map
   // (window.SAT.craters.cities[].grid and .ring), so the drawn grid and the
   // local hub nodes sit on the city blocks of the art. Pick a city to zoom into
   // its crater; use Open local hub for its nodes.
@@ -845,7 +845,7 @@
     return [g.cx + g.rx * s * Math.sin(b), g.cy - g.ry * s * Math.cos(b)];
   }
   function craterGatePoint(g, bearing) { return craterRingPoint(g, bearing, 1); }
-  // Street grid on the concept art: rect [xL, yT, xR, yB], cols = vertical street lines
+  // Street grid on the crater map: rect [xL, yT, xR, yB], cols = vertical street lines
   // [x at yT, x at yB], rows = horizontal street lines [y at xL, y at xR], in image pixels.
   // Fractional line indexes interpolate between lines.
   function craterCol(grid, i) {
@@ -873,7 +873,7 @@
     return craterCol(g.grid, (g.grid.cols.length - 1) / 2)[0];
   }
   // Grid point for design metres from the crater centre (x east, z north). The design grid
-  // spans +-845 m across and +-780 m in z; the art grid may have fewer, wider blocks (Stonehaven).
+  // spans +-845 m across and +-780 m in z; the map grid may have fewer, wider blocks (Crater Bay).
   function craterMetres(g, mx, mz) {
     if (!g.grid) return [g.cx, g.cy];
     var xOut = CR_GRID_SP * 0.5 + (CR_NS - 1) * CR_GRID_SP, zOut = CR_EW * CR_GRID_SP;
@@ -887,7 +887,7 @@
     var svg = svgEl("svg", {
       viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "xMidYMid meet",
       class: "sat-crater__svg", role: "img",
-      "aria-label": "Triple Crater Archipelago concept map",
+      "aria-label": "Triple Crater Archipelago map",
     });
     svg.appendChild(svgEl("image", { href: CRATERS.src, x: "0", y: "0", width: String(W), height: String(H), preserveAspectRatio: "none", class: "sat-crater__img" }));
     var defsG = svgEl("defs", {});
