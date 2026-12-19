@@ -1076,8 +1076,8 @@ button.ntool .ntool__name::after, a.ntool .ntool__name::after {
 .nnv-node__hit { fill: transparent; stroke: none; pointer-events: all; }
 .nnv-node__dot { fill: rgba(4,10,6,.84); stroke: var(--accent); stroke-width: 1.05; transition: fill .15s ease, stroke .15s ease; }
 .nnv-node text {
-  fill: #eafff2; font-family: var(--mono); letter-spacing: .03em;
-  paint-order: stroke; stroke: #081009; stroke-width: 1.8px; stroke-linejoin: round;
+  fill: #eafff2; font-family: var(--mono); font-size: 2.2px; letter-spacing: .03em;
+  paint-order: stroke; stroke: #081009; stroke-width: .8px; stroke-linejoin: round;
   pointer-events: none; user-select: none;
 }
 .nnv-node:hover .nnv-node__dot, .nnv-node.is-near .nnv-node__dot { stroke: #eafff2; }
@@ -1653,4 +1653,78 @@ html.is-booting, html.is-booting body { overflow: hidden; }
 .nnv__satimg--crater { filter: sepia(.10) saturate(.92) brightness(.86) contrast(1.04); }
 @media (max-width: 720px) {
   .sat-crater__tabs { order: 5; }
+}
+
+/* ============================================================ NNV FULL-SCREEN MODAL */
+/* Only the NNV panel opens as a full-screen modal (data-modal="1" on its
+   section in layr.html). assets/widgets.js moves the panel to the page body
+   while it is open, so it sits above the CRT glass layers and fills the whole
+   viewport. On phones and tablets it opens this way by default. The Full
+   screen button in the panel bar toggles it on wider screens. */
+html.has-wpanel-modal, html.has-wpanel-modal body { overflow: hidden; }
+.wpanel-backdrop {
+  position: fixed; inset: 0; z-index: 190;
+  background: rgba(2, 6, 4, .88);
+}
+.wpanel__tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+body.page--crt .wpanel.is-modal,
+.wpanel.is-modal {
+  position: fixed; inset: 0; left: 0; top: 0; z-index: 200;
+  width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none;
+  transform: none; border: 0; border-top: 2px solid var(--accent); border-radius: 0;
+  animation: none;
+  background: linear-gradient(180deg, #07120c, #030806);
+}
+body.page--crt .wpanel.is-modal .wpanel__bar { padding: 9px 12px; }
+.wpanel.is-modal .wpanel__close { padding: 8px 10px; }
+body.page--crt .wpanel.is-modal .wpanel__body,
+.wpanel.is-modal .wpanel__body {
+  flex: 1; min-height: 0; max-height: none; overflow: hidden;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  font-family: var(--mono);
+}
+.wpanel.is-modal .nnv__count,
+.wpanel.is-modal .nnv__place { flex: none; margin: 0; }
+.wpanel.is-modal .nnv {
+  flex: 1; min-height: 0; display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(250px, 1fr);
+  gap: 12px; align-items: stretch;
+}
+.wpanel.is-modal .nnv__map {
+  min-width: 0; min-height: 0; padding: 6px;
+  display: flex; align-items: center; justify-content: center;
+  container-type: size;
+}
+.wpanel.is-modal .nnv__stage {
+  width: auto; height: 100%; max-width: 100%; max-height: 100%;
+  aspect-ratio: 100 / 68;
+}
+@supports (width: 1cqw) {
+  .wpanel.is-modal .nnv__stage { width: min(100cqw, calc(100cqh * 100 / 68)); height: auto; }
+}
+.wpanel.is-modal .nnv__detail {
+  max-height: none; height: 100%; min-height: 0;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+.wpanel.is-modal .wpanel__hint { flex: none; margin: 0; }
+@media (max-width: 860px) {
+  .wpanel.is-modal .wpanel__hint { display: none; }
+}
+/* Portrait phones and tablets: map on top at its full 100 by 68 shape, the
+   node file below it in the rest of the screen. */
+@media (max-width: 860px) and (orientation: portrait) {
+  .wpanel.is-modal .nnv {
+    grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+  .wpanel.is-modal .nnv__map { container-type: normal; padding: 4px; }
+  .wpanel.is-modal .nnv__stage {
+    width: 100%; height: auto; max-width: none; max-height: none; aspect-ratio: 100 / 68;
+  }
+  body.page--crt .wpanel.is-modal .nnv__detail,
+  .wpanel.is-modal .nnv__detail {
+    height: auto; max-height: none; min-height: 0; overflow-y: auto;
+    padding: 10px 12px 14px; border-top: 1px solid var(--rule);
+  }
 }

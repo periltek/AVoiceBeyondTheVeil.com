@@ -312,10 +312,13 @@
       </div>
     </section>
 
-    <section class="wpanel wpanel--wide" data-panel="nnv" hidden aria-label="Network node viewer">
+    <section class="wpanel wpanel--wide" data-panel="nnv" data-modal="1" hidden aria-label="Network node viewer">
       <div class="wpanel__bar">
         <span>Network node viewer</span>
-        <button class="wpanel__close" type="button" data-panel-close>Close</button>
+        <span class="wpanel__tools">
+          <button class="wpanel__close" type="button" data-panel-full aria-pressed="false" title="Open the map as a full-screen modal">Full screen</button>
+          <button class="wpanel__close" type="button" data-panel-close>Close</button>
+        </span>
       </div>
       <div class="wpanel__body">
         <p class="nnv__count" data-nnv-count></p>

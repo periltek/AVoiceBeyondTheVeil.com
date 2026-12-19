@@ -99,8 +99,17 @@
     svg.appendChild(path);
   });
 
-  var nodeR = region[2] * 0.034;
-  var labelDrop = region[2] * 0.055;
+  // Same node look as the Satellite local hubs: a small dot with a bigger
+  // invisible hit circle for touch, and labels that sit outward from the
+  // view centre so they spread around the map and keep a set font size.
+  var nodeR = region[2] * 0.013;
+  var hitR = nodeR * 2.8;
+  var fontSize = region[2] * 0.023;
+  var midX = region[0] + region[2] * 0.5;
+  var midY = region[1] + region[3] * 0.5;
+  var labelGap = nodeR * 1.55;
+  var minLabelY = region[1] + fontSize + 0.8;
+  var maxLabelY = region[1] + region[3] - 1.2;
   nodes.forEach(function (n) {
     var g = svgEl("g", {
       class: "nnv-node",
@@ -109,8 +118,23 @@
       tabindex: "0",
       "aria-label": n.name + ". " + (n.place ? n.place + ". " : "") + (n.job || ""),
     });
-    g.appendChild(svgEl("circle", { cx: n.mx, cy: n.my, r: nodeR.toFixed(2) }));
-    var label = svgEl("text", { x: n.mx, y: (n.my + labelDrop).toFixed(2), "text-anchor": "middle" });
+    g.appendChild(svgEl("circle", { cx: n.mx, cy: n.my, r: hitR.toFixed(2), class: "nnv-node__hit" }));
+    g.appendChild(svgEl("circle", { cx: n.mx, cy: n.my, r: nodeR.toFixed(2), class: "nnv-node__dot" }));
+    var dx = n.mx - midX;
+    var dy = n.my - midY;
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ux = dx / len;
+    var uy = dy / len;
+    var anchor = ux > 0.35 ? "start" : (ux < -0.35 ? "end" : "middle");
+    var tx = n.mx + ux * labelGap;
+    var ty = n.my + (uy > 0 ? labelGap + fontSize * 0.72 : -labelGap + fontSize * 0.08);
+    if (ty > maxLabelY) ty = n.my - labelGap + fontSize * 0.08;
+    if (ty < minLabelY) ty = n.my + labelGap + fontSize * 0.72;
+    if (tx < region[0] + 1.5) { tx = n.mx + 1.5; anchor = "start"; }
+    if (tx > region[0] + region[2] - 1.5) { tx = n.mx - 1.5; anchor = "end"; }
+    var label = svgEl("text", {
+      x: tx.toFixed(2), y: ty.toFixed(2), "text-anchor": anchor, "font-size": fontSize.toFixed(2),
+    });
     label.textContent = n.short || n.name;
     g.appendChild(label);
     g.addEventListener("click", function () {

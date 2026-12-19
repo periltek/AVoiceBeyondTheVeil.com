@@ -424,6 +424,7 @@
   var openKey = null;
 
   function placePanel(panel) {
+    if (panel.classList.contains("is-modal")) return;
     var bar = document.querySelector("[data-desk]");
     if (!bar) return;
     // Panels are fixed inside .crt, so measure the bar against the CRT screen.
@@ -440,6 +441,47 @@
     panel.style.maxHeight = Math.max(120, height - top - 36) + "px";
   }
 
+  // Full-screen modal for the NNV panel only (data-modal="1"). While it is
+  // open the panel leaves the CRT glass and sits on the page body, so its
+  // fixed position covers the whole viewport above the glass layers. Other
+  // tool panels stay docked on the glass.
+  function syncModalBtn(panel) {
+    var btn = panel.querySelector("[data-panel-full]");
+    if (!btn) return;
+    var on = panel.classList.contains("is-modal");
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.textContent = on ? "Exit full screen" : "Full screen";
+  }
+
+  function enterModal(panel) {
+    if (panel.classList.contains("is-modal")) return;
+    if (!panel._home) panel._home = panel.parentNode;
+    if (!panel._backdrop) {
+      var bd = document.createElement("div");
+      bd.className = "wpanel-backdrop";
+      bd.addEventListener("click", function () {
+        if (!panel.hidden) closePanel();
+      });
+      panel._backdrop = bd;
+    }
+    document.body.appendChild(panel._backdrop);
+    panel.style.top = "";
+    panel.style.maxHeight = "";
+    panel.classList.add("is-modal");
+    document.body.appendChild(panel);
+    document.documentElement.classList.add("has-wpanel-modal");
+    syncModalBtn(panel);
+  }
+
+  function exitModal(panel) {
+    if (!panel.classList.contains("is-modal")) return;
+    panel.classList.remove("is-modal");
+    if (panel._backdrop && panel._backdrop.parentNode) panel._backdrop.parentNode.removeChild(panel._backdrop);
+    if (panel._home) panel._home.appendChild(panel);
+    document.documentElement.classList.remove("has-wpanel-modal");
+    syncModalBtn(panel);
+  }
+
   function setExpanded(key, isOpen) {
     var btn = document.querySelector('[data-tray] [data-key="' + key + '"]');
     if (btn && btn.dataset.tool === "1") btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
@@ -453,6 +495,7 @@
       }
       p.classList.remove("is-booting");
       if (!p.hidden && typeof p._onClose === "function") p._onClose();
+      if (p.classList.contains("is-modal")) exitModal(p);
       p.hidden = true;
     });
     if (openKey) setExpanded(openKey, false);
@@ -471,6 +514,13 @@
     openKey = key;
     setExpanded(key, true);
     placePanel(panel);
+    // The NNV opens as a full-screen modal on phones and tablets. On wider
+    // screens it stays docked; the Full screen button in its bar toggles it.
+    if (panel.dataset.modal === "1") {
+      var narrow = window.matchMedia && window.matchMedia("(max-width: 860px)").matches;
+      if (narrow) enterModal(panel);
+      else exitModal(panel);
+    }
 
     function openNow() {
       if (panel._boot) {
@@ -737,6 +787,20 @@
   each(document.querySelectorAll("[data-panel]"), function (panel) {
     each(panel.querySelectorAll("[data-panel-close]"), function (btn) {
       btn.addEventListener("click", closePanel);
+    });
+  });
+
+  // Full screen toggle in the NNV panel bar.
+  each(document.querySelectorAll("[data-panel-full]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var panel = btn.closest ? btn.closest("[data-panel]") : null;
+      if (!panel) return;
+      if (panel.classList.contains("is-modal")) {
+        exitModal(panel);
+        placePanel(panel);
+      } else {
+        enterModal(panel);
+      }
     });
   });
 
