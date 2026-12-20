@@ -109,6 +109,14 @@ website and the newsletter. That is the project name, not the game name.
   Wire, Beacon and Ledger. The Layr hotkey strip is kept under
   `avbv.bar.slots.layr.v1`. There is no door on this bar. The Encoder and Decoder are
   Layr tools; the county desk does not carry the Decoder.
+- Tap and hold launches the tool bars on touch screens. In `assets/layr.js`,
+  `wireHold` and `HOLD_MS` (600 ms) start a timer on pointer down. Hold a filled
+  hotkey or a tray button on either tool bar to launch its tool or page. A short
+  tap keeps the normal action: clear a hotkey, fit a tray widget, or open a
+  panel. A tap on a Layr tray button opens its options menu: Launch, and Fit to
+  hotkey N (or Hotkey strip full). The dock bar of hotkeys has no options menu.
+  The hold line and the `.barmenu` menu live in `assets/site.css`; keep the hold
+  time in step with the `.6s` `bar-hold` animation.
 - The warez floppy is a Layr-only tool on the Layr tool bar. Click it, or drag it onto
   the 3.5 inch disc drive on the PC base, to open the Layr Warez DOS window. The DOS
   window plays the disk read through `window.AVBVFloppy` from `assets/machine.js`; the

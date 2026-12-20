@@ -413,6 +413,43 @@ h3.subhead::before { content: "▚ "; color: var(--accent-dim); }
   100% { box-shadow: 0 0 0 12px rgba(200,162,94,0); background: #0d1310; }
 }
 
+/* Tap and hold to launch (assets/layr.js wireHold). A filled hotkey or a tray
+   button fills a line along its bottom edge while the 0.6 s timer runs. */
+.toolbar .slot, .toolbar .tool {
+  position: relative; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+}
+.toolbar .tool img { pointer-events: none; -webkit-user-drag: none; }
+.slot.is-hold, .tool.is-hold { border-color: var(--accent); }
+.slot.is-hold::after, .tool.is-hold::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: var(--accent); transform-origin: left center; pointer-events: none;
+  animation: bar-hold .6s linear forwards;
+}
+@keyframes bar-hold { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+html.no-fx .slot.is-hold::after, html.no-fx .tool.is-hold::after { animation: none; opacity: .6; }
+
+/* Options menu for the Layr tray buttons (assets/layr.js openMenu). Tap a Layr
+   tray button to open it: Launch, or fit the widget into a hotkey. */
+.barmenu {
+  position: fixed; z-index: 210; min-width: 180px; max-width: calc(100vw - 16px);
+  padding: 4px; display: flex; flex-direction: column; gap: 2px;
+  border: 1px solid var(--accent-dim); background: #08110c;
+  box-shadow: 0 10px 26px rgba(0,0,0,.6);
+}
+.barmenu__title {
+  margin: 2px 6px 4px; font: 9.5px/1.2 var(--mono); letter-spacing: .16em;
+  text-transform: uppercase; color: var(--accent-dim);
+}
+.barmenu__item {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  width: 100%; padding: 11px 10px; border: 1px solid transparent; background: none;
+  color: #d8e6da; font: 10.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+  text-align: left; cursor: pointer;
+}
+.barmenu__item:hover, .barmenu__item:focus-visible { background: #12241a; border-color: var(--accent-dim); color: #fff; outline: none; }
+.barmenu__item:disabled { opacity: .4; cursor: default; }
+.barmenu__note { font-size: 8.5px; letter-spacing: .08em; color: #7d8a80; text-transform: none; }
+
 .toolbar__tray { display: flex; gap: 5px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
 .toolbar__opt {
   font: 9.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase;

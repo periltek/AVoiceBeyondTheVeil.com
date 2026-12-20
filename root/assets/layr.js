@@ -7,6 +7,10 @@
 // back, and the door returns. Drag a filled hotkey onto another to swap them.
 // Layr desk: the Layr has its own bar of Curator tools and no door.
 // Tool widgets open their own panel. Page widgets open their page.
+// On a touch screen there is no number key row. Hold a filled hotkey or a tray
+// button for 0.6 s to launch its tool or page. A short tap keeps the normal
+// action. On the Layr bar, a tap on a tray button opens its options menu
+// (Launch, Fit to hotkey); the dock bar of hotkeys has no options menu.
 // The Layr key is kept in this browser for four weeks. Nothing is sent anywhere.
 
 (function () {
@@ -183,34 +187,212 @@
       say(label(key) + " is not fitted in this build. It arrives at launch.");
     }
 
+    // Fit a tray widget into the first free hotkey. The county tray click and
+    // the Fit item in the Layr tray options menu both use this.
+    function fitWidget(t) {
+      var at = slots.indexOf(t.dataset.key);
+      if (at !== -1) {
+        // A widget in a hotkey that works now opens its panel or page.
+        if (run(t)) return;
+        slots[at] = null;
+        render();
+        return;
+      }
+      var free = slots.indexOf(null);
+      if (free === -1) {
+        say("The hotkey strip is full.");
+        return;
+      }
+      slots[free] = t.dataset.key;
+      render();
+    }
+
+    // ------------------------------------------------- tap and hold to launch
+    // Touch screens have no number key row, and a tap on a filled hotkey clears
+    // it. Hold a filled hotkey or a tray button for HOLD_MS to launch the tool
+    // or page it points to. Keep HOLD_MS in step with .is-hold in site.css.
+    var HOLD_MS = 600;
+
+    function launch(t) {
+      if (!t) return;
+      if (run(t)) return;
+      say(label(t.dataset.key) + " is not fitted in this build. It arrives at launch.");
+    }
+
+    function wireHold(el, canHold, onHold) {
+      var timer = 0;
+      var held = false;
+      var sx = 0;
+      var sy = 0;
+
+      function stop() {
+        if (timer) {
+          clearTimeout(timer);
+          timer = 0;
+        }
+        el.classList.remove("is-hold");
+      }
+
+      el.addEventListener("pointerdown", function (ev) {
+        if (ev.pointerType === "mouse" && ev.button !== 0) return;
+        if (!canHold()) return;
+        stop();
+        held = false;
+        sx = ev.clientX;
+        sy = ev.clientY;
+        el.classList.add("is-hold");
+        timer = setTimeout(function () {
+          timer = 0;
+          held = true;
+          el.classList.remove("is-hold");
+          onHold();
+        }, HOLD_MS);
+      });
+
+      el.addEventListener("pointermove", function (ev) {
+        if (!timer) return;
+        if (Math.abs(ev.clientX - sx) > 10 || Math.abs(ev.clientY - sy) > 10) stop();
+      });
+      el.addEventListener("pointerup", stop);
+      el.addEventListener("pointercancel", stop);
+      el.addEventListener("pointerleave", stop);
+
+      // The finger lift after a completed hold also sends a click. Swallow it,
+      // so a hold does not also clear the hotkey or open the menu.
+      el.addEventListener("click", function (ev) {
+        if (!held) return;
+        held = false;
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+      }, true);
+
+      // No long-press text or image menu while the timer runs.
+      el.addEventListener("contextmenu", function (ev) {
+        if (timer) ev.preventDefault();
+      });
+    }
+
+    // ------------------------------------------------- Layr tray options menu
+    // On a phone the Layr tray scrolls sideways. A tap on a Layr tray button
+    // opens its options instead: Launch, or fit it into a hotkey. The dock bar
+    // (the hotkeys the tray widgets snap to) has no options menu.
+    var menu = null;
+    var menuFor = null;
+
+    function closeMenu() {
+      if (menu && menu.parentNode) menu.parentNode.removeChild(menu);
+      menu = null;
+      menuFor = null;
+    }
+
+    function menuItem(text, note, fn, off) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "barmenu__item";
+      b.setAttribute("role", "menuitem");
+      var main = document.createElement("span");
+      main.textContent = text;
+      b.appendChild(main);
+      if (note) {
+        var small = document.createElement("span");
+        small.className = "barmenu__note";
+        small.textContent = note;
+        b.appendChild(small);
+      }
+      if (off) b.disabled = true;
+      else b.addEventListener("click", function () {
+        closeMenu();
+        fn();
+      });
+      return b;
+    }
+
+    function placeMenu() {
+      if (!menu || !menuFor) return;
+      var r = menuFor.getBoundingClientRect();
+      var w = menu.offsetWidth;
+      var h = menu.offsetHeight;
+      var vw = document.documentElement.clientWidth || window.innerWidth;
+      var vh = window.innerHeight;
+      var left = Math.max(8, Math.min(r.left, vw - w - 8));
+      var top = r.bottom + 6;
+      if (top + h > vh - 8) top = Math.max(8, r.top - h - 6);
+      menu.style.left = left + "px";
+      menu.style.top = top + "px";
+    }
+
+    function openMenu(t) {
+      if (menuFor === t) {
+        closeMenu();
+        return;
+      }
+      closeMenu();
+      menu = document.createElement("div");
+      menu.className = "barmenu";
+      menu.setAttribute("role", "menu");
+      menu.setAttribute("aria-label", label(t.dataset.key) + " options");
+      var head = document.createElement("p");
+      head.className = "barmenu__title";
+      head.textContent = label(t.dataset.key);
+      menu.appendChild(head);
+      var fitted = t.dataset.works === "1";
+      menu.appendChild(menuItem("Launch", fitted ? "" : "arrives at launch", function () {
+        launch(t);
+      }));
+      var free = slots.indexOf(null);
+      menu.appendChild(menuItem(
+        free === -1 ? "Hotkey strip full" : "Fit to hotkey " + (free + 1),
+        "",
+        function () { fitWidget(t); },
+        free === -1
+      ));
+      document.body.appendChild(menu);
+      menuFor = t;
+      placeMenu();
+      var first = menu.querySelector(".barmenu__item");
+      if (first) {
+        try {
+          first.focus({ preventScroll: true });
+        } catch (e) {
+          first.focus();
+        }
+      }
+    }
+
+    document.addEventListener("pointerdown", function (ev) {
+      if (!menu) return;
+      if (menu.contains(ev.target)) return;
+      if (menuFor && menuFor.contains(ev.target)) return;
+      closeMenu();
+    }, true);
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && menu) closeMenu();
+    });
+    window.addEventListener("resize", closeMenu);
+    window.addEventListener("scroll", closeMenu, true);
+
     tools.forEach(function (t) {
       t.addEventListener("click", function () {
+        // The Layr tray opens its options menu on a tap: Launch, or fit to a hotkey.
+        if (!isCounty) {
+          openMenu(t);
+          return;
+        }
         // A tool widget opens its panel from the tray. Other widgets go on a hotkey.
         if (t.dataset.tool === "1") {
           if (window.AVBVWidgets) window.AVBVWidgets.toggle(t.dataset.key);
           return;
         }
-        var at = slots.indexOf(t.dataset.key);
-        if (at !== -1) {
-          // A widget in a hotkey that works now opens its panel or page.
-          if (run(t)) return;
-          slots[at] = null;
-          render();
-          return;
-        }
-        var free = slots.indexOf(null);
-        if (free === -1) {
-          say("The hotkey strip is full.");
-          return;
-        }
-        slots[free] = t.dataset.key;
-        render();
+        fitWidget(t);
       });
 
       t.addEventListener("dragstart", function (ev) {
         ev.dataTransfer.setData("text/plain", t.dataset.key);
         ev.dataTransfer.effectAllowed = "move";
       });
+
+      // Hold a tray button to launch it at once.
+      wireHold(t, function () { return true; }, function () { launch(t); });
     });
 
     slotEls.forEach(function (el, i) {
@@ -267,6 +449,11 @@
       });
     });
 
+    // Hold a filled hotkey to launch its widget on a touch screen.
+    slotEls.forEach(function (el, i) {
+      wireHold(el, function () { return !!slots[i]; }, function () { hit(i); });
+    });
+
     // Number keys 1 to 4 run the shortcut in that place. Skip typing and browser keys.
     document.addEventListener("keydown", function (ev) {
       if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat) return;
@@ -288,10 +475,10 @@
         el.setAttribute("draggable", key ? "true" : "false");
         el.querySelector("[data-slot-label]").textContent = key ? label(key) : "—";
         el.setAttribute("aria-label", key
-          ? "Hotkey " + (i + 1) + ", " + label(key) + ". Press " + (i + 1) + " to run it, click to remove."
+          ? "Hotkey " + (i + 1) + ", " + label(key) + ". Press " + (i + 1) + " or hold to run it, click to remove."
           : "Hotkey " + (i + 1) + ", empty");
         el.setAttribute("title", key
-          ? "Hotkey " + (i + 1) + ": " + label(key) + ". Press " + (i + 1) + " to run it. Drag onto another hotkey to swap. Click to remove."
+          ? "Hotkey " + (i + 1) + ": " + label(key) + ". Press " + (i + 1) + " or hold to run it. Drag onto another hotkey to swap. Click to remove."
           : "Hotkey " + (i + 1) + ": empty. Add a tool on the Tool bar options page.");
       });
 
@@ -299,15 +486,19 @@
         var used = slots.indexOf(t.dataset.key) !== -1;
         t.hidden = used;
         t.setAttribute("aria-pressed", used ? "true" : "false");
+        if (!isCounty) {
+          t.title = label(t.dataset.key) + ": tap or click for options (Launch, fit to a hotkey), or hold to launch.";
+          return;
+        }
         if (t.dataset.tool === "1") {
-          t.title = t.dataset.label + ": click to open the tool.";
+          t.title = t.dataset.label + ": click to open the tool, or hold to launch.";
           return;
         }
         t.title = used
           ? (t.dataset.works === "1"
             ? "Open " + label(t.dataset.key) + "."
             : "Remove " + label(t.dataset.key) + " from the hotkeys.")
-          : label(t.dataset.key) + ": click to add to the hotkeys.";
+          : label(t.dataset.key) + ": click to add to the hotkeys, or hold to launch.";
       });
 
       if (isCounty) {
