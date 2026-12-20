@@ -276,15 +276,19 @@
         stage.classList.remove("is-zooming");
         applyView();
       }
-      dragState = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, vx: view[0], vy: view[1] };
+      dragState = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, vx: view[0], vy: view[1], captured: false };
       dragMoved = false;
-      if (svg.setPointerCapture) { try { svg.setPointerCapture(ev.pointerId); } catch (e) {} }
     });
     svg.addEventListener("pointermove", function (ev) {
       if (!dragState || ev.pointerId !== dragState.id) return;
       var dx = ev.clientX - dragState.x;
       var dy = ev.clientY - dragState.y;
       if (!dragMoved && Math.sqrt(dx * dx + dy * dy) < 4) return;
+      if (!dragMoved) {
+        // Capture only once a drag starts, so a plain click still reaches the node under the pointer.
+        dragState.captured = true;
+        if (svg.setPointerCapture) { try { svg.setPointerCapture(ev.pointerId); } catch (e) {} }
+      }
       dragMoved = true;
       stage.classList.add("is-dragging");
       var rect = svg.getBoundingClientRect();
@@ -296,6 +300,7 @@
     });
     function endDrag(ev) {
       if (!dragState || (ev && ev.pointerId !== undefined && ev.pointerId !== dragState.id)) return;
+      if (dragState.captured && svg.releasePointerCapture) { try { svg.releasePointerCapture(dragState.id); } catch (e) {} }
       dragState = null;
       stage.classList.remove("is-dragging");
       setTimeout(function () { dragMoved = false; }, 0);

@@ -138,9 +138,18 @@
     }
 
     // Run a widget: a page widget opens its page, a tool opens its panel.
+    // The Back Page icon leaves its mark in this tab first, so the gallery
+    // opens. No other link or console path sets the mark.
     function run(t) {
       if (!t) return false;
       if (t.dataset.href) {
+        if (t.dataset.key === "backpage") {
+          try {
+            sessionStorage.setItem("avbv.backpage.entry.v1", "1");
+          } catch (e) {
+            // Storage blocked: the Back Page stays sealed.
+          }
+        }
         go(t.dataset.href);
         return true;
       }

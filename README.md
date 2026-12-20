@@ -154,6 +154,26 @@ website and the newsletter. That is the project name, not the game name.
 - Warez library packages are data only in this preview. No download page exists yet,
   and no file is sent. Change `assets/warez-data.js`, `assets/warez-dos.js`,
   `assets/warez.js`, the `warez.html` build note and the editor/wizard entry together.
+- The Back Page is the hidden game progress gallery at `backpage.html` (noindex, nofollow,
+  not in the menu, the console or any page). It opens only from the Back Page widget on
+  the Layr tool bar: a Website and crossbones icon (a globe over crossed bones) in
+  `LAYR_WIDGETS` in `assets/widgets.js`.
+  When the icon runs, `assets/layr.js` sets the tab mark `avbv.backpage.entry.v1` in
+  `sessionStorage` and then opens the page; without the mark the gallery stays sealed
+  and shows the no-entry notice. The gallery is a swipe carousel with one slide per
+  crater city from `assets/backpage-data.js` (`window.AVBV_BACKPAGE`): West Crater,
+  East Crater and Crater Bay. Each slide has a shot, the canon lines from the hub
+  entries in `assets/sat-data.js`, and the latest Unity build line. The placeholder
+  shots are Unity build shots in `assets/img/backpage/` (`west-crater.jpg`,
+  `east-crater.jpg`, `crater-bay.jpg`). Upload shot (or drop an image on the frame)
+  reads a PNG or JPG in the browser, fits it to 1280 px, turns it into a JPEG and
+  keeps it per city under `localStorage` key `avbv.backpage.v1`. Nothing is sent to a
+  server; a shot stays on the device where it was uploaded. Use placeholder brings
+  the build shot back. The haunted look (red CRT palette, title split, glitch bursts,
+  flicker, the Archon OS fault console) lives only in `assets/backpage.css` and
+  `assets/backpage.js`, scoped to `body.page--backpage`, and stops in still mode.
+  Change the data file, the placeholder shots, the `backpage.html` build note and the
+  editor/wizard entry together.
 
 ## Editor/wizard list
 
@@ -167,6 +187,12 @@ and tools exist:
 - Warez library: all 20 packages in `assets/warez-data.js`. Each package has an
   empty `download` field and a `hook` (`warez/download/<id>`). Set `download` to the
   secret in-game download page and add the package id to the software crafting list.
+- The Back Page shots: `assets/img/backpage/` holds placeholder Unity build shots for
+  West Crater, East Crater and Crater Bay. Replace a shot with a fresh build shot when
+  the cities change, or let the Curator upload a new shot on `backpage.html` (kept in
+  the browser only). Keep the canon lines in `assets/backpage-data.js` in step with
+  the hub entries in `assets/sat-data.js` and the build line in step with the smoke
+  test report.
 - Door calibration line: the Layr door value
   `Zhofrph - Hqf/Ghf Fdoleudwlrq Whvwhg & Zrunlqj` decodes at shift 3 to
   `Welcome - Enc/Dec Calibration Tested & Working`. Use it to test the Encoder and

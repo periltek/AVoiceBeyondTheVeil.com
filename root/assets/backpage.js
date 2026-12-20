@@ -1,0 +1,524 @@
+// The Back Page: the city progress gallery for the game.
+// Reads window.AVBV_BACKPAGE from assets/backpage-data.js. Each crater city
+// has one slide: a placeholder shot from the Unity build, the canon notes,
+// and an Upload shot button. An uploaded shot is fitted to 1280 px, turned
+// into a JPEG in the browser and kept under localStorage "avbv.backpage.v1".
+// Nothing is sent anywhere.
+// Entry: the page opens only from the crossbones icon on the Layr tool bar,
+// which sets sessionStorage "avbv.backpage.entry.v1" before it navigates.
+// The haunted effects (red glitch bursts, flicker, Archon OS fault console)
+// live on this page only and stop when the site is in still mode.
+
+(function () {
+  var DATA = window.AVBV_BACKPAGE;
+  if (!DATA) return;
+
+  var KEY = DATA.storageKey || "avbv.backpage.v1";
+  var ENTRY_KEY = DATA.entryKey || "avbv.backpage.entry.v1";
+  var cities = DATA.cities || [];
+
+  var gallery = document.querySelector("[data-bp-gallery]");
+  var locked = document.querySelector("[data-bp-locked]");
+  var consoleOut = document.querySelector("[data-bp-console]");
+
+  function still() {
+    if (document.documentElement.classList.contains("no-fx")) return true;
+    try {
+      return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function entered() {
+    try {
+      return sessionStorage.getItem(ENTRY_KEY) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // ------------------------------------------------------ Archon OS faults
+  // Decorative red console. The lines are part of the fiction and touch no
+  // real machine.
+  var FAULTS = [
+    { t: "ARCHON OS 4.1 // BACKPAGE.DRV // DEVICE 13 NOT READY", c: "is-dim" },
+    { t: "ERR 0x0B  PAGE 13 IS NOT IN THE RECORD", c: "is-err" },
+    { t: "WARN      GALLERY LOCK IS A FORMALITY", c: "" },
+    { t: "ERR 0x3F  SEAL 03 WAS OPENED FROM THE WRONG SIDE", c: "is-err" },
+    { t: "ARCHON OS // PID 0x1A1A IS READING THIS SCREEN", c: "" },
+    { t: "ERR 0x66  MEMORY AT 0x00C0FFEE IS NOT EMPTY", c: "is-err" },
+    { t: "ERR 0x7E  CITY DRIVER RETURNED A SHOT WITH EYES", c: "is-err" },
+    { t: "ARCHON OS // MOUNTING //backpage ... ALREADY MOUNTED", c: "is-dim" },
+    { t: "ERR 0xD4  DO NOT TURN TO PAGE 13", c: "is-err" },
+    { t: "ARCHON OS // CHECKSUM FAILED: THE PICTURE MOVED", c: "" },
+    { t: "ERR 0x00  NO FAULT FOUND. THAT IS THE FAULT.", c: "is-err" },
+    { t: "ARCHON OS // STILL HERE. STILL HERE. STILL HERE.", c: "is-dim" },
+    { t: "FATAL     THE BACK PAGE IS LOOKING BACK", c: "is-err" },
+  ];
+  var printed = [];
+  var faultAt = 0;
+  var faultTimer = 0;
+
+  function printLine(text, cls) {
+    if (!consoleOut) return;
+    for (var i = 0; i < printed.length; i++) printed[i].classList.remove("is-live");
+    var span = document.createElement("span");
+    span.className = "bp-line is-live" + (cls ? " " + cls : "");
+    span.textContent = text;
+    consoleOut.appendChild(span);
+    printed.push(span);
+    while (printed.length > 16) {
+      var old = printed.shift();
+      if (old.parentNode) old.parentNode.removeChild(old);
+    }
+    consoleOut.scrollTop = consoleOut.scrollHeight;
+  }
+
+  var burstTimer = 0;
+  function burst(strength) {
+    if (still() || !document.body) return;
+    clearTimeout(burstTimer);
+    document.body.classList.remove("is-glitch", "is-tear");
+    void document.body.offsetWidth;
+    document.body.classList.add("is-glitch");
+    if (strength > 1) document.body.classList.add("is-tear");
+    burstTimer = setTimeout(function () {
+      document.body.classList.remove("is-glitch", "is-tear");
+    }, strength > 1 ? 360 : 210);
+  }
+
+  function nextFault(delay) {
+    clearTimeout(faultTimer);
+    faultTimer = setTimeout(function () {
+      if (!still()) {
+        var fault = FAULTS[faultAt % FAULTS.length];
+        faultAt += 1;
+        printLine(fault.t, fault.c);
+        if (fault.c === "is-err") burst(2);
+        else if (faultAt % 2 === 0) burst(1);
+      }
+      nextFault(1900 + Math.random() * 3200);
+    }, delay);
+  }
+
+  function startConsole() {
+    if (!consoleOut) return;
+    var head = still() ? 4 : 2;
+    for (var i = 0; i < head; i++) {
+      printLine(FAULTS[i].t, FAULTS[i].c);
+      faultAt = i + 1;
+    }
+    if (still()) return;
+    nextFault(1600);
+  }
+
+  // -------------------------------------------------------------- entry gate
+  var open = entered();
+  if (gallery && locked) {
+    gallery.hidden = !open;
+    locked.hidden = open;
+  }
+  startConsole();
+  if (!open) {
+    printLine("ERR 0x99  ENTRY MARK NOT FOUND // OPEN FROM THE LAYR TOOL BAR", "is-err");
+    return;
+  }
+
+  // ------------------------------------------------------------ shot storage
+  function loadSaved() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return {};
+      var obj = JSON.parse(raw);
+      return obj && typeof obj === "object" ? obj : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveSaved(map) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(map));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Fit the shot to 1280 px wide and turn it into a JPEG in the browser.
+  function compress(file, done) {
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var maxW = 1280;
+        var w = img.naturalWidth || img.width || 1280;
+        var h = img.naturalHeight || img.height || 720;
+        if (w > maxW) {
+          h = Math.max(1, Math.round(h * maxW / w));
+          w = maxW;
+        }
+        var canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        var g = canvas.getContext("2d");
+        if (!g) {
+          done(null);
+          return;
+        }
+        g.fillStyle = "#050505";
+        g.fillRect(0, 0, w, h);
+        g.drawImage(img, 0, 0, w, h);
+        var out = null;
+        try {
+          out = canvas.toDataURL("image/jpeg", 0.82);
+        } catch (err) {
+          out = null;
+        }
+        done(out);
+      };
+      img.onerror = function () {
+        done(null);
+      };
+      img.src = ev.target.result;
+    };
+    reader.onerror = function () {
+      done(null);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ------------------------------------------------------------- the gallery
+  if (!gallery || !cities.length) return;
+
+  var stage = gallery.querySelector("[data-bp-stage]");
+  var track = gallery.querySelector("[data-bp-track]");
+  var prevBtn = gallery.querySelector("[data-bp-prev]");
+  var nextBtn = gallery.querySelector("[data-bp-next]");
+  var dotsEl = gallery.querySelector("[data-bp-dots]");
+  var countEl = gallery.querySelector("[data-bp-count]");
+  if (!stage || !track) return;
+
+  var N = cities.length;
+  var saved = loadSaved();
+  var views = [];
+  var dots = [];
+  var at = 0;
+
+  function pad2(n) {
+    return (n < 10 ? "0" : "") + n;
+  }
+
+  function buildSlide(city, i) {
+    var slide = document.createElement("article");
+    slide.className = "bp-slide";
+    slide.id = "bp-slide-" + i;
+    slide.setAttribute("role", "tabpanel");
+    slide.setAttribute("aria-roledescription", "slide");
+    slide.setAttribute("aria-label", (i + 1) + " of " + N + ": " + city.name);
+    slide.setAttribute("aria-labelledby", "bp-tab-" + i);
+
+    var shot = document.createElement("figure");
+    shot.className = "bp-shot";
+
+    var frame = document.createElement("div");
+    frame.className = "bp-shot__frame";
+
+    var img = document.createElement("img");
+    img.className = "bp-shot__img";
+    img.draggable = false;
+    img.decoding = "async";
+
+    var noise = document.createElement("span");
+    noise.className = "bp-shot__noise";
+    noise.setAttribute("aria-hidden", "true");
+
+    var badge = document.createElement("span");
+    badge.className = "bp-shot__badge";
+
+    frame.appendChild(img);
+    frame.appendChild(noise);
+    frame.appendChild(badge);
+
+    var cap = document.createElement("figcaption");
+    cap.className = "bp-shot__cap";
+
+    shot.appendChild(frame);
+    shot.appendChild(cap);
+
+    var info = document.createElement("div");
+    info.className = "bp-info";
+
+    var tag = document.createElement("p");
+    tag.className = "bp-info__tag";
+    tag.textContent = city.sub || "";
+
+    var name = document.createElement("h2");
+    name.className = "bp-info__name";
+    name.textContent = city.name;
+
+    var line = document.createElement("p");
+    line.className = "bp-info__line";
+    line.textContent = city.tagline || "";
+
+    var kv = document.createElement("dl");
+    kv.className = "bp-kv";
+    var rows = city.canon || [];
+    for (var r = 0; r < rows.length; r++) {
+      var dt = document.createElement("dt");
+      dt.textContent = rows[r][0];
+      var dd = document.createElement("dd");
+      dd.textContent = rows[r][1];
+      kv.appendChild(dt);
+      kv.appendChild(dd);
+    }
+
+    var build = document.createElement("p");
+    build.className = "bp-info__build";
+    build.textContent = city.build || "";
+
+    var actions = document.createElement("div");
+    actions.className = "bp-actions";
+
+    var upload = document.createElement("button");
+    upload.className = "bp-btn bp-btn--upload";
+    upload.type = "button";
+    upload.textContent = "Upload shot";
+    upload.title = "Pick a PNG or JPG shot of " + city.name + " from the Unity build.";
+
+    var reset = document.createElement("button");
+    reset.className = "bp-btn bp-btn--reset";
+    reset.type = "button";
+    reset.textContent = "Use placeholder";
+    reset.hidden = true;
+
+    var file = document.createElement("input");
+    file.className = "bp-file";
+    file.type = "file";
+    file.accept = "image/*";
+    file.hidden = true;
+    file.setAttribute("aria-hidden", "true");
+    file.tabIndex = -1;
+
+    var status = document.createElement("p");
+    status.className = "bp-status";
+    status.setAttribute("role", "status");
+
+    actions.appendChild(upload);
+    actions.appendChild(reset);
+    actions.appendChild(file);
+
+    info.appendChild(tag);
+    info.appendChild(name);
+    info.appendChild(line);
+    info.appendChild(kv);
+    info.appendChild(build);
+    info.appendChild(actions);
+    info.appendChild(status);
+
+    slide.appendChild(shot);
+    slide.appendChild(info);
+    track.appendChild(slide);
+
+    var view = {
+      city: city,
+      img: img,
+      frame: frame,
+      badge: badge,
+      cap: cap,
+      reset: reset,
+      status: status,
+      file: file,
+    };
+    views.push(view);
+
+    var hasSaved = typeof saved[city.id] === "string" && saved[city.id].length > 0;
+    showShot(view, hasSaved ? saved[city.id] : city.image, hasSaved);
+
+    upload.addEventListener("click", function () {
+      file.click();
+    });
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0];
+      file.value = "";
+      if (f) acceptFile(view, f);
+    });
+    reset.addEventListener("click", function () {
+      var map = loadSaved();
+      delete map[city.id];
+      saveSaved(map);
+      showShot(view, city.image, false);
+      setStatus(view, "Placeholder shot restored.", false);
+      printLine("ARCHON OS // CITY DRIVER DROPPED THE SHOT: " + city.name.toUpperCase(), "is-dim");
+      burst(1);
+    });
+
+    frame.addEventListener("dragover", function (ev) {
+      ev.preventDefault();
+      frame.classList.add("is-drop");
+    });
+    frame.addEventListener("dragleave", function () {
+      frame.classList.remove("is-drop");
+    });
+    frame.addEventListener("drop", function (ev) {
+      ev.preventDefault();
+      frame.classList.remove("is-drop");
+      var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+      if (f) acceptFile(view, f);
+    });
+  }
+
+  function showShot(view, src, uploaded) {
+    view.img.src = src;
+    view.img.alt = view.city.name + (uploaded ? ": uploaded game shot" : ": game build shot");
+    view.badge.textContent = uploaded ? "Uploaded shot" : "Placeholder · build shot";
+    view.cap.textContent = uploaded ? "Your shot · kept in this browser only" : (view.city.source || "");
+    view.reset.hidden = !uploaded;
+  }
+
+  function setStatus(view, text, bad) {
+    view.status.textContent = text || "";
+    if (bad) view.status.classList.add("is-bad");
+    else view.status.classList.remove("is-bad");
+  }
+
+  function acceptFile(view, file) {
+    if (!file) return;
+    if (file.type && file.type.indexOf("image/") !== 0) {
+      setStatus(view, "That file is not an image. Pick a PNG or JPG shot from Unity.", true);
+      return;
+    }
+    setStatus(view, "Reading shot ...", false);
+    compress(file, function (dataUrl) {
+      if (!dataUrl) {
+        setStatus(view, "That shot could not be read. Try a PNG or JPG file.", true);
+        return;
+      }
+      var map = loadSaved();
+      map[view.city.id] = dataUrl;
+      if (!saveSaved(map)) {
+        setStatus(view, "This browser has no room to keep the shot. The storage is full or blocked.", true);
+        return;
+      }
+      showShot(view, dataUrl, true);
+      setStatus(view, "Shot saved in this browser. It stays on this device.", false);
+      printLine("ARCHON OS // CITY DRIVER ACCEPTED A NEW SHOT: " + view.city.name.toUpperCase(), "is-err");
+      burst(1);
+    });
+  }
+
+  function buildDots() {
+    if (!dotsEl) return;
+    for (var i = 0; i < N; i++) {
+      (function (idx) {
+        var b = document.createElement("button");
+        b.className = "bp-dot";
+        b.type = "button";
+        b.id = "bp-tab-" + idx;
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-controls", "bp-slide-" + idx);
+        b.setAttribute("aria-selected", "false");
+        b.setAttribute("aria-label", "City record " + (idx + 1) + ": " + cities[idx].name);
+        b.title = cities[idx].name;
+        b.textContent = pad2(idx + 1);
+        b.addEventListener("click", function () {
+          go(idx);
+        });
+        dotsEl.appendChild(b);
+        dots.push(b);
+      })(i);
+    }
+  }
+
+  function place(i, drag) {
+    track.style.transform = "translate3d(calc(" + (-i * 100) + "% + " + Math.round(drag || 0) + "px), 0, 0)";
+  }
+
+  function go(i, quiet) {
+    at = ((i % N) + N) % N;
+    place(at, 0);
+    for (var k = 0; k < dots.length; k++) {
+      dots[k].setAttribute("aria-selected", k === at ? "true" : "false");
+    }
+    if (countEl) countEl.textContent = pad2(at + 1) + " / " + pad2(N);
+    if (!quiet) burst(1);
+  }
+
+  for (var i = 0; i < N; i++) buildSlide(cities[i], i);
+  buildDots();
+  go(0, true);
+
+  if (prevBtn) prevBtn.addEventListener("click", function () { go(at - 1); });
+  if (nextBtn) nextBtn.addEventListener("click", function () { go(at + 1); });
+
+  // Swipe and drag. touch-action: pan-y on the stage keeps vertical page
+  // scrolling, so horizontal moves come here.
+  var dragging = false;
+  var activeId = null;
+  var startX = 0;
+  var dragPx = 0;
+
+  stage.addEventListener("dragstart", function (ev) {
+    ev.preventDefault();
+  });
+
+  stage.addEventListener("pointerdown", function (ev) {
+    if (ev.button && ev.button !== 0) return;
+    var t = ev.target;
+    if (t && t.closest && t.closest("button, a, input, label, select, textarea")) return;
+    dragging = true;
+    activeId = ev.pointerId;
+    startX = ev.clientX;
+    dragPx = 0;
+    stage.classList.add("is-dragging");
+    try {
+      stage.setPointerCapture(ev.pointerId);
+    } catch (e) {
+      // Pointer capture not available: move and up events still arrive on the stage.
+    }
+  });
+
+  stage.addEventListener("pointermove", function (ev) {
+    if (!dragging || ev.pointerId !== activeId) return;
+    dragPx = ev.clientX - startX;
+    place(at, dragPx);
+  });
+
+  function endDrag(ev) {
+    if (!dragging || ev.pointerId !== activeId) return;
+    dragging = false;
+    activeId = null;
+    stage.classList.remove("is-dragging");
+    try {
+      stage.releasePointerCapture(ev.pointerId);
+    } catch (e) {
+      // Already released.
+    }
+    var w = stage.clientWidth || 1;
+    var limit = Math.min(120, w * 0.14);
+    var moved = dragPx;
+    dragPx = 0;
+    if (moved <= -limit) go(at + 1);
+    else if (moved >= limit) go(at - 1);
+    else place(at, 0);
+  }
+
+  stage.addEventListener("pointerup", endDrag);
+  stage.addEventListener("pointercancel", endDrag);
+
+  gallery.addEventListener("keydown", function (ev) {
+    var t = ev.target;
+    if (t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName || ""))) return;
+    if (ev.key === "ArrowLeft") {
+      ev.preventDefault();
+      go(at - 1);
+    } else if (ev.key === "ArrowRight") {
+      ev.preventDefault();
+      go(at + 1);
+    }
+  });
+
+  // The first page look: a glitch when the record opens.
+  if (!still()) setTimeout(function () { burst(2); }, 900);
+})();

@@ -88,6 +88,15 @@
       img: "./assets/img/radio-frame.png",
     },
     {
+      // The Back Page: the hidden city progress gallery. The Website and
+      // crossbones icon (a globe over crossed bones) is the only way in.
+      // assets/layr.js sets the tab mark before it opens the page; without the
+      // mark the gallery stays sealed.
+      id: "backpage", name: "Back Page", state: "works now", href: "./backpage.html",
+      what: "Opens The Back Page: the hidden city progress gallery. Swipe each crater city, read its canon notes and upload a new shot from Unity.",
+      icon: '<circle cx="12" cy="8" r="4.9"/><path d="M7.1 8h9.8 M12 3.1c1.8 2.1 1.8 7.7 0 9.8 M12 3.1c-1.8 2.1-1.8 7.7 0 9.8"/><path d="M4.4 14.6l15.2 5.4 M19.6 14.6L4.4 20"/><circle cx="4.2" cy="14.4" r="1.2"/><circle cx="19.8" cy="14.4" r="1.2"/><circle cx="4.2" cy="20.2" r="1.2"/><circle cx="19.8" cy="20.2" r="1.2"/>',
+    },
+    {
       id: "tuner", name: "Tuner", state: "at launch",
       what: "Reads a carrier on line 04. Finds a signal under the noise.",
       icon: '<circle cx="12" cy="12" r="8"/><path d="M12 12l4-4"/><circle cx="12" cy="12" r="1.6"/>',
