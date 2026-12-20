@@ -4,8 +4,10 @@
 // canon data the Satellite tool uses. The three crater cities draw on the
 // crater map (localHub.image and localHub.imageBox); the other hubs
 // draw on their crop of the world map (localHub.region). Prev hub and Next
-// hub move along the list. When a node is picked, the view pulls back from a
-// square crop around that node to the full hub view. Nothing is sent.
+// hub move along the list. Drag on the map to pan the view; the view can reach
+// the whole image, so the land around a hub or crater city is visible. When a
+// node is picked, the view pulls back from a square crop around that node to
+// the current hub view. Nothing is sent.
 
 (function () {
   var panel = document.querySelector('[data-panel="nnv"]');
@@ -56,6 +58,11 @@
   var nodeEls = {};
   var linkEls = {};
   var zoomFrame = 0;
+  var view = null;
+  var viewPad = 1.18;
+  var stageAspect = 100 / 68;
+  var dragState = null;
+  var dragMoved = false;
 
   function svgEl(name, attrs) {
     var el = document.createElementNS(NS, name);
@@ -100,6 +107,21 @@
     imgW = hasImg ? CR_W : MAP_W;
     imgH = hasImg ? CR_H : MAP_H;
 
+    // Initial view: the hub crop plus a margin, fitted to the stage aspect so labels near
+    // the crop edge are not cut. A drag can pan this view across the whole image.
+    var vw = Math.min(imgW, region[2] * viewPad);
+    var vh = Math.min(imgH, region[3] * viewPad);
+    if (vw / vh < stageAspect) vw = Math.min(imgW, vh * stageAspect);
+    if (vw / vh > stageAspect) vh = Math.min(imgH, vw / stageAspect);
+    if (vw / vh > stageAspect) vw = vh * stageAspect;
+    var vcx = region[0] + region[2] * 0.5;
+    var vcy = region[1] + region[3] * 0.5;
+    view = [
+      Math.max(0, Math.min(vcx - vw * 0.5, imgW - vw)),
+      Math.max(0, Math.min(vcy - vh * 0.5, imgH - vh)),
+      vw, vh,
+    ];
+
     byId = {};
     nodes = [];
     lh.nodes.forEach(function (raw) {
@@ -119,7 +141,7 @@
     linkEls = {};
 
     svg = svgEl("svg", {
-      viewBox: viewText(region),
+      viewBox: viewText(view),
       preserveAspectRatio: "xMidYMid slice",
       class: "nnv__svg",
       role: "group",
@@ -164,8 +186,8 @@
     var midX = region[0] + region[2] * 0.5;
     var midY = region[1] + region[3] * 0.5;
     var labelGap = nodeR * 1.55;
-    var minLabelY = region[1] + fontSize + 0.8;
-    var maxLabelY = region[1] + region[3] - 1.2;
+    var minLabelY = view[1] + fontSize + 0.8;
+    var maxLabelY = view[1] + view[3] - 1.2;
     nodes.forEach(function (n) {
       var g = svgEl("g", {
         class: "nnv-node",
@@ -186,8 +208,8 @@
       var ty = n.my + (uy > 0 ? labelGap + fontSize * 0.72 : -labelGap + fontSize * 0.08);
       if (ty > maxLabelY) ty = n.my - labelGap + fontSize * 0.08;
       if (ty < minLabelY) ty = n.my + labelGap + fontSize * 0.72;
-      if (tx < region[0] + 1.5) { tx = n.mx + 1.5; anchor = "start"; }
-      if (tx > region[0] + region[2] - 1.5) { tx = n.mx - 1.5; anchor = "end"; }
+      if (tx < view[0] + 1.5) { tx = view[0] + 1.5; anchor = "start"; }
+      if (tx > view[0] + view[2] - 1.5) { tx = view[0] + view[2] - 1.5; anchor = "end"; }
       var label = svgEl("text", {
         x: tx.toFixed(2), y: ty.toFixed(2), "text-anchor": anchor, "font-size": fontSize.toFixed(2),
       });
@@ -209,6 +231,7 @@
     stage.appendChild(svg);
     mapEl.textContent = "";
     mapEl.appendChild(stage);
+    attachDrag();
 
     selected = lh.start && byId[lh.start] ? lh.start : nodes[0].id;
 
@@ -231,10 +254,65 @@
   if (prevBtn) prevBtn.addEventListener("click", function () { cycle(-1); });
   if (nextBtn) nextBtn.addEventListener("click", function () { cycle(1); });
 
+  // --------------------------------------------------------------- drag pan
+  function applyView() {
+    if (svg && view) svg.setAttribute("viewBox", viewText(view));
+  }
+
+  function clampView() {
+    if (!view) return;
+    view[0] = Math.max(0, Math.min(view[0], imgW - view[2]));
+    view[1] = Math.max(0, Math.min(view[1], imgH - view[3]));
+  }
+
+  function attachDrag() {
+    if (!svg || !stage) return;
+    svg.style.touchAction = "none";
+    svg.addEventListener("pointerdown", function (ev) {
+      if (ev.button !== undefined && ev.button !== 0) return;
+      if (zoomFrame) {
+        cancelAnimationFrame(zoomFrame);
+        zoomFrame = 0;
+        stage.classList.remove("is-zooming");
+        applyView();
+      }
+      dragState = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, vx: view[0], vy: view[1] };
+      dragMoved = false;
+      if (svg.setPointerCapture) { try { svg.setPointerCapture(ev.pointerId); } catch (e) {} }
+    });
+    svg.addEventListener("pointermove", function (ev) {
+      if (!dragState || ev.pointerId !== dragState.id) return;
+      var dx = ev.clientX - dragState.x;
+      var dy = ev.clientY - dragState.y;
+      if (!dragMoved && Math.sqrt(dx * dx + dy * dy) < 4) return;
+      dragMoved = true;
+      stage.classList.add("is-dragging");
+      var rect = svg.getBoundingClientRect();
+      var scale = Math.max(rect.width / view[2], rect.height / view[3]) || 1;
+      view[0] = dragState.vx - dx / scale;
+      view[1] = dragState.vy - dy / scale;
+      clampView();
+      applyView();
+    });
+    function endDrag(ev) {
+      if (!dragState || (ev && ev.pointerId !== undefined && ev.pointerId !== dragState.id)) return;
+      dragState = null;
+      stage.classList.remove("is-dragging");
+      setTimeout(function () { dragMoved = false; }, 0);
+    }
+    svg.addEventListener("pointerup", endDrag);
+    svg.addEventListener("pointercancel", endDrag);
+    svg.addEventListener("click", function (ev) {
+      if (!dragMoved) return;
+      ev.stopPropagation();
+      ev.preventDefault();
+    }, true);
+  }
+
   // ------------------------------------------------------------ satellite zoom
   function zoomTo(n) {
     if (still || !window.requestAnimationFrame) {
-      svg.setAttribute("viewBox", viewText(region));
+      applyView();
       return;
     }
     if (zoomFrame) cancelAnimationFrame(zoomFrame);
@@ -252,13 +330,13 @@
       if (!start) start = now;
       var p = Math.min(1, (now - start) / dur);
       var e = 1 - Math.pow(1 - p, 3);
-      var vb = from.map(function (v, i) { return v + (region[i] - v) * e; });
+      var vb = from.map(function (v, i) { return v + (view[i] - v) * e; });
       svg.setAttribute("viewBox", viewText(vb));
       if (p < 1) {
         zoomFrame = requestAnimationFrame(step);
       } else {
         zoomFrame = 0;
-        svg.setAttribute("viewBox", viewText(region));
+        applyView();
         stage.classList.remove("is-zooming");
       }
     }

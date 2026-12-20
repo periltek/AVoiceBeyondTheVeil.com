@@ -1069,7 +1069,8 @@ button.ntool .ntool__name::after, a.ntool .ntool__name::after {
 .nnv__hub { flex: 1; min-width: 0; font: 700 11px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }
 .nnv { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .nnv__map { border: 1px solid var(--rule); background: #040a06; padding: 6px; }
-.nnv__stage { position: relative; overflow: hidden; aspect-ratio: 100 / 68; border: 1px solid var(--rule-soft); background: #040a06; }
+.nnv__stage { position: relative; overflow: hidden; aspect-ratio: 100 / 68; border: 1px solid var(--rule-soft); background: #040a06; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.nnv__stage.is-dragging { cursor: grabbing; }
 .nnv__stage::after {
   content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
   background: radial-gradient(70% 60% at 50% 45%, transparent 40%, rgba(2,8,4,.55) 100%);

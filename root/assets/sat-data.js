@@ -54,9 +54,9 @@ window.SAT = {
       { from: "eastcrater", to: "westcrater", fromGate: 225, toGate: 45, bend: -20, label: "I-2 · East Crater ↔ West Crater" },
     ],
     cities: [
-      { id: "westcrater", hubId: "westcrater", hubName: "West Crater Civic Hub", name: "West Crater", role: "The West Crater Complex · industrial · start of the main game", tagline: "Industry · Manufacturing · Freight", ring: [361, 330, 170, 164], box: [106.85, 102.04, 508.3, 455.92], grid: { rect: [265.23, 244.72, 456.77, 415.28], cols: [[265.23,265.23],[279.97,279.97],[294.7,294.7],[309.43,309.43],[324.17,324.17],[338.9,338.9],[353.63,353.63],[368.37,368.37],[383.1,383.1],[397.83,397.83],[412.57,412.57],[427.3,427.3],[442.03,442.03],[456.77,456.77]], rows: [[244.72,244.72],[257.84,257.84],[270.96,270.96],[284.08,284.08],[297.2,297.2],[310.32,310.32],[323.44,323.44],[336.56,336.56],[349.68,349.68],[362.8,362.8],[375.92,375.92],[389.04,389.04],[402.16,402.16],[415.28,415.28]] }, crook: 0, stats: "7 × 13 streets · 156 blocks · 182 intersections" },
-      { id: "eastcrater", hubId: "eastcrater", hubName: "East Crater Civic Hub", name: "East Crater", role: "East Crater Complex · business · gateway to The Ivory Temple", tagline: "Business · Finance · Commerce", ring: [957, 192, 119, 115], box: [779.1, 32.15, 355.81, 319.7], grid: { rect: [889.96, 132.2, 1024.04, 251.8], cols: [[889.96,889.96],[900.28,900.28],[910.59,910.59],[920.9,920.9],[931.22,931.22],[941.53,941.53],[951.84,951.84],[962.16,962.16],[972.47,972.47],[982.78,982.78],[993.1,993.1],[1003.41,1003.41],[1013.72,1013.72],[1024.04,1024.04]], rows: [[132.2,132.2],[141.4,141.4],[150.6,150.6],[159.8,159.8],[169,169],[178.2,178.2],[187.4,187.4],[196.6,196.6],[205.8,205.8],[215,215],[224.2,224.2],[233.4,233.4],[242.6,242.6],[251.8,251.8]] }, crook: 0, stats: "7 × 13 streets · 156 blocks · 182 intersections" },
-      { id: "craterbay", hubId: "craterbay", hubName: "Crater Bay", name: "Crater Bay", role: "Crater Bay · central lagoon city · government and elite downtown", tagline: "Government · Elite downtown · Lagoon", ring: [822, 493, 106, 109], box: [663.53, 341.49, 316.94, 303.02], grid: { rect: [762.29, 436.32, 881.71, 549.68], cols: [[762.29,762.29],[771.47,771.47],[780.66,780.66],[789.85,789.85],[799.03,799.03],[808.22,808.22],[817.41,817.41],[826.59,826.59],[835.78,835.78],[844.97,844.97],[854.15,854.15],[863.34,863.34],[872.53,872.53],[881.71,881.71]], rows: [[436.32,436.32],[445.04,445.04],[453.76,453.76],[462.48,462.48],[471.2,471.2],[479.92,479.92],[488.64,488.64],[497.36,497.36],[506.08,506.08],[514.8,514.8],[523.52,523.52],[532.24,532.24],[540.96,540.96],[549.68,549.68]] }, crook: 550, stats: "7 × 13 streets · 156 blocks · 182 intersections" },
+      { id: "westcrater", hubId: "westcrater", hubName: "West Crater Civic Hub", name: "West Crater", role: "The West Crater Complex · industrial · start of the main game", tagline: "Industry · Manufacturing · Freight", ring: [312, 237, 128, 66], box: [40, 45, 530, 420], grid: { rect: [239.88, 202.68, 384.12, 271.32], cols: [[239.88,239.88],[250.98,250.98],[262.07,262.07],[273.17,273.17],[284.26,284.26],[295.36,295.36],[306.45,306.45],[317.55,317.55],[328.64,328.64],[339.74,339.74],[350.83,350.83],[361.93,361.93],[373.02,373.02],[384.12,384.12]], rows: [[202.68,202.68],[207.96,207.96],[213.24,213.24],[218.52,218.52],[223.8,223.8],[229.08,229.08],[234.36,234.36],[239.64,239.64],[244.92,244.92],[250.2,250.2],[255.48,255.48],[260.76,260.76],[266.04,266.04],[271.32,271.32]] }, crook: 0, stats: "7 × 13 streets · 156 blocks · 182 intersections" },
+      { id: "eastcrater", hubId: "eastcrater", hubName: "East Crater Civic Hub", name: "East Crater", role: "East Crater Complex · business · gateway to The Ivory Temple", tagline: "Business · Finance · Commerce", ring: [858, 122, 96, 42], box: [695, 15, 330, 235], grid: { rect: [803.91, 100.16, 912.09, 143.84], cols: [[803.91,803.91],[812.23,812.23],[820.56,820.56],[828.88,828.88],[837.2,837.2],[845.52,845.52],[853.84,853.84],[862.16,862.16],[870.48,870.48],[878.8,878.8],[887.12,887.12],[895.44,895.44],[903.77,903.77],[912.09,912.09]], rows: [[100.16,100.16],[103.52,103.52],[106.88,106.88],[110.24,110.24],[113.6,113.6],[116.96,116.96],[120.32,120.32],[123.68,123.68],[127.04,127.04],[130.4,130.4],[133.76,133.76],[137.12,137.12],[140.48,140.48],[143.84,143.84]] }, crook: 0, stats: "7 × 13 streets · 156 blocks · 182 intersections" },
+      { id: "craterbay", hubId: "craterbay", hubName: "Crater Bay", name: "Crater Bay", role: "Crater Bay · central lagoon city · government and elite downtown", tagline: "Government · Elite downtown · Lagoon", ring: [872, 440, 128, 95], box: [690, 285, 410, 380], grid: { rect: [799.88, 390.6, 944.12, 489.4], cols: [[799.88,799.88],[810.98,810.98],[822.07,822.07],[833.17,833.17],[844.26,844.26],[855.36,855.36],[866.45,866.45],[877.55,877.55],[888.64,888.64],[899.74,899.74],[910.83,910.83],[921.93,921.93],[933.02,933.02],[944.12,944.12]], rows: [[390.6,390.6],[398.2,398.2],[405.8,405.8],[413.4,413.4],[421,421],[428.6,428.6],[436.2,436.2],[443.8,443.8],[451.4,451.4],[459,459],[466.6,466.6],[474.2,474.2],[481.8,481.8],[489.4,489.4]] }, crook: 550, stats: "7 × 13 streets · 156 blocks · 182 intersections" },
     ],
   },
   // Continental road network layer, exported from the game level
@@ -1227,6 +1227,8 @@ window.SAT = {
       note: "Canon hub. The same SubLayr link powers the NNV node map on the Layr page and the node system in the game. The Layr and the Warez cache sit behind this hub. Its local hub is the full eight-network county map.",
       localHub: {
         label: "Kessler County Hub · local NNV network",
+          image: "./assets/img/hub-kessler.jpg",
+          imageBox: [116, 0, 1048, 674],
         region: [808, 390, 194, 131.9],
         start: "continuity",
         nodes: [
@@ -1272,6 +1274,8 @@ window.SAT = {
       note: "Still connected to SubLayr Networks, so it is canon. It sits on Exit 2 of Interstate 2, the Great Lakes-Crater Loop. Select it and open the local hub to see the Rockford civic network.",
       localHub: {
         label: "North Rockford Civic Hub · local NNV network",
+          image: "./assets/img/hub-northrockford.jpg",
+          imageBox: [116, 0, 1048, 674],
         region: [828, 338, 176, 117.3],
         start: "civic",
         nodes: [
@@ -1323,7 +1327,7 @@ window.SAT = {
         label: "West Crater · local NNV network",
         region: [810, 497, 176, 117.3],
         image: "./assets/img/crater-archipelago.jpg",
-        imageBox: [106.85, 102.04, 508.3, 455.92],
+        imageBox: [40, 45, 530, 420],
         start: "spirecore",
         nodes: [
           { id: "spirecore", name: "West Crater Works Control", short: "Works Control", x: 50.093, y: 33.718, kind: "The works authority of the West Crater Complex, at the centre of the crater floor.", job: "Runs the block grid, the ring gates, the corridor and the on-ramp permits for the industrial city.", holds: "Works files, ring gate logs, corridor schedules, on-ramp permits, power quotas.", wrong: "A corridor schedule lists an on-ramp that the ring gate log shows closed.", place: "West Crater · crater centre" },
@@ -1389,7 +1393,7 @@ window.SAT = {
         label: "East Crater · local NNV network",
         region: [918, 427, 176, 117.3],
         image: "./assets/img/crater-archipelago.jpg",
-        imageBox: [779.1, 32.15, 355.81, 319.7],
+        imageBox: [695, 15, 330, 235],
         start: "ridgecivic",
         nodes: [
           { id: "ridgecivic", name: "East Crater Exchange", short: "Exchange", x: 50.001, y: 36.276, kind: "The clearing core of East Crater, at the centre of the crater floor.", job: "Clears every trade between the crater firms and the gate tolls.", holds: "Trade files, clearing batches, toll receipts, seat licences.", wrong: "A clearing batch carries a seat licence for a firm that closed a year ago.", place: "East Crater · crater centre" },
@@ -1483,7 +1487,7 @@ window.SAT = {
         label: "Crater Bay · local NNV network",
         region: [902, 489, 176, 117.3],
         image: "./assets/img/crater-archipelago.jpg",
-        imageBox: [663.53, 341.49, 316.94, 303.02],
+        imageBox: [690, 285, 410, 380],
         start: "stonecivic",
         nodes: [
           { id: "stonecivic", name: "Crater Bay Administration", short: "Administration", x: 49.763, y: 34.27, kind: "The administration core of Crater Bay, at the centre of the crater floor.", job: "Runs the city grid, the ring gates, the crook switch and the ministry files.", holds: "Administration files, ring gate logs, crook states, ministry orders, permits.", wrong: "A ministry order is stamped on a day the administration was closed.", place: "Crater Bay · crater centre" },
@@ -1540,29 +1544,31 @@ window.SAT = {
       name: "Acid Flats Hub",
       short: "Acid Flats",
       x: 450, y: 292, width: 280,
-      place: "Acid Flats · Yellowstone volcanic region · Volcanic Remnants",
+      place: "Acid Flats · Yellowstone volcanic region · Prison colony & geothermal works",
       state: "connected",
       canon: true,
-      role: "Hub on the Inyo Loop (Interstate 3) in the old Yellowstone volcanic region. Local NNV micro hub.",
-      holds: "4 local networks · 5 stitches · acid pool monitors",
-      note: "After the desert claimed the Yellowstone region, the volcanic pools turned extremely acidic, partly from the volcano and mostly from the pollution. The hub monitors the pools and sits on Exit 4 of Interstate 3. The junction where the Inyo Loop meets Interstate 1 is east of the hub.",
+      role: "Hub on the Inyo Loop (Interstate 3) in the old Yellowstone volcanic region. Acid Flats is a prison colony: the inmates work the geothermal plant as their work release program. Local NNV micro hub.",
+      holds: "4 local networks · 5 stitches · acid pool monitors, prison roster and geothermal plant logs",
+      note: "After the desert claimed the Yellowstone region, the volcanic pools turned extremely acidic, partly from the volcano and mostly from the pollution. Acid Flats is a prison colony. Its inmates serve their work release programs as workers at the geothermal plant that taps the heat under the caldera. The hub monitors the pools and the plant, and sits on Exit 4 of Interstate 3. The junction where the Inyo Loop meets Interstate 1 is east of the hub.",
       localHub: {
         label: "Acid Flats Hub · local NNV network",
+          image: "./assets/img/hub-acidflats.jpg",
+          imageBox: [116, 0, 1048, 674],
         region: [362, 233, 176, 117.3],
         start: "acidstation",
         nodes: [
-          { id: "acidstation", name: "Acid Flats Station", short: "Station", x: 46, y: 34, kind: "Station on the Inyo Loop next to the I-1 junction east of the hub.", job: "Keeps the acid monitors and the road ledgers.", holds: "Junction logs, acid sensor reads, road ledgers.", wrong: "An acid sensor reports clean air while the next sensor reports a burn warning." },
-          { id: "poolwatch", name: "Acid Pool Watch", short: "Pool Watch", x: 24, y: 18, kind: "Monitoring post on the volcanic pools.", job: "Measures the acid in the pools left by the volcano and the pollution.", holds: "Pool readings, pH logs, sample labels.", wrong: "A pool sample is dated after the pool was sealed." },
-          { id: "caldera", name: "Caldera Rim Post", short: "Caldera Rim", x: 70, y: 14, kind: "Lookout on the old Yellowstone rim.", job: "Watches the vents and the geyser fields.", holds: "Vent logs, steam notes, rim photos.", wrong: "A vent log names a vent that was filled in before the Rods fell." },
+          { id: "acidstation", name: "Acid Flats Station", short: "Station", x: 46, y: 34, kind: "Station on the Inyo Loop next to the I-1 junction east of the hub. It is the gate office of the prison colony.", job: "Keeps the acid monitors, the prison roster and the road ledgers.", holds: "Junction logs, acid sensor reads, road ledgers, prison roster.", wrong: "An acid sensor reports clean air while the next sensor reports a burn warning." },
+          { id: "poolwatch", name: "Acid Pool Watch", short: "Pool Watch", x: 24, y: 18, kind: "Monitoring post on the volcanic pools, run by the colony.", job: "Measures the acid in the pools left by the volcano and the pollution.", holds: "Pool readings, pH logs, sample labels.", wrong: "A pool sample is dated after the pool was sealed." },
+          { id: "caldera", name: "Caldera Rim Post", short: "Caldera Rim", x: 70, y: 14, kind: "Lookout on the old Yellowstone rim above the prison colony.", job: "Watches the vents and the geyser fields that feed the geothermal plant.", holds: "Vent logs, steam notes, rim photos.", wrong: "A vent log names a vent that was filled in before the Rods fell." },
           { id: "garage", name: "Acid Flats Garage", short: "Garage", x: 32, y: 54, kind: "The only repair bay between the loops.", job: "Patches cars that come through the acid dust.", holds: "Repair tickets, part stock, tow notes.", wrong: "A repair ticket is open for a car that is still listed as abandoned in Inyo." },
-          { id: "geyser", name: "Geyser Field Relay", short: "Geyser Relay", x: 78, y: 46, kind: "Relay at the edge of the geyser field.", job: "Keeps the station line alive through the steam.", holds: "Relay status, line noise logs.", wrong: "The relay logs a steady line through a week the station was dark." },
+          { id: "geyser", name: "Geothermal Plant Relay", short: "Plant Relay", x: 78, y: 46, kind: "Relay at the geothermal plant, which is worked by the prison colony under its work release programs.", job: "Keeps the plant line and the station line alive through the steam.", holds: "Relay status, line noise logs, work release shift sheets.", wrong: "The relay logs a steady line through a week the station was dark." },
         ],
         links: [
           { id: "A1", from: "acidstation", to: "poolwatch", carries: "Every pool sample is reported to the Station.", seen: "Both ends agree" },
           { id: "A2", from: "acidstation", to: "caldera", carries: "Vent warnings route through the Station.", seen: "The ends disagree" },
           { id: "A3", from: "poolwatch", to: "caldera", carries: "Pool and vent logs share one feed.", seen: "Both ends agree" },
           { id: "A4", from: "acidstation", to: "garage", carries: "Road repair orders go to the Garage.", seen: "Both ends agree" },
-          { id: "A5", from: "geyser", to: "poolwatch", carries: "The geyser relay carries the pool readings.", seen: "Pool Watch only" },
+          { id: "A5", from: "geyser", to: "poolwatch", carries: "The geothermal plant relay carries the pool readings.", seen: "Pool Watch only" },
         ],
       },
     },
@@ -1579,6 +1585,8 @@ window.SAT = {
       note: "Burning Lake is Salt Lake. The water holds enough hydrocarbon pollution to run a vehicle, though it does not burn cleanly and adds wear: wear rate and mileage are slightly higher. Still connected to SubLayr Networks, so it is canon. It sits on Exit 3 of Interstate 3, the Inyo Loop.",
       localHub: {
         label: "Burning Lake Hub · local NNV network",
+          image: "./assets/img/hub-burninglake.jpg",
+          imageBox: [116, 0, 1048, 674],
         region: [223, 265, 176, 117.3],
         start: "lakeworks",
         nodes: [
@@ -1610,6 +1618,8 @@ window.SAT = {
       note: "Crater Lake is the park, and it existed before the Rods fell. The craters across the world were made by the Rods, the rods from the Gods, except this crater site, which was meteoric. Still connected to SubLayr Networks, so it is canon. It sits on Exit 2 of Interstate 3, the Inyo Loop.",
       localHub: {
         label: "Crater Lake Hub · local NNV network",
+          image: "./assets/img/hub-craterlake.jpg",
+          imageBox: [116, 0, 1048, 674],
         region: [132, 183, 176, 117.3],
         start: "park",
         nodes: [
@@ -1699,6 +1709,8 @@ window.SAT = {
       ],
       localHub: {
         label: "Inyo County Hub · local NNV network",
+          image: "./assets/img/hub-inyo.jpg",
+          imageBox: [116, 0, 1048, 674],
         region: [96, 355, 176, 117.3],
         start: "inyo",
         nodes: [
