@@ -1,22 +1,30 @@
 // The Back Page: city progress shots, canon notes and the Archive (the swipe-able
 // GDD) for the crater cities.
 // The gallery on backpage.html reads window.AVBV_BACKPAGE. Each city has one
-// slide: a placeholder shot from the Unity build, the canon notes from
+// slide: a progress shot from the current Unity build, the canon notes from
 // assets/sat-data.js (window.SAT hubs) and the current build stats. After the
 // city slides come the Archive slides: world backstory and game facts compiled
 // from The Phiber Wire Story Final.odt and the compiled GDD. The Archive slides
 // have no shot and no upload button; they draw a document sheet on the left and
 // the facts on the right.
 // Upload a new shot on the page. The browser keeps it under localStorage
-// "avbv.backpage.v1". Nothing is sent anywhere.
+// "avbv.backpage.v1". Nothing is sent anywhere. The full GDD PDF download
+// lives in gdd (href, download, label) and is linked from the gallery and
+// from every Archive record.
 // Keep the role, place, terrain, access and network lines in step with the hub
 // entries in assets/sat-data.js when the canon changes, and keep the Archive
 // slides in step with the GDD and the story document.
 
 window.AVBV_BACKPAGE = {
-  version: "pass 2",
+  version: "pass 3",
   storageKey: "avbv.backpage.v1",
   entryKey: "avbv.backpage.entry.v1",
+  gdd: {
+    label: "Download GDD (PDF)",
+    href: "./assets/docs/phiber-wire-gdd-v1.0.pdf",
+    download: "Phiber Wire GDD (v1.0).pdf",
+    title: "Phiber Wire Game Design Document v1.0, full PDF",
+  },
   cities: [
     {
       id: "westcrater",
@@ -24,8 +32,8 @@ window.AVBV_BACKPAGE = {
       sub: "West Crater Civic Hub · West Crater Complex",
       tagline: "Industry · Manufacturing · Freight",
       image: "./assets/img/backpage/west-crater.jpg",
-      alt: "West Crater in the Unity build: the ring highway runs on piers along the inner crater rim above the street grid.",
-      source: "Placeholder · Unity build shot 23 · ring highway over the city grid",
+      alt: "West Crater in the current Unity build: the street grid and elevated ring highway sit below the fluted crater rim and a terraced canyon cut.",
+      source: "Progress shot · Unity build · street grid, ring highway and canyon cut in the rim",
       canon: [
         ["Role", "The West Crater Complex, the industrial city of the Triple Crater Archipelago: foundries, machine works, assembly halls, the freight yard and the scrap works sit inside the crater ring."],
         ["Start", "Start of the main game. The game opens on the east on-ramp from the street grid to the ring."],
@@ -42,8 +50,8 @@ window.AVBV_BACKPAGE = {
       sub: "East Crater Civic Hub · East Crater Complex",
       tagline: "Business · Finance · Commerce",
       image: "./assets/img/backpage/east-crater.jpg",
-      alt: "East Crater in the Unity build: the crater floor holds the geometric street grid and the ring highway inside the rim.",
-      source: "Placeholder · Unity build shot 19 · crater aerial",
+      alt: "East Crater in the current Unity build: the full crater floor grid and ring highway inside the rim, with canyon cuts and the pock-marked apron.",
+      source: "Progress shot · Unity build · full crater aerial with canyon cuts",
       canon: [
         ["Role", "The business city of the Triple Crater Archipelago. Banks, trade floors, insurers, customs, the registry and clearing houses fill the crater blocks."],
         ["Gate", "The only gateway to The Ivory Temple. The single open line leaves from the North East gate."],
@@ -60,8 +68,8 @@ window.AVBV_BACKPAGE = {
       sub: "Crater Bay Civic Hub · Central lagoon city",
       tagline: "Government · Elite downtown · Lagoon",
       image: "./assets/img/backpage/crater-bay.jpg",
-      alt: "Crater Bay in the Unity build: the flooded crater lagoon sits beside the street grid and the ring highway follows the rim.",
-      source: "Placeholder · Unity build shot 19 · crater aerial with lagoon",
+      alt: "Crater Bay in the current Unity build: the pale lagoon, concentric streets, terraced canyon walls and the rim service road viaduct across the canyon.",
+      source: "Progress shot · Unity build · lagoon, canyon terraces and rim service road",
       canon: [
         ["Role", "The middle city of the three crater cities: the government highrise and elite downtown of the Triple Crater Archipelago, built around a flooded crater lagoon. Ministries, the records tower, the Permit Office, the Tele-Court relay and the archive sit in the towers of the crater floor."],
         ["Crossing", "Interstate 2 travels through the lower middle with a slight crook. Each direction from the crook points to one of the other two cities, East Crater and West Crater."],
@@ -71,7 +79,7 @@ window.AVBV_BACKPAGE = {
         ["Highway", "Exit 5 of Interstate 2, the Great Lakes-Crater Loop"],
         ["Network", "14 city networks · 5 placeholder IP nodes · 25 stitches"],
       ],
-      build: "Ring highway 4 lanes · R 2100 m · deck 6.4 m · exits 10 · ramps 10 · pulloffs 156 · scene Stonehaven.unity",
+      build: "Ring highway 4 lanes · R 2100 m · deck 6.4 m · exits 10 · ramps 10 · pulloffs 156 · rim service road on the rim crest · scene Stonehaven.unity",
     },
   ],
 

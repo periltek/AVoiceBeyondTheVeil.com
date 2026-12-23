@@ -1,7 +1,7 @@
 // The Back Page: the city progress gallery and the Archive (the swipe-able GDD)
 // for the game.
 // Reads window.AVBV_BACKPAGE from assets/backpage-data.js. Each crater city
-// has one slide: a placeholder shot from the Unity build, the canon notes,
+// has one slide: a progress shot from the current Unity build, the canon notes,
 // and an Upload shot button. An uploaded shot is fitted to 1280 px, turned
 // into a JPEG in the browser and kept under localStorage "avbv.backpage.v1".
 // After the city slides come the Archive slides (DATA.archive): one document
@@ -20,6 +20,7 @@
   var ENTRY_KEY = DATA.entryKey || "avbv.backpage.entry.v1";
   var cities = DATA.cities || [];
   var archive = DATA.archive || [];
+  var gdd = DATA.gdd || null;
 
   var gallery = document.querySelector("[data-bp-gallery]");
   var locked = document.querySelector("[data-bp-locked]");
@@ -127,6 +128,14 @@
   if (!open) {
     printLine("ERR 0x99  ENTRY MARK NOT FOUND // OPEN FROM THE LAYR TOOL BAR", "is-err");
     return;
+  }
+
+  var gddLink = document.querySelector("[data-bp-gdd]");
+  if (gddLink && gdd && gdd.href) {
+    gddLink.href = gdd.href;
+    if (gdd.download) gddLink.setAttribute("download", gdd.download);
+    if (gdd.label) gddLink.textContent = gdd.label;
+    if (gdd.title) gddLink.title = gdd.title;
   }
 
   // ------------------------------------------------------------ shot storage
@@ -295,7 +304,7 @@
     var reset = document.createElement("button");
     reset.className = "bp-btn bp-btn--reset";
     reset.type = "button";
-    reset.textContent = "Use placeholder";
+    reset.textContent = "Use build shot";
     reset.hidden = true;
 
     var file = document.createElement("input");
@@ -354,7 +363,7 @@
       delete map[city.id];
       saveSaved(map);
       showShot(view, city.image, false);
-      setStatus(view, "Placeholder shot restored.", false);
+      setStatus(view, "Build shot restored.", false);
       printLine("ARCHON OS // CITY DRIVER DROPPED THE SHOT: " + city.name.toUpperCase(), "is-dim");
       burst(1);
     });
@@ -376,8 +385,8 @@
 
   function showShot(view, src, uploaded) {
     view.img.src = src;
-    view.img.alt = view.city.name + (uploaded ? ": uploaded game shot" : ": game build shot");
-    view.badge.textContent = uploaded ? "Uploaded shot" : "Placeholder · build shot";
+    view.img.alt = uploaded ? (view.city.name + ": uploaded game shot") : (view.city.alt || (view.city.name + ": game build shot"));
+    view.badge.textContent = uploaded ? "Uploaded shot" : "Progress · build shot";
     view.cap.textContent = uploaded ? "Your shot · kept in this browser only" : (view.city.source || "");
     view.reset.hidden = !uploaded;
   }
@@ -510,6 +519,19 @@
     note.className = "bp-info__build";
     note.textContent = "Archive file " + page.file + " · world record · part of the swipe-able GDD";
     info.appendChild(note);
+
+    if (gdd && gdd.href) {
+      var dlWrap = document.createElement("p");
+      dlWrap.className = "bp-download bp-download--doc";
+      var dl = document.createElement("a");
+      dl.className = "bp-btn bp-btn--gdd";
+      dl.href = gdd.href;
+      if (gdd.download) dl.setAttribute("download", gdd.download);
+      dl.textContent = gdd.label || "Download GDD (PDF)";
+      if (gdd.title) dl.title = gdd.title;
+      dlWrap.appendChild(dl);
+      info.appendChild(dlWrap);
+    }
 
     slide.appendChild(sheetWrap);
     slide.appendChild(info);

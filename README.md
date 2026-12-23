@@ -178,16 +178,18 @@ website and the newsletter. That is the project name, not the game name.
   slide has a record sheet on the left and label/text entries plus body lines on
   the right, with no shot and no upload button. The counter and the kind label in
   the gallery head follow the slide (`City record` or `Archive record`), and the
-  dots number all twelve pages. The placeholder
-  shots are Unity build shots in `assets/img/backpage/` (`west-crater.jpg`,
-  `east-crater.jpg`, `crater-bay.jpg`). Upload shot (or drop an image on the frame)
+  dots number all twelve pages. The three city shots are current Unity progress
+  shots in `assets/img/backpage/` (`west-crater.jpg`, `east-crater.jpg`,
+  `crater-bay.jpg`). The full GDD PDF is `assets/docs/phiber-wire-gdd-v1.0.pdf`,
+  set in `gdd` (`href`, `download`, `label`) in `assets/backpage-data.js` and linked
+  from the button under the gallery and from every Archive record. Upload shot (or drop an image on the frame)
   reads a PNG or JPG in the browser, fits it to 1280 px, turns it into a JPEG and
   keeps it per city under `localStorage` key `avbv.backpage.v1`. Nothing is sent to a
-  server; a shot stays on the device where it was uploaded. Use placeholder brings
+  server; a shot stays on the device where it was uploaded. Use build shot brings
   the build shot back. The haunted look (red CRT palette, title split, glitch bursts,
   flicker, the Archon OS fault console) lives only in `assets/backpage.css` and
   `assets/backpage.js`, scoped to `body.page--backpage`, and stops in still mode.
-  Change the data file, the GDD, the placeholder shots, the `backpage.html` build note
+  Change the data file, the GDD, the GDD PDF, the progress shots, the `backpage.html` build note
   and the editor/wizard entry together.
 
 ## Editor/wizard list
@@ -202,7 +204,7 @@ and tools exist:
 - Warez library: all 20 packages in `assets/warez-data.js`. Each package has an
   empty `download` field and a `hook` (`warez/download/<id>`). Set `download` to the
   secret in-game download page and add the package id to the software crafting list.
-- The Back Page shots: `assets/img/backpage/` holds placeholder Unity build shots for
+- The Back Page shots: `assets/img/backpage/` holds current Unity progress shots for
   West Crater, East Crater and Crater Bay. Replace a shot with a fresh build shot when
   the cities change, or let the Curator upload a new shot on `backpage.html` (kept in
   the browser only). Keep the canon lines in `assets/backpage-data.js` in step with
@@ -211,7 +213,9 @@ and tools exist:
 - Back Page Archive (the swipe-able GDD): `archive` in `assets/backpage-data.js` holds
   the nine Archive files `ARC-01` to `ARC-09` (world backstory and game facts). Keep
   them in step with `Phiber Wire GDD (v1.0).md` at the project root and
-  `The Phiber Wire Story Final.odt`. The Archive sheet styles live in
+  `The Phiber Wire Story Final.odt`. The downloadable GDD PDF is
+  `assets/docs/phiber-wire-gdd-v1.0.pdf`, built from the same markdown; rebuild it when
+  the GDD changes. The Archive sheet styles live in
   `assets/backpage.css` under `Archive (GDD) slides`, scoped to `body.page--backpage`,
   and use the same red palette. Add a file by appending an object to the `archive`
   list (file, stamp, tag, name, line, lead, source, entries, body); the counter, dots

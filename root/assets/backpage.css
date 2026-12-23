@@ -221,7 +221,11 @@ body.page--backpage .bp-btn:focus-visible {
   color: #fff; border-color: var(--bp-red);
   box-shadow: 0 0 12px rgba(255,60,45,.3); outline: none;
 }
-body.page--backpage .bp-btn--upload { border-color: #a3251c; background: #2a0907; }
+body.page--backpage a.bp-btn { display: inline-block; text-decoration: none; }
+body.page--backpage .bp-btn--upload,
+body.page--backpage .bp-btn--gdd { border-color: #a3251c; background: #2a0907; }
+body.page--backpage .bp-download { margin: 0; padding: 0 12px 10px; }
+body.page--backpage .bp-download--doc { padding: 0; margin: 2px 0 0; }
 body.page--backpage .bp-status {
   margin: 8px 0 0; min-height: 1.3em;
   font: 10.5px/1.5 var(--mono); color: #d29a91;

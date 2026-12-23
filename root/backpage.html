@@ -77,7 +77,7 @@
     <div class="main">
       <p class="kicker">Game progress &middot; city records &middot; archive &middot; held in the Layr</p>
       <h1 class="headline bp-title" data-text="The Back Page">The Back Page</h1>
-      <p class="dek">One record for each city built in the game, then the Archive: the world backstory and game facts behind the craters. Swipe the gallery to read a city and its canon notes, or turn on to the Archive pages. Upload a new shot from Unity to replace a city placeholder.</p>
+      <p class="dek">One record for each city built in the game, then the Archive: the world backstory and game facts behind the craters. Swipe the gallery to read a city and its canon notes, or turn on to the Archive pages. The city shots are current Unity progress views. Download the full GDD as a PDF from the gallery or from any Archive record.</p>
 
       <!-- Locked state. The gallery opens only from the Website and crossbones
            icon on the Layr tool bar, which sets the entry mark for this tab. -->
@@ -106,6 +106,7 @@
           <button class="bp-btn" type="button" data-bp-next aria-label="Next city">Next &rarr;</button>
         </div>
         <p class="bp-hint">Swipe or drag a page, use Prev and Next, or pick a numbered dot. The first three records are the crater cities; the rest are the Archive. The arrow keys move along the gallery while it has focus.</p>
+        <p class="bp-download"><a class="bp-btn bp-btn--gdd" data-bp-gdd href="./assets/docs/phiber-wire-gdd-v1.0.pdf" download="Phiber Wire GDD (v1.0).pdf">Download GDD (PDF)</a></p>
       </section>
 
       <!-- Archon OS fault console. Decorative red text and errors for the
@@ -120,7 +121,7 @@
 
       <div class="notice-box">
         <strong>For the build, not for players</strong>
-        This is a hidden Layr page: noindex, nofollow, and no public menu link. It opens only from the Website and crossbones icon on the Layr tool bar: a globe over crossed bones (the <span class="mono">backpage</span> widget in <span class="mono">LAYR_WIDGETS</span>, <span class="mono">assets/widgets.js</span>). Its click sets the tab mark <span class="mono">avbv.backpage.entry.v1</span> in <span class="mono">sessionStorage</span> and opens this page; without the mark the gallery stays sealed. The gallery draws one slide per crater city from <span class="mono">assets/backpage-data.js</span> (<span class="mono">window.AVBV_BACKPAGE</span>): the canon lines follow the hub entries in <span class="mono">assets/sat-data.js</span>, and the build line follows the latest Unity smoke test. Placeholder shots are Unity build shots saved under <span class="mono">assets/img/backpage/</span>. Upload shot reads a PNG or JPG in the browser, fits it to 1280 px, turns it into a JPEG and keeps it under <span class="mono">localStorage</span> key <span class="mono">avbv.backpage.v1</span> for that city. Nothing is sent to a server; a shot stays on the device where it was uploaded. Use placeholder brings the build shot back. The red palette, the glitch bursts, the flicker and the Archon OS fault lines live in <span class="mono">assets/backpage.css</span> and <span class="mono">assets/backpage.js</span>, scoped to <span class="mono">body.page--backpage</span>, so no other page gets them. They stop when the site Transitions switch or the system reduced-motion setting is on. The slides after the cities are the Archive, the swipe-able GDD: one document sheet and one set of world facts per file (<span class="mono">ARC-01</span> to <span class="mono">ARC-09</span>) from the same data file, with no shot and no upload button. The Archive facts come from <span class="mono">The Phiber Wire Story Final.odt</span> and the compiled GDD (<span class="mono">Phiber Wire GDD (v1.0).md</span> at the project root). Change the data file, the GDD, the build shot folder, this note and the README entry together.
+        This is a hidden Layr page: noindex, nofollow, and no public menu link. It opens only from the Website and crossbones icon on the Layr tool bar: a globe over crossed bones (the <span class="mono">backpage</span> widget in <span class="mono">LAYR_WIDGETS</span>, <span class="mono">assets/widgets.js</span>). Its click sets the tab mark <span class="mono">avbv.backpage.entry.v1</span> in <span class="mono">sessionStorage</span> and opens this page; without the mark the gallery stays sealed. The gallery draws one slide per crater city from <span class="mono">assets/backpage-data.js</span> (<span class="mono">window.AVBV_BACKPAGE</span>): the canon lines follow the hub entries in <span class="mono">assets/sat-data.js</span>, and the build line follows the latest Unity smoke test. The three city shots are current Unity progress shots saved under <span class="mono">assets/img/backpage/</span>. Upload shot reads a PNG or JPG in the browser, fits it to 1280 px, turns it into a JPEG and keeps it under <span class="mono">localStorage</span> key <span class="mono">avbv.backpage.v1</span> for that city. Nothing is sent to a server; a shot stays on the device where it was uploaded. Use build shot brings the build shot back. The red palette, the glitch bursts, the flicker and the Archon OS fault lines live in <span class="mono">assets/backpage.css</span> and <span class="mono">assets/backpage.js</span>, scoped to <span class="mono">body.page--backpage</span>, so no other page gets them. They stop when the site Transitions switch or the system reduced-motion setting is on. The slides after the cities are the Archive, the swipe-able GDD: one document sheet and one set of world facts per file (<span class="mono">ARC-01</span> to <span class="mono">ARC-09</span>) from the same data file, with no shot and no upload button. The Archive facts come from <span class="mono">The Phiber Wire Story Final.odt</span> and the compiled GDD (<span class="mono">Phiber Wire GDD (v1.0).md</span> at the project root). The full GDD is also a downloadable PDF at <span class="mono">assets/docs/phiber-wire-gdd-v1.0.pdf</span>, linked from the button under the gallery and from every Archive record. Change the data file, the GDD, the GDD PDF, the build shot folder, this note and the README entry together.
       </div>
 
       <p><a href="./layr.html">&larr; Back to the Layr</a> &middot; <a href="./disclosure.html">Disclosure</a></p>
@@ -129,12 +130,12 @@
     <aside class="side">
       <section class="card">
         <h2 class="card__title">How the record works</h2>
-        <p>Each city gets one slide. The left side holds a shot from the Unity build. The right side holds the canon lines: role, terrain, access, highway and the city network. The Archive pages follow the three city records. Each one holds a record sheet on the left and a file of world facts on the right. Swipe, drag, use the arrows or the numbered dots.</p>
+        <p>Each city gets one slide. The left side holds a current progress shot from the Unity build. The right side holds the canon lines: role, terrain, access, highway and the city network. The Archive pages follow the three city records. Each one holds a record sheet on the left and a file of world facts on the right. Swipe, drag, use the arrows or the numbered dots. Use the button under the gallery or under any Archive record to download the full GDD PDF.</p>
       </section>
 
       <section class="card">
-        <h2 class="card__title">Placeholders and uploads</h2>
-        <p>The first shots are build placeholders, one for each crater city. Use <b>Upload shot</b> to pick a new shot from Unity, or drop an image on the frame. The browser keeps the shot for that city locally; nothing leaves this device.</p>
+        <h2 class="card__title">Progress shots and uploads</h2>
+        <p>The three city shots are current progress views from Unity. Use <b>Upload shot</b> to pick a new shot from Unity, or drop an image on the frame. The browser keeps the shot for that city locally; nothing leaves this device.</p>
       </section>
 
       <section class="card">
