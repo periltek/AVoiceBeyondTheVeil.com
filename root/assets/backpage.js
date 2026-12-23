@@ -1,8 +1,11 @@
-// The Back Page: the city progress gallery for the game.
+// The Back Page: the city progress gallery and the Archive (the swipe-able GDD)
+// for the game.
 // Reads window.AVBV_BACKPAGE from assets/backpage-data.js. Each crater city
 // has one slide: a placeholder shot from the Unity build, the canon notes,
 // and an Upload shot button. An uploaded shot is fitted to 1280 px, turned
 // into a JPEG in the browser and kept under localStorage "avbv.backpage.v1".
+// After the city slides come the Archive slides (DATA.archive): one document
+// sheet and one set of world facts per file, swiped in the same carousel.
 // Nothing is sent anywhere.
 // Entry: the page opens only from the crossbones icon on the Layr tool bar,
 // which sets sessionStorage "avbv.backpage.entry.v1" before it navigates.
@@ -16,6 +19,7 @@
   var KEY = DATA.storageKey || "avbv.backpage.v1";
   var ENTRY_KEY = DATA.entryKey || "avbv.backpage.entry.v1";
   var cities = DATA.cities || [];
+  var archive = DATA.archive || [];
 
   var gallery = document.querySelector("[data-bp-gallery]");
   var locked = document.querySelector("[data-bp-locked]");
@@ -198,9 +202,10 @@
   var nextBtn = gallery.querySelector("[data-bp-next]");
   var dotsEl = gallery.querySelector("[data-bp-dots]");
   var countEl = gallery.querySelector("[data-bp-count]");
+  var kindEl = gallery.querySelector("[data-bp-kind]");
   if (!stage || !track) return;
 
-  var N = cities.length;
+  var N = cities.length + archive.length;
   var saved = loadSaved();
   var views = [];
   var dots = [];
@@ -408,6 +413,115 @@
     });
   }
 
+  // Archive slide: a document sheet on the left (the secret Archive look, same
+  // palette) and the world facts on the right. No shot and no upload here.
+  function buildDoc(page, i) {
+    var slide = document.createElement("article");
+    slide.className = "bp-slide bp-slide--doc";
+    slide.id = "bp-slide-" + i;
+    slide.setAttribute("role", "tabpanel");
+    slide.setAttribute("aria-roledescription", "slide");
+    slide.setAttribute("aria-label", (i + 1) + " of " + N + ": Archive file " + page.file + ", " + page.name);
+    slide.setAttribute("aria-labelledby", "bp-tab-" + i);
+
+    var sheetWrap = document.createElement("figure");
+    sheetWrap.className = "bp-shot";
+
+    var sheet = document.createElement("div");
+    sheet.className = "bp-sheet";
+
+    var stamp = document.createElement("p");
+    stamp.className = "bp-sheet__stamp";
+    stamp.textContent = page.file + " · " + (page.stamp || "Archive copy");
+
+    var mark = document.createElement("p");
+    mark.className = "bp-sheet__mark";
+    mark.textContent = "Archive // world record";
+
+    var title = document.createElement("h2");
+    title.className = "bp-sheet__title";
+    title.textContent = page.name;
+
+    var rule = document.createElement("p");
+    rule.className = "bp-sheet__rule";
+    rule.textContent = page.line || "";
+
+    var lead = document.createElement("p");
+    lead.className = "bp-sheet__lead";
+    lead.textContent = page.lead || "";
+
+    var foot = document.createElement("p");
+    foot.className = "bp-sheet__foot";
+    foot.textContent = page.source || "";
+
+    sheet.appendChild(stamp);
+    sheet.appendChild(mark);
+    sheet.appendChild(title);
+    sheet.appendChild(rule);
+    sheet.appendChild(lead);
+    sheet.appendChild(foot);
+    sheetWrap.appendChild(sheet);
+
+    var info = document.createElement("div");
+    info.className = "bp-info";
+
+    var tag = document.createElement("p");
+    tag.className = "bp-info__tag";
+    tag.textContent = page.tag || "";
+
+    var name = document.createElement("h2");
+    name.className = "bp-info__name";
+    name.textContent = page.name;
+
+    var line = document.createElement("p");
+    line.className = "bp-info__line";
+    line.textContent = page.line || "";
+
+    var kv = document.createElement("dl");
+    kv.className = "bp-kv";
+    var rows = page.entries || [];
+    for (var r = 0; r < rows.length; r++) {
+      var dt = document.createElement("dt");
+      dt.textContent = rows[r][0];
+      var dd = document.createElement("dd");
+      dd.textContent = rows[r][1];
+      kv.appendChild(dt);
+      kv.appendChild(dd);
+    }
+
+    info.appendChild(tag);
+    info.appendChild(name);
+    info.appendChild(line);
+    info.appendChild(kv);
+
+    var body = page.body || [];
+    if (body.length) {
+      var paras = document.createElement("div");
+      paras.className = "bp-doc__body";
+      for (var b = 0; b < body.length; b++) {
+        var p = document.createElement("p");
+        p.textContent = body[b];
+        paras.appendChild(p);
+      }
+      info.appendChild(paras);
+    }
+
+    var note = document.createElement("p");
+    note.className = "bp-info__build";
+    note.textContent = "Archive file " + page.file + " · world record · part of the swipe-able GDD";
+    info.appendChild(note);
+
+    slide.appendChild(sheetWrap);
+    slide.appendChild(info);
+    track.appendChild(slide);
+  }
+
+  function tabLabel(idx) {
+    if (idx < cities.length) return "City record " + (idx + 1) + ": " + cities[idx].name;
+    var a = archive[idx - cities.length];
+    return "Archive record " + a.file + ": " + a.name;
+  }
+
   function buildDots() {
     if (!dotsEl) return;
     for (var i = 0; i < N; i++) {
@@ -419,8 +533,8 @@
         b.setAttribute("role", "tab");
         b.setAttribute("aria-controls", "bp-slide-" + idx);
         b.setAttribute("aria-selected", "false");
-        b.setAttribute("aria-label", "City record " + (idx + 1) + ": " + cities[idx].name);
-        b.title = cities[idx].name;
+        b.setAttribute("aria-label", tabLabel(idx));
+        b.title = idx < cities.length ? cities[idx].name : archive[idx - cities.length].file + " · " + archive[idx - cities.length].name;
         b.textContent = pad2(idx + 1);
         b.addEventListener("click", function () {
           go(idx);
@@ -442,10 +556,12 @@
       dots[k].setAttribute("aria-selected", k === at ? "true" : "false");
     }
     if (countEl) countEl.textContent = pad2(at + 1) + " / " + pad2(N);
+    if (kindEl) kindEl.textContent = at < cities.length ? "City record" : "Archive record";
     if (!quiet) burst(1);
   }
 
-  for (var i = 0; i < N; i++) buildSlide(cities[i], i);
+  for (var i = 0; i < cities.length; i++) buildSlide(cities[i], i);
+  for (var j = 0; j < archive.length; j++) buildDoc(archive[j], cities.length + j);
   buildDots();
   go(0, true);
 

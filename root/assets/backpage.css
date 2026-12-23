@@ -177,6 +177,7 @@ body.page--backpage .bp-shot__cap {
 }
 
 body.page--backpage .bp-info { padding: 14px 16px 16px; min-width: 0; }
+body.page--backpage .bp-slide--doc .bp-kv { grid-template-columns: 74px minmax(0, 1fr); }
 body.page--backpage .bp-info__tag {
   margin: 0 0 6px;
   font: 9.5px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase;
@@ -247,6 +248,60 @@ body.page--backpage .bp-dot[aria-selected="true"] {
 body.page--backpage .bp-hint {
   margin: 0; padding: 0 12px 10px;
   font: 10px/1.6 var(--mono); color: var(--muted); letter-spacing: .04em;
+}
+
+/* ----------------------------------------------- Archive (GDD) slides */
+/* Same palette and borders as the city slides. The left side holds a record
+   sheet instead of a shot; no new colours are added. */
+body.page--backpage .bp-slide--doc .bp-shot { display: flex; }
+body.page--backpage .bp-sheet {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; flex-direction: column;
+  padding: 18px 18px 14px;
+  border: 1px solid #52150f; background:
+    repeating-linear-gradient(0deg, rgba(255,60,45,.05) 0 1px, transparent 1px 26px),
+    linear-gradient(160deg, #160605 0%, #0b0202 60%, #090101 100%);
+  box-shadow: 0 0 0 1px #120403, 0 0 28px rgba(255,50,35,.14);
+  color: #e9d3cc;
+}
+body.page--backpage .bp-sheet__stamp {
+  align-self: flex-start; margin: 0 0 14px; padding: 4px 8px;
+  border: 1px solid #a3251c; color: #ff8a7c;
+  font: 9px/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase;
+  transform: rotate(-1.2deg);
+}
+body.page--backpage .bp-sheet__mark {
+  margin: 0 0 8px;
+  font: 9.5px/1.4 var(--mono); letter-spacing: .2em; text-transform: uppercase;
+  color: var(--bp-dim);
+}
+body.page--backpage .bp-sheet__title {
+  margin: 0 0 8px;
+  font: 700 30px/1.05 var(--serif); letter-spacing: -.01em;
+  color: #ffe9e2; text-shadow: 0 0 16px rgba(255,60,45,.35);
+}
+body.page--backpage .bp-sheet__rule {
+  margin: 0 0 14px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+  font: 9.5px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--bp-red);
+}
+body.page--backpage .bp-sheet__lead {
+  margin: 0 0 16px;
+  font: 15px/1.65 var(--serif); color: #ecd8d1;
+}
+body.page--backpage .bp-sheet__foot {
+  margin: auto 0 0; padding-top: 10px;
+  border-top: 1px dashed var(--rule);
+  font: 9.5px/1.6 var(--mono); letter-spacing: .04em; color: #b08a82;
+}
+body.page--backpage .bp-slide--doc .bp-kv dd { color: #e3cdc6; }
+body.page--backpage .bp-doc__body {
+  margin: 0 0 10px; padding-top: 8px;
+  border-top: 1px dashed var(--rule);
+}
+body.page--backpage .bp-doc__body p {
+  margin: 0 0 6px; font-size: 12.5px; line-height: 1.6; color: #d9b9b1;
 }
 
 /* ------------------------------------------------- Archon OS fault console */
@@ -342,6 +397,9 @@ body.page--backpage.is-tear .bp-shot__frame::after {
   body.page--backpage .bp-info { padding: 12px; }
   body.page--backpage .bp-info__name { font-size: 22px; }
   body.page--backpage .bp-kv { grid-template-columns: 64px minmax(0, 1fr); }
+  body.page--backpage .bp-sheet { padding: 14px 14px 12px; }
+  body.page--backpage .bp-sheet__title { font-size: 24px; }
+  body.page--backpage .bp-slide--doc .bp-shot { border-right: 0; border-bottom: 1px solid var(--rule-soft); }
 }
 
 /* ------------------------------------------- still mode (site switch) */

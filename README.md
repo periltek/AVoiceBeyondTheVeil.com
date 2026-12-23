@@ -168,10 +168,17 @@ website and the newsletter. That is the project name, not the game name.
   `LAYR_WIDGETS` in `assets/widgets.js`.
   When the icon runs, `assets/layr.js` sets the tab mark `avbv.backpage.entry.v1` in
   `sessionStorage` and then opens the page; without the mark the gallery stays sealed
-  and shows the no-entry notice. The gallery is a swipe carousel with one slide per
+  and shows the no-entry notice.   The gallery is a swipe carousel with one slide per
   crater city from `assets/backpage-data.js` (`window.AVBV_BACKPAGE`): West Crater,
   East Crater and Crater Bay. Each slide has a shot, the canon lines from the hub
-  entries in `assets/sat-data.js`, and the latest Unity build line. The placeholder
+  entries in `assets/sat-data.js`, and the latest Unity build line. After the city
+  slides come the Archive slides (`window.AVBV_BACKPAGE.archive`, `ARC-01` to
+  `ARC-09`): the swipe-able GDD and the world backstory from
+  `The Phiber Wire Story Final.odt` and `Phiber Wire GDD (v1.0).md`. Each Archive
+  slide has a record sheet on the left and label/text entries plus body lines on
+  the right, with no shot and no upload button. The counter and the kind label in
+  the gallery head follow the slide (`City record` or `Archive record`), and the
+  dots number all twelve pages. The placeholder
   shots are Unity build shots in `assets/img/backpage/` (`west-crater.jpg`,
   `east-crater.jpg`, `crater-bay.jpg`). Upload shot (or drop an image on the frame)
   reads a PNG or JPG in the browser, fits it to 1280 px, turns it into a JPEG and
@@ -180,8 +187,8 @@ website and the newsletter. That is the project name, not the game name.
   the build shot back. The haunted look (red CRT palette, title split, glitch bursts,
   flicker, the Archon OS fault console) lives only in `assets/backpage.css` and
   `assets/backpage.js`, scoped to `body.page--backpage`, and stops in still mode.
-  Change the data file, the placeholder shots, the `backpage.html` build note and the
-  editor/wizard entry together.
+  Change the data file, the GDD, the placeholder shots, the `backpage.html` build note
+  and the editor/wizard entry together.
 
 ## Editor/wizard list
 
@@ -201,6 +208,15 @@ and tools exist:
   the browser only). Keep the canon lines in `assets/backpage-data.js` in step with
   the hub entries in `assets/sat-data.js` and the build line in step with the smoke
   test report.
+- Back Page Archive (the swipe-able GDD): `archive` in `assets/backpage-data.js` holds
+  the nine Archive files `ARC-01` to `ARC-09` (world backstory and game facts). Keep
+  them in step with `Phiber Wire GDD (v1.0).md` at the project root and
+  `The Phiber Wire Story Final.odt`. The Archive sheet styles live in
+  `assets/backpage.css` under `Archive (GDD) slides`, scoped to `body.page--backpage`,
+  and use the same red palette. Add a file by appending an object to the `archive`
+  list (file, stamp, tag, name, line, lead, source, entries, body); the counter, dots
+  and swipe follow it. Keep the `backpage.html` note, the glossary terms and the GDD
+  section 9 in step.
 - Door calibration line: the Layr door value
   `Zhofrph - Hqf/Ghf Fdoleudwlrq Whvwhg & Zrunlqj` decodes at shift 3 to
   `Welcome - Enc/Dec Calibration Tested & Working`. Use it to test the Encoder and
