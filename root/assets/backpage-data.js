@@ -16,7 +16,7 @@
 // slides in step with the GDD and the story document.
 
 window.AVBV_BACKPAGE = {
-  version: "pass 3",
+  version: "pass 4",
   storageKey: "avbv.backpage.v1",
   entryKey: "avbv.backpage.entry.v1",
   gdd: {
@@ -117,6 +117,12 @@ window.AVBV_BACKPAGE = {
       line: "Multi-Orbital Accelerated Battery · the system that ended the world",
       lead: "MOAB is the orbital array that threw the rods. Its name means Multi-Orbital Accelerated Battery, and it is the system that ended the world.",
       source: "World archive · file ARC-02 · compiled from The Phiber Wire Story Final",
+      download: {
+        label: "Download MOAB Classified Dossier (PDF)",
+        href: "./assets/docs/MOAB_Classified_Dossier.pdf",
+        download: "MOAB_Classified_Dossier.pdf",
+        title: "MOAB Classified Dossier, full PDF",
+      },
       entries: [
         ["Array", "An orbital array of station-based rail guns, of an unknown number, soaks up pure solar energy."],
         ["Pulse", "When needed, it beams that energy into large capacitors that deliver a great pulse of power to an electromagnetic system."],
@@ -189,14 +195,49 @@ window.AVBV_BACKPAGE = {
     {
       id: "metro",
       file: "ARC-06",
-      stamp: "Archive copy · transit",
-      tag: "World archive · Transit",
-      name: "Metro One and Metro Two",
-      line: "One subway under the ground · one rail line across the nation",
-      lead: "Two transit systems move people and freight between the craters and the ruins.",
-      source: "World archive · file ARC-06 · compiled from The Phiber Wire Story Final",
+      stamp: "Transit profile · subterranean subway",
+      tag: "World archive · Metro One full profile",
+      name: "Metro One",
+      line: "Subterranean subway system · four primary legs · Metro One and Metro Two",
+      lead: "Two transit systems move people and freight between the craters and the ruins. Metro One is the only subterranean subway system that exists, and its underground halls and tunnels mirror the cities above.",
+      source: "World archive · file ARC-06 · compiled from The Phiber Wire Story Final and the Stonehaven tunnel build",
+      shots: [
+        {
+          image: "./assets/img/backpage/metro-one-portal.jpg",
+          alt: "Metro One portal pair in the grass strip between the ring highway and the Crater Bay street grid, with approach lanes curving off the canyon highway.",
+          caption: "Portal pair · grass before the pads and streets · Crater Bay ring",
+        },
+        {
+          image: "./assets/img/backpage/metro-one-entrance.jpg",
+          alt: "Metro One tunnel mouth under the ring highway, with a concrete headwall, yellow hazard band and a descending approach lane.",
+          caption: "Tunnel mouth · descending lane into the underground loop",
+        },
+        {
+          image: "./assets/img/backpage/metro-one-tunnel.jpg",
+          alt: "Inside the Metro One underground highway tunnel: concrete ceiling, lane markings, support columns and the parallel metro track on the right.",
+          caption: "Underground loop · highway lanes and Metro One track",
+        },
+        {
+          image: "./assets/img/backpage/metro-one-station.jpg",
+          alt: "Metro One station platform with tiled pillars, tiled ceiling panels, back wall panels and the yellow platform line beside the track.",
+          caption: "Subway station · tiled platform under Crater Bay",
+        },
+        {
+          image: "./assets/img/backpage/metro-one-train.jpg",
+          alt: "Metro One train stopped at the platform, seen across the track behind a structural column and the station benches.",
+          caption: "Metro One train · stopped at the platform",
+        },
+        {
+          image: "./assets/img/backpage/metro-one-maintenance.jpg",
+          alt: "Maintenance hall complex beside the tunnel, with long ceiling lights, concrete partitions, service rooms and equipment.",
+          caption: "Maintenance halls · service maze beside the tunnel",
+        },
+      ],
       entries: [
         ["Metro One", "The only subterranean subway system that exists. It has four primary legs: three connect to the three crater cities, and one connects to a military airbase."],
+        ["Tunnel loop", "The Crater Bay tunnel mirrors the inner elevated lagoon loop at the same radius. Twin portals sit in the grass strip between the ring highway and the street grid, one on each side of each canyon highway."],
+        ["Metro framework", "Metro One runs parallel to the underground highway behind a line of concrete columns and steel beams, so the track and the highway stay visible from each other."],
+        ["Station and halls", "A tiled subway station platform sits beside the Metro One track. A service corridor links the tunnel loop to a maze of maintenance halls, service rooms and equipment."],
         ["Metro Two", "A high-speed above-ground rail line. It can cross any part of the nation in under an hour and cuts right through the heart of the rural ruins."],
         ["Same train", "Agents and Hackers both ride the subway. In the same car, a Hacker must blend in like any other passenger, and an Agent can go deep cover to watch a crime."],
       ],

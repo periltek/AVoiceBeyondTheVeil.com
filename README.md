@@ -176,11 +176,17 @@ website and the newsletter. That is the project name, not the game name.
   `ARC-09`): the swipe-able GDD and the world backstory from
   `The Phiber Wire Story Final.odt` and `Phiber Wire GDD (v1.0).md`. Each Archive
   slide has a record sheet on the left and label/text entries plus body lines on
-  the right, with no shot and no upload button. The counter and the kind label in
-  the gallery head follow the slide (`City record` or `Archive record`), and the
-  dots number all twelve pages. The three city shots are current Unity progress
+  the right, with no upload button. The Metro One record (`ARC-06`) is a full
+  profile: its left side is a nested swipeable shot carousel (six Unity views:
+  portal, tunnel mouth, tunnel loop, station, train and maintenance halls) while
+  its description and details stay on the right. The MOAB record (`ARC-02`) also
+  carries `download` (`label`, `href`, `download`, `title`) for
+  `assets/docs/MOAB_Classified_Dossier.pdf`. The counter and the kind label in
+  the gallery head follow the slide (`City record`, `Archive record` or
+  `Full profile`), and the dots number all twelve pages. The three city shots are current Unity progress
   shots in `assets/img/backpage/` (`west-crater.jpg`, `east-crater.jpg`,
-  `crater-bay.jpg`). The full GDD PDF is `assets/docs/phiber-wire-gdd-v1.0.pdf`,
+  `crater-bay.jpg`); the Metro One shots are `metro-one-*.jpg` in the same folder.
+  The full GDD PDF is `assets/docs/phiber-wire-gdd-v1.0.pdf`,
   set in `gdd` (`href`, `download`, `label`) in `assets/backpage-data.js` and linked
   from the button under the gallery and from every Archive record. Upload shot (or drop an image on the frame)
   reads a PNG or JPG in the browser, fits it to 1280 px, turns it into a JPEG and
@@ -218,8 +224,10 @@ and tools exist:
   the GDD changes. The Archive sheet styles live in
   `assets/backpage.css` under `Archive (GDD) slides`, scoped to `body.page--backpage`,
   and use the same red palette. Add a file by appending an object to the `archive`
-  list (file, stamp, tag, name, line, lead, source, entries, body); the counter, dots
-  and swipe follow it. Keep the `backpage.html` note, the glossary terms and the GDD
+  list (file, stamp, tag, name, line, lead, source, entries, body); add `shots`
+  (image, alt, caption) on a record to turn it into a full profile with the nested
+  shot carousel, and `download` (label, href, download, title) for a per-profile PDF.
+  The counter, dots and swipe follow it. Keep the `backpage.html` note, the glossary terms and the GDD
   section 9 in step.
 - Door calibration line: the Layr door value
   `Zhofrph - Hqf/Ghf Fdoleudwlrq Whvwhg & Zrunlqj` decodes at shift 3 to

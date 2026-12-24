@@ -422,8 +422,131 @@
     });
   }
 
+  // Swipeable shot carousel for a full-profile Archive record (Metro One).
+  // It is a nested carousel inside the outer gallery slide; its pointer and
+  // key events stop at the profile so the outer slide does not turn by mistake.
+  function buildShotCarousel(wrap, page) {
+    var shots = page.shots || [];
+    var at = 0;
+    var dragging = false, activeId = null, startX = 0, dragPx = 0;
+
+    var frame = document.createElement("div");
+    frame.className = "bp-shot__frame bp-shots__frame";
+    frame.tabIndex = 0;
+    frame.setAttribute("aria-roledescription", "carousel");
+    frame.setAttribute("aria-label", page.name + " profile shots. Swipe or use the arrow keys.");
+
+    var img = document.createElement("img");
+    img.className = "bp-shot__img";
+    img.draggable = false;
+    img.decoding = "async";
+    var noise = document.createElement("span");
+    noise.className = "bp-shot__noise";
+    noise.setAttribute("aria-hidden", "true");
+    var badge = document.createElement("span");
+    badge.className = "bp-shot__badge";
+    frame.appendChild(img);
+    frame.appendChild(noise);
+    frame.appendChild(badge);
+
+    var cap = document.createElement("figcaption");
+    cap.className = "bp-shot__cap";
+
+    var nav = document.createElement("div");
+    nav.className = "bp-shots__nav";
+    var prev = document.createElement("button");
+    prev.className = "bp-btn bp-shots__btn";
+    prev.type = "button";
+    prev.textContent = "\u2190";
+    prev.setAttribute("aria-label", "Previous " + page.name + " shot");
+    var next = document.createElement("button");
+    next.className = "bp-btn bp-shots__btn";
+    next.type = "button";
+    next.textContent = "\u2192";
+    next.setAttribute("aria-label", "Next " + page.name + " shot");
+    var dotsWrap = document.createElement("span");
+    dotsWrap.className = "bp-shots__dots";
+    var count = document.createElement("span");
+    count.className = "bp-shots__count";
+    nav.appendChild(prev);
+    nav.appendChild(dotsWrap);
+    nav.appendChild(next);
+    nav.appendChild(count);
+
+    wrap.appendChild(frame);
+    wrap.appendChild(cap);
+    wrap.appendChild(nav);
+
+    var dots = [];
+    function goShot(k) {
+      at = ((k % shots.length) + shots.length) % shots.length;
+      var s = shots[at];
+      img.src = s.image;
+      img.alt = s.alt || (page.name + " profile shot " + (at + 1));
+      cap.textContent = s.caption || "";
+      badge.textContent = "Profile shot " + pad2(at + 1);
+      count.textContent = pad2(at + 1) + " / " + pad2(shots.length);
+      for (var d = 0; d < dots.length; d++) {
+        dots[d].setAttribute("aria-selected", d === at ? "true" : "false");
+      }
+    }
+    for (var s = 0; s < shots.length; s++) {
+      (function (idx) {
+        var b = document.createElement("button");
+        b.className = "bp-shots__dot";
+        b.type = "button";
+        b.setAttribute("aria-label", page.name + " shot " + (idx + 1) + " of " + shots.length);
+        b.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          goShot(idx);
+          burst(1);
+        });
+        dotsWrap.appendChild(b);
+        dots.push(b);
+      })(s);
+    }
+    prev.addEventListener("click", function (ev) { ev.stopPropagation(); goShot(at - 1); burst(1); });
+    next.addEventListener("click", function (ev) { ev.stopPropagation(); goShot(at + 1); burst(1); });
+
+    frame.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
+    frame.addEventListener("pointerdown", function (ev) {
+      ev.stopPropagation();
+      if (ev.button && ev.button !== 0) return;
+      dragging = true;
+      activeId = ev.pointerId;
+      startX = ev.clientX;
+      dragPx = 0;
+      try { frame.setPointerCapture(ev.pointerId); } catch (e) { }
+    });
+    frame.addEventListener("pointermove", function (ev) {
+      if (!dragging || ev.pointerId !== activeId) return;
+      ev.stopPropagation();
+      dragPx = ev.clientX - startX;
+    });
+    function endShotDrag(ev) {
+      if (!dragging || ev.pointerId !== activeId) return;
+      ev.stopPropagation();
+      dragging = false;
+      activeId = null;
+      try { frame.releasePointerCapture(ev.pointerId); } catch (e) { }
+      var moved = dragPx;
+      dragPx = 0;
+      if (moved <= -36) { goShot(at + 1); burst(1); }
+      else if (moved >= 36) { goShot(at - 1); burst(1); }
+    }
+    frame.addEventListener("pointerup", endShotDrag);
+    frame.addEventListener("pointercancel", endShotDrag);
+    frame.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowLeft") { ev.preventDefault(); ev.stopPropagation(); goShot(at - 1); burst(1); }
+      else if (ev.key === "ArrowRight") { ev.preventDefault(); ev.stopPropagation(); goShot(at + 1); burst(1); }
+    });
+
+    goShot(0);
+  }
+
   // Archive slide: a document sheet on the left (the secret Archive look, same
-  // palette) and the world facts on the right. No shot and no upload here.
+  // palette) and the world facts on the right. A record with shots (Metro One)
+  // swaps the sheet for a full-profile shot carousel. No upload here.
   function buildDoc(page, i) {
     var slide = document.createElement("article");
     slide.className = "bp-slide bp-slide--doc";
@@ -435,41 +558,45 @@
 
     var sheetWrap = document.createElement("figure");
     sheetWrap.className = "bp-shot";
+    if (page.shots && page.shots.length) {
+      sheetWrap.className += " bp-shot--profile";
+      buildShotCarousel(sheetWrap, page);
+    } else {
+      var sheet = document.createElement("div");
+      sheet.className = "bp-sheet";
 
-    var sheet = document.createElement("div");
-    sheet.className = "bp-sheet";
+      var stamp = document.createElement("p");
+      stamp.className = "bp-sheet__stamp";
+      stamp.textContent = page.file + " · " + (page.stamp || "Archive copy");
 
-    var stamp = document.createElement("p");
-    stamp.className = "bp-sheet__stamp";
-    stamp.textContent = page.file + " · " + (page.stamp || "Archive copy");
+      var mark = document.createElement("p");
+      mark.className = "bp-sheet__mark";
+      mark.textContent = "Archive // world record";
 
-    var mark = document.createElement("p");
-    mark.className = "bp-sheet__mark";
-    mark.textContent = "Archive // world record";
+      var title = document.createElement("h2");
+      title.className = "bp-sheet__title";
+      title.textContent = page.name;
 
-    var title = document.createElement("h2");
-    title.className = "bp-sheet__title";
-    title.textContent = page.name;
+      var rule = document.createElement("p");
+      rule.className = "bp-sheet__rule";
+      rule.textContent = page.line || "";
 
-    var rule = document.createElement("p");
-    rule.className = "bp-sheet__rule";
-    rule.textContent = page.line || "";
+      var lead = document.createElement("p");
+      lead.className = "bp-sheet__lead";
+      lead.textContent = page.lead || "";
 
-    var lead = document.createElement("p");
-    lead.className = "bp-sheet__lead";
-    lead.textContent = page.lead || "";
+      var foot = document.createElement("p");
+      foot.className = "bp-sheet__foot";
+      foot.textContent = page.source || "";
 
-    var foot = document.createElement("p");
-    foot.className = "bp-sheet__foot";
-    foot.textContent = page.source || "";
-
-    sheet.appendChild(stamp);
-    sheet.appendChild(mark);
-    sheet.appendChild(title);
-    sheet.appendChild(rule);
-    sheet.appendChild(lead);
-    sheet.appendChild(foot);
-    sheetWrap.appendChild(sheet);
+      sheet.appendChild(stamp);
+      sheet.appendChild(mark);
+      sheet.appendChild(title);
+      sheet.appendChild(rule);
+      sheet.appendChild(lead);
+      sheet.appendChild(foot);
+      sheetWrap.appendChild(sheet);
+    }
 
     var info = document.createElement("div");
     info.className = "bp-info";
@@ -517,8 +644,21 @@
 
     var note = document.createElement("p");
     note.className = "bp-info__build";
-    note.textContent = "Archive file " + page.file + " · world record · part of the swipe-able GDD";
+    note.textContent = "Archive file " + page.file + " · " + ((page.shots && page.shots.length) ? "full profile · swipe the shots on the left" : "world record · part of the swipe-able GDD");
     info.appendChild(note);
+
+    if (page.download && page.download.href) {
+      var dlWrapPage = document.createElement("p");
+      dlWrapPage.className = "bp-download bp-download--doc";
+      var dlPage = document.createElement("a");
+      dlPage.className = "bp-btn bp-btn--gdd bp-btn--dossier";
+      dlPage.href = page.download.href;
+      if (page.download.download) dlPage.setAttribute("download", page.download.download);
+      dlPage.textContent = page.download.label || "Download dossier (PDF)";
+      if (page.download.title) dlPage.title = page.download.title;
+      dlWrapPage.appendChild(dlPage);
+      info.appendChild(dlWrapPage);
+    }
 
     if (gdd && gdd.href) {
       var dlWrap = document.createElement("p");
@@ -541,7 +681,13 @@
   function tabLabel(idx) {
     if (idx < cities.length) return "City record " + (idx + 1) + ": " + cities[idx].name;
     var a = archive[idx - cities.length];
-    return "Archive record " + a.file + ": " + a.name;
+    return ((a.shots && a.shots.length) ? "Full profile " : "Archive record ") + a.file + ": " + a.name;
+  }
+
+  function isProfile(idx) {
+    if (idx < cities.length) return false;
+    var a = archive[idx - cities.length];
+    return !!(a && a.shots && a.shots.length);
   }
 
   function buildDots() {
@@ -556,7 +702,7 @@
         b.setAttribute("aria-controls", "bp-slide-" + idx);
         b.setAttribute("aria-selected", "false");
         b.setAttribute("aria-label", tabLabel(idx));
-        b.title = idx < cities.length ? cities[idx].name : archive[idx - cities.length].file + " · " + archive[idx - cities.length].name;
+        b.title = idx < cities.length ? cities[idx].name : (isProfile(idx) ? "Full profile · " : "") + archive[idx - cities.length].file + " · " + archive[idx - cities.length].name;
         b.textContent = pad2(idx + 1);
         b.addEventListener("click", function () {
           go(idx);
@@ -578,7 +724,7 @@
       dots[k].setAttribute("aria-selected", k === at ? "true" : "false");
     }
     if (countEl) countEl.textContent = pad2(at + 1) + " / " + pad2(N);
-    if (kindEl) kindEl.textContent = at < cities.length ? "City record" : "Archive record";
+    if (kindEl) kindEl.textContent = at < cities.length ? "City record" : (isProfile(at) ? "Full profile" : "Archive record");
     if (!quiet) burst(1);
   }
 

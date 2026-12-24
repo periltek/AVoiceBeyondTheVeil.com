@@ -258,6 +258,31 @@ body.page--backpage .bp-hint {
 /* Same palette and borders as the city slides. The left side holds a record
    sheet instead of a shot; no new colours are added. */
 body.page--backpage .bp-slide--doc .bp-shot { display: flex; }
+body.page--backpage .bp-slide--doc .bp-shot.bp-shot--profile { display: flex; flex-direction: column; }
+body.page--backpage .bp-shot--profile .bp-shot__frame { cursor: grab; touch-action: pan-y; outline: none; }
+body.page--backpage .bp-shot--profile .bp-shot__frame:active { cursor: grabbing; }
+body.page--backpage .bp-shot--profile .bp-shot__frame:focus-visible { border-color: var(--bp-red); box-shadow: 0 0 0 1px var(--bp-red), 0 0 24px rgba(255,60,45,.25); }
+body.page--backpage .bp-shots__nav {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 8px;
+}
+body.page--backpage .bp-shots__btn { padding: 6px 9px; }
+body.page--backpage .bp-shots__dots { display: flex; flex: 1 1 auto; justify-content: center; align-items: center; gap: 6px; }
+body.page--backpage .bp-shots__dot {
+  width: 9px; height: 9px; padding: 0; border-radius: 50%;
+  background: transparent; border: 1px solid #6b1c15; cursor: pointer;
+}
+body.page--backpage .bp-shots__dot:hover,
+body.page--backpage .bp-shots__dot:focus-visible { border-color: var(--bp-red); outline: none; }
+body.page--backpage .bp-shots__dot[aria-selected="true"] {
+  background: var(--bp-red); border-color: var(--bp-red);
+  box-shadow: 0 0 10px rgba(255,60,45,.55);
+}
+body.page--backpage .bp-shots__count {
+  font: 9.5px/1 var(--mono); letter-spacing: .12em; color: var(--muted);
+  white-space: nowrap;
+}
+body.page--backpage .bp-btn--dossier { border-color: #b74811; background: #2e1407; }
 body.page--backpage .bp-sheet {
   flex: 1 1 auto; min-width: 0;
   display: flex; flex-direction: column;
