@@ -6,6 +6,8 @@
 // into a JPEG in the browser and kept under localStorage "avbv.backpage.v1".
 // After the city slides come the Archive slides (DATA.archive): one document
 // sheet and one set of world facts per file, swiped in the same carousel.
+// Then the Gameplay records (DATA.gameplay): one system record for each
+// mechanic in the Unity build, drawn with the same slide shape.
 // Nothing is sent anywhere.
 // Entry: the page opens only from the crossbones icon on the Layr tool bar,
 // which sets sessionStorage "avbv.backpage.entry.v1" before it navigates.
@@ -20,6 +22,7 @@
   var ENTRY_KEY = DATA.entryKey || "avbv.backpage.entry.v1";
   var cities = DATA.cities || [];
   var archive = DATA.archive || [];
+  var gameplay = DATA.gameplay || [];
   var gdd = DATA.gdd || null;
 
   var gallery = document.querySelector("[data-bp-gallery]");
@@ -214,7 +217,17 @@
   var kindEl = gallery.querySelector("[data-bp-kind]");
   if (!stage || !track) return;
 
-  var N = cities.length + archive.length;
+  var N = cities.length + archive.length + gameplay.length;
+
+  function isGameplay(idx) {
+    return idx >= cities.length + archive.length;
+  }
+
+  function recordAt(idx) {
+    if (idx < cities.length) return null;
+    var k = idx - cities.length;
+    return k < archive.length ? archive[k] : (gameplay[k - archive.length] || null);
+  }
   var saved = loadSaved();
   var views = [];
   var dots = [];
@@ -548,12 +561,13 @@
   // palette) and the world facts on the right. A record with shots (Metro One)
   // swaps the sheet for a full-profile shot carousel. No upload here.
   function buildDoc(page, i) {
+    var system = isGameplay(i);
     var slide = document.createElement("article");
     slide.className = "bp-slide bp-slide--doc";
     slide.id = "bp-slide-" + i;
     slide.setAttribute("role", "tabpanel");
     slide.setAttribute("aria-roledescription", "slide");
-    slide.setAttribute("aria-label", (i + 1) + " of " + N + ": Archive file " + page.file + ", " + page.name);
+    slide.setAttribute("aria-label", (i + 1) + " of " + N + ": " + (system ? "System record " : "Archive file ") + page.file + ", " + page.name);
     slide.setAttribute("aria-labelledby", "bp-tab-" + i);
 
     var sheetWrap = document.createElement("figure");
@@ -571,7 +585,7 @@
 
       var mark = document.createElement("p");
       mark.className = "bp-sheet__mark";
-      mark.textContent = "Archive // world record";
+      mark.textContent = system ? "Gameplay // system record" : "Archive // world record";
 
       var title = document.createElement("h2");
       title.className = "bp-sheet__title";
@@ -644,7 +658,7 @@
 
     var note = document.createElement("p");
     note.className = "bp-info__build";
-    note.textContent = "Archive file " + page.file + " · " + ((page.shots && page.shots.length) ? "full profile · swipe the shots on the left" : "world record · part of the swipe-able GDD");
+    note.textContent = (system ? "System record " : "Archive file ") + page.file + " · " + (system ? "gameplay inventory · current Unity build" : ((page.shots && page.shots.length) ? "full profile · swipe the shots on the left" : "world record · part of the swipe-able GDD"));
     info.appendChild(note);
 
     if (page.download && page.download.href) {
@@ -680,13 +694,14 @@
 
   function tabLabel(idx) {
     if (idx < cities.length) return "City record " + (idx + 1) + ": " + cities[idx].name;
-    var a = archive[idx - cities.length];
-    return ((a.shots && a.shots.length) ? "Full profile " : "Archive record ") + a.file + ": " + a.name;
+    var a = recordAt(idx);
+    if (!a) return "Record " + (idx + 1);
+    var kind = isGameplay(idx) ? "System record " : ((a.shots && a.shots.length) ? "Full profile " : "Archive record ");
+    return kind + a.file + ": " + a.name;
   }
 
   function isProfile(idx) {
-    if (idx < cities.length) return false;
-    var a = archive[idx - cities.length];
+    var a = recordAt(idx);
     return !!(a && a.shots && a.shots.length);
   }
 
@@ -702,7 +717,8 @@
         b.setAttribute("aria-controls", "bp-slide-" + idx);
         b.setAttribute("aria-selected", "false");
         b.setAttribute("aria-label", tabLabel(idx));
-        b.title = idx < cities.length ? cities[idx].name : (isProfile(idx) ? "Full profile · " : "") + archive[idx - cities.length].file + " · " + archive[idx - cities.length].name;
+        var rec = recordAt(idx);
+        b.title = idx < cities.length ? cities[idx].name : (isProfile(idx) ? "Full profile · " : (isGameplay(idx) ? "System · " : "")) + rec.file + " · " + rec.name;
         b.textContent = pad2(idx + 1);
         b.addEventListener("click", function () {
           go(idx);
@@ -724,12 +740,13 @@
       dots[k].setAttribute("aria-selected", k === at ? "true" : "false");
     }
     if (countEl) countEl.textContent = pad2(at + 1) + " / " + pad2(N);
-    if (kindEl) kindEl.textContent = at < cities.length ? "City record" : (isProfile(at) ? "Full profile" : "Archive record");
+    if (kindEl) kindEl.textContent = at < cities.length ? "City record" : (isProfile(at) ? "Full profile" : (isGameplay(at) ? "System record" : "Archive record"));
     if (!quiet) burst(1);
   }
 
   for (var i = 0; i < cities.length; i++) buildSlide(cities[i], i);
   for (var j = 0; j < archive.length; j++) buildDoc(archive[j], cities.length + j);
+  for (var g = 0; g < gameplay.length; g++) buildDoc(gameplay[g], cities.length + archive.length + g);
   buildDots();
   go(0, true);
 

@@ -176,14 +176,20 @@ website and the newsletter. That is the project name, not the game name.
   `ARC-09`): the swipe-able GDD and the world backstory from
   `The Phiber Wire Story Final.odt` and `Phiber Wire GDD (v1.0).md`. Each Archive
   slide has a record sheet on the left and label/text entries plus body lines on
-  the right, with no upload button. The Metro One record (`ARC-06`) is a full
+  the right, with no upload button. After the Archive come the Gameplay records
+  (`window.AVBV_BACKPAGE.gameplay`, `SYS-01` to `SYS-21`): one system record for
+  each mechanic in the current Unity build, read from
+  `Phiber Wire Gameplay Inventory.md` at the project root (27 December 2026).
+  They use the same slide shape (sheet, lead, entries, body) with no upload
+  button. The Metro One record (`ARC-06`) is a full
   profile: its left side is a nested swipeable shot carousel (six Unity views:
   portal, tunnel mouth, tunnel loop, station, train and maintenance halls) while
   its description and details stay on the right. The MOAB record (`ARC-02`) also
   carries `download` (`label`, `href`, `download`, `title`) for
   `assets/docs/MOAB_Classified_Dossier.pdf`. The counter and the kind label in
   the gallery head follow the slide (`City record`, `Archive record` or
-  `Full profile`), and the dots number all twelve pages. The three city shots are current Unity progress
+  `Full profile` or `System record`), and the dots number all 33 pages (3 cities,
+  9 Archive files, 21 Gameplay records). The three city shots are current Unity progress
   shots in `assets/img/backpage/` (`west-crater.jpg`, `east-crater.jpg`,
   `crater-bay.jpg`); the Metro One shots are `metro-one-*.jpg` in the same folder.
   The full GDD PDF is `assets/docs/phiber-wire-gdd-v1.0.pdf`,
@@ -216,6 +222,17 @@ and tools exist:
   the browser only). Keep the canon lines in `assets/backpage-data.js` in step with
   the hub entries in `assets/sat-data.js` and the build line in step with the smoke
   test report.
+- Back Page Gameplay records: `gameplay` in `assets/backpage-data.js` holds the
+  twenty-one system records `SYS-01` to `SYS-21` (snapshot, the room, Dream OS
+  and power, desktop menu, NNV, satellite, telephony, companion phone, wire and
+  web, Civil Registry, case file, Solder, discs, story, highway, player and
+  vehicles, cities and metro, main menu, keys, saves, parked systems). Keep them
+  in step with `Phiber Wire Gameplay Inventory.md` at the project root when a
+  system is built, wired or changed, and move an entry out of Not Yet Wired when
+  it gets hooked to the game. Add a record by appending an object to the
+  `gameplay` list with the same fields as an Archive record (file, stamp, tag,
+  name, line, lead, source, entries, body). The counter, dots, kind label
+  (`System record`) and swipe follow it.
 - Back Page Archive (the swipe-able GDD): `archive` in `assets/backpage-data.js` holds
   the nine Archive files `ARC-01` to `ARC-09` (world backstory and game facts). Keep
   them in step with `Phiber Wire GDD (v1.0).md` at the project root and
