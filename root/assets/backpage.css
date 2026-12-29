@@ -455,3 +455,12 @@ html.no-fx body.page--backpage .bp-track { transition: none; }
   body.page--backpage .bp-title::after { display: none; }
   body.page--backpage .bp-track { transition: none; }
 }
+
+/* Ghost in the Code event records: camera feed image, event mark and reference links. */
+body.page--backpage .bp-shot.bp-ghost { display: flex; flex-direction: column; }
+body.page--backpage .bp-ghost .bp-shot__frame { position: relative; }
+body.page--backpage .bp-ghost__missing { margin: 0; padding: 46px 12px; text-align: center; font-size: 12px; letter-spacing: .14em; color: var(--bp-red); }
+body.page--backpage .bp-ghost__mark { margin: 8px 0 0; padding: 0 12px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: #b7655b; }
+body.page--backpage .bp-ghost__refs { display: flex; flex-direction: column; gap: 4px; margin: 2px 0 8px; font-size: 12px; line-height: 1.5; }
+body.page--backpage .bp-ghost__refs p { margin: 0; overflow-wrap: anywhere; }
+body.page--backpage .bp-ghost__refs a { color: var(--bp-red); text-decoration: underline; }

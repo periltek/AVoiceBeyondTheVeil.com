@@ -8,6 +8,9 @@
 // sheet and one set of world facts per file, swiped in the same carousel.
 // Then the Gameplay records (DATA.gameplay): one system record for each
 // mechanic in the Unity build, drawn with the same slide shape.
+// After the Gameplay records come the Ghost in the Code events (DATA.tickets):
+// one Ghost record for each logged event, with its camera feed image, event
+// facts, description and reference links.
 // Nothing is sent anywhere.
 // Entry: the page opens only from the crossbones icon on the Layr tool bar,
 // which sets sessionStorage "avbv.backpage.entry.v1" before it navigates.
@@ -23,6 +26,7 @@
   var cities = DATA.cities || [];
   var archive = DATA.archive || [];
   var gameplay = DATA.gameplay || [];
+  var tickets = DATA.tickets || [];
   var gdd = DATA.gdd || null;
 
   var gallery = document.querySelector("[data-bp-gallery]");
@@ -217,16 +221,23 @@
   var kindEl = gallery.querySelector("[data-bp-kind]");
   if (!stage || !track) return;
 
-  var N = cities.length + archive.length + gameplay.length;
+  var ghostStart = cities.length + archive.length + gameplay.length;
+  var N = ghostStart + tickets.length;
 
   function isGameplay(idx) {
-    return idx >= cities.length + archive.length;
+    return idx >= cities.length + archive.length && idx < ghostStart;
+  }
+
+  function isGhost(idx) {
+    return idx >= ghostStart;
   }
 
   function recordAt(idx) {
     if (idx < cities.length) return null;
     var k = idx - cities.length;
-    return k < archive.length ? archive[k] : (gameplay[k - archive.length] || null);
+    if (k < archive.length) return archive[k];
+    k -= archive.length;
+    return k < gameplay.length ? gameplay[k] : (tickets[k - gameplay.length] || null);
   }
   var saved = loadSaved();
   var views = [];
@@ -692,10 +703,135 @@
     track.appendChild(slide);
   }
 
+  // Ghost slide: a logged "Ghost in the Code" event. Left: the camera feed image
+  // captured with the event. Right: the event facts, description and reference links.
+  function buildGhost(page, i) {
+    var slide = document.createElement("article");
+    slide.className = "bp-slide bp-slide--doc bp-slide--ghost";
+    slide.id = "bp-slide-" + i;
+    slide.setAttribute("role", "tabpanel");
+    slide.setAttribute("aria-roledescription", "slide");
+    slide.setAttribute("aria-label", (i + 1) + " of " + N + ": Ghost in the Code event " + page.id + ", " + page.name);
+    slide.setAttribute("aria-labelledby", "bp-tab-" + i);
+
+    var shotWrap = document.createElement("figure");
+    shotWrap.className = "bp-shot bp-ghost";
+
+    var frame = document.createElement("div");
+    frame.className = "bp-shot__frame";
+    if (page.image) {
+      var img = document.createElement("img");
+      img.className = "bp-shot__img";
+      img.src = page.image;
+      img.alt = page.alt || ("Camera feed for event " + page.id);
+      img.draggable = false;
+      img.decoding = "async";
+      img.loading = "lazy";
+      frame.appendChild(img);
+    } else {
+      var missing = document.createElement("p");
+      missing.className = "bp-ghost__missing";
+      missing.textContent = "NO FEED CAPTURED";
+      frame.appendChild(missing);
+    }
+    var cap = document.createElement("p");
+    cap.className = "bp-shot__cap";
+    cap.textContent = page.stamp || "Ghost in the Code";
+    frame.appendChild(cap);
+    shotWrap.appendChild(frame);
+
+    var mark = document.createElement("p");
+    mark.className = "bp-ghost__mark";
+    mark.textContent = "Ghost in the Code // event record";
+    shotWrap.appendChild(mark);
+
+    var info = document.createElement("div");
+    info.className = "bp-info";
+
+    var tag = document.createElement("p");
+    tag.className = "bp-info__tag";
+    tag.textContent = page.tag || "Ghost in the Code · event record";
+
+    var name = document.createElement("h2");
+    name.className = "bp-info__name";
+    name.textContent = page.name || page.id;
+
+    var line = document.createElement("p");
+    line.className = "bp-info__line";
+    line.textContent = page.title || "Ghost in the Code";
+
+    info.appendChild(tag);
+    info.appendChild(name);
+    info.appendChild(line);
+
+    var kv = document.createElement("dl");
+    kv.className = "bp-kv";
+    var rows = page.entries || [];
+    for (var r = 0; r < rows.length; r++) {
+      var dt = document.createElement("dt");
+      dt.textContent = rows[r][0];
+      var dd = document.createElement("dd");
+      dd.textContent = rows[r][1];
+      kv.appendChild(dt);
+      kv.appendChild(dd);
+    }
+    info.appendChild(kv);
+
+    var body = page.body || [];
+    if (body.length) {
+      var paras = document.createElement("div");
+      paras.className = "bp-doc__body";
+      for (var b = 0; b < body.length; b++) {
+        var p = document.createElement("p");
+        p.textContent = body[b];
+        paras.appendChild(p);
+      }
+      info.appendChild(paras);
+    }
+
+    var refs = page.refs || [];
+    if (refs.length) {
+      var refHead = document.createElement("p");
+      refHead.className = "bp-info__tag";
+      refHead.textContent = "Reference links";
+      info.appendChild(refHead);
+      var refList = document.createElement("div");
+      refList.className = "bp-ghost__refs";
+      for (var k = 0; k < refs.length; k++) {
+        var item = document.createElement("p");
+        if (refs[k].url) {
+          var a = document.createElement("a");
+          a.href = refs[k].url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = refs[k].url;
+          item.appendChild(a);
+        }
+        if (refs[k].detail) {
+          var sp = document.createElement("span");
+          sp.textContent = (refs[k].url ? " — " : "") + refs[k].detail;
+          item.appendChild(sp);
+        }
+        refList.appendChild(item);
+      }
+      info.appendChild(refList);
+    }
+
+    var note = document.createElement("p");
+    note.className = "bp-info__build";
+    note.textContent = page.source || ("Ghost record " + page.id + " · ghost event log");
+    info.appendChild(note);
+
+    slide.appendChild(shotWrap);
+    slide.appendChild(info);
+    track.appendChild(slide);
+  }
+
   function tabLabel(idx) {
     if (idx < cities.length) return "City record " + (idx + 1) + ": " + cities[idx].name;
     var a = recordAt(idx);
     if (!a) return "Record " + (idx + 1);
+    if (isGhost(idx)) return "Ghost record " + a.id + ": " + (a.name || a.title || "");
     var kind = isGameplay(idx) ? "System record " : ((a.shots && a.shots.length) ? "Full profile " : "Archive record ");
     return kind + a.file + ": " + a.name;
   }
@@ -718,7 +854,7 @@
         b.setAttribute("aria-selected", "false");
         b.setAttribute("aria-label", tabLabel(idx));
         var rec = recordAt(idx);
-        b.title = idx < cities.length ? cities[idx].name : (isProfile(idx) ? "Full profile · " : (isGameplay(idx) ? "System · " : "")) + rec.file + " · " + rec.name;
+        b.title = idx < cities.length ? cities[idx].name : (isGhost(idx) ? "Ghost · " + rec.id + " · " + rec.name : (isProfile(idx) ? "Full profile · " : (isGameplay(idx) ? "System · " : "")) + rec.file + " · " + rec.name);
         b.textContent = pad2(idx + 1);
         b.addEventListener("click", function () {
           go(idx);
@@ -740,13 +876,14 @@
       dots[k].setAttribute("aria-selected", k === at ? "true" : "false");
     }
     if (countEl) countEl.textContent = pad2(at + 1) + " / " + pad2(N);
-    if (kindEl) kindEl.textContent = at < cities.length ? "City record" : (isProfile(at) ? "Full profile" : (isGameplay(at) ? "System record" : "Archive record"));
+    if (kindEl) kindEl.textContent = at < cities.length ? "City record" : (isGhost(at) ? "Ghost record" : (isProfile(at) ? "Full profile" : (isGameplay(at) ? "System record" : "Archive record")));
     if (!quiet) burst(1);
   }
 
   for (var i = 0; i < cities.length; i++) buildSlide(cities[i], i);
   for (var j = 0; j < archive.length; j++) buildDoc(archive[j], cities.length + j);
   for (var g = 0; g < gameplay.length; g++) buildDoc(gameplay[g], cities.length + archive.length + g);
+  for (var t = 0; t < tickets.length; t++) buildGhost(tickets[t], ghostStart + t);
   buildDots();
   go(0, true);
 
