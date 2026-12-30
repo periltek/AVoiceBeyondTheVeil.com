@@ -271,3 +271,27 @@ and tools exist:
   `PhiberHighwaySigns` and `PhiberRoadMapProjection`. The game builds its overlay as
   `PH_RoadMapOverlay.png`; the site draws the layer as SVG in `assets/sat.js`.
   Update the Signs, road map and Satellite road layer together.
+- Resources page: `resources.html` lists the world prefabs from the Prefab
+  Generation scene in the Back Page style (red CRT), linked from `index.html`
+  only (nav and Try the examples list), not from the Layr and not from the Back
+  Page. `window.AVBV_RESOURCES` in `assets/resources-data.js` holds the eleven
+  building blocks (`blocks`: id, name, tag, line, lead, scene, count, shots and
+  prefabs with name, size and optional note) and the 50 set and prop blocks
+  (`sets`: name, count, names), including the nine Electronics blocks (115
+  prefabs) that come from `Assets/Editor/PhiberElectronicsGen.cs`. `assets/resources.js` draws the cards and the
+  set list; `assets/resources.css` holds the listing styles scoped to
+  `body.page--resources` and `assets/backpage.css` supplies the palette, tube
+  and title flicker. Shots are renders of the Prefab Generation scene in
+  `assets/img/resources/`; the close-up is `start-set-closeup.jpg` (`_B5` beside
+  `_B4` in the Buildings - Start Set block). Sizes are active renderer bounds in
+  meters (width x height x depth). Keep the blocks, prefab names, sizes and
+  shots in step with `PhiberBuildingGen.BuildingBlocks` and
+  `PhiberBuildingGen.OtherBlocks` in `Assets/Editor/PhiberBuildingGen.cs`.
+  `Assets/Editor/PhiberResources.cs` holds the render helpers.
+- Electronics library: `Assets/Editor/PhiberElectronicsGen.cs` holds the item
+  list, builds one prefab per electronics item into
+  `Assets/_Geometry/_Electronics & Tech/_Prefabs/` with URP/Lit materials in
+  `_Materials/`, lays out the nine Electronics blocks in the Prefab Generation
+  scene and checks them (`Build` and `Verify`). Its block names are in
+  `PhiberBuildingGen.OtherBlocks`. Sources sit under
+  `_Electronics & Tech/_<Category>/<slug>/`.

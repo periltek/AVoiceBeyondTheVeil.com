@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resources - A Voice Beyond the Veil</title>
+<meta name="description" content="World resources: the Phiber Wire building prefabs and set pieces, with render shots from the Unity Prefab Generation scene.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="./assets/site.css">
+<link rel="stylesheet" href="./assets/backpage.css">
+<link rel="stylesheet" href="./assets/resources.css">
+<script>try{if(localStorage.getItem("avbv.fx.v1")==="0"||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.classList.add("no-fx")}catch(e){}</script>
+</head>
+<body class="page page--backpage page--resources page--crt">
+
+<!-- SVG filters for the CRT screen. The stylesheet points at these ids:
+     #crt-bend  a low, wavy glass push on the page text
+     #crt-haze  a soft cloudy smudge for the reflective glass layer -->
+<svg class="crt-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="crt-bend" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0018 0.0028" numOctaves="1" seed="7" result="bend"/>
+      <feDisplacementMap in="SourceGraphic" in2="bend" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="crt-haze" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.026 0.04" numOctaves="2" seed="11" result="noise"/>
+      <feColorMatrix in="noise" type="matrix"
+        values="0 0 0 0 0.42
+                0 0 0 0 0.9
+                0 0 0 0 0.62
+                0.22 0.22 0.22 0 -0.34" result="tint"/>
+      <feGaussianBlur in="tint" stdDeviation="0.8"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- Retro monitor. The bezel holds the curved glass screen (.crt). Everything on
+     this page sits on that screen, and tool panels stay fixed to the glass. -->
+<div class="monitor">
+  <div class="crt">
+    <div class="crt__scroll">
+
+<div class="trail">
+  <div class="wrap">
+    <span class="trail__dim">A Voice Beyond the Veil is a work of fiction.</span>
+    <a href="./disclosure.html">Read the disclosure</a>
+    <span class="trail__dim">World resources only: building prefabs and set pieces from the Prefab Generation scene.</span>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap masthead__top">
+    <a class="brand" href="./index.html">
+      <span class="brand__name">A Voice Beyond<br>the Veil</span>
+      <span class="brand__strap">World resources &middot; prefab library &middot; since 1974</span>
+    </a>
+    <div class="masthead__meta">
+      <span>World resources</span><br>
+      <span>Buildings &amp; set prefabs</span><br>
+      <span>Unity scene: Prefab Generation</span>
+    </div>
+  </div>
+  <nav class="nav wrap" aria-label="Sections">
+    <a href="./index.html">Front page</a>
+    <a href="./article.html">Dispatches</a>
+    <a href="./notice.html">Inbox</a>
+    <a href="./registry.html">Vehicle Registry</a>
+    <a href="./casefile.html">Case files</a>
+    <a href="./archive.html">Archive</a>
+    <a href="./glossary.html">Glossary</a>
+    <a href="./whois.html">WhoIs</a>
+    <a href="./resources.html" aria-current="page">Resources</a>
+    <a class="nav__end" href="./disclosure.html">About this site</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <div class="main">
+      <p class="kicker">World resources &middot; prefab library &middot; world building</p>
+      <h1 class="headline bp-title" data-text="Resources">Resources</h1>
+      <p class="dek">World building blocks for Phiber Wire: the building prefabs and set pieces we build the cities from. Every listing shows the prefab in the Unity Prefab Generation scene from several angles, with its size and the scene block it belongs to. The first listing is the Buildings - Start Set block, with _B5 in place beside the other start-set buildings.</p>
+      <p class="res-count" data-res-count></p>
+
+      <!-- The listings are drawn by assets/resources.js from
+           assets/resources-data.js (window.AVBV_RESOURCES): one card per
+           building block with shots and every prefab in the block, then the
+           set and prop prefabs. -->
+      <div class="res-list" data-res-list>
+        <noscript><p class="notice-box">The listings need JavaScript. They are drawn from assets/resources-data.js.</p></noscript>
+      </div>
+
+      <h2 class="headline" style="margin-top:34px">Set and prop prefabs</h2>
+      <p class="dek">The rest of the prefab library in the same scene: 50 sets of street dressing, industrial pieces, subway parts, fences, grid core parts and electronics. The nine Electronics sets hold 115 prefabs: computers, handhelds, screens and TVs, audio and cameras, phones and payments, servers and network, data storage, components and parts, and security and medical. Open a set to see its prefab names.</p>
+      <div class="res-sets" data-res-sets></div>
+
+      <div class="notice-box">
+        <strong>Start Set close-up</strong>
+        The first shot in the first listing is the close-up of the Buildings - Start Set block: _B5 in place beside _B4. The _B5 front and three-quarter shots follow it. All sizes are the active renderer bounds in the scene, in meters (width &times; height &times; depth).
+      </div>
+
+      <!-- Build note. The page is public and linked from the front page only
+           (index.html nav and the Try the examples list); it is not on the
+           Layr and not on the Back Page. The look comes from backpage.css
+           (scoped to body.page--backpage) and resources.css (scoped to
+           body.page--resources). Data: assets/resources-data.js
+           (window.AVBV_RESOURCES), read from the Prefab Generation scene on
+           30 December 2026. Shots are renders of the same scene saved under
+           assets/img/resources/ (start-set-closeup.jpg, b5-front.jpg,
+           b5-angle.jpg, b1.jpg to b4.jpg, then two shots per other building
+           block). Sizes come from active renderer bounds; the Doors that hold
+           bad prefab bounds in _B1 to _B4 are left out of the size. Keep the
+           listings in step with PhiberBuildingGen.BuildingBlocks and
+           PhiberBuildingGen.OtherBlocks in Assets/Editor/PhiberBuildingGen.cs
+           and with the prefab renders. Nothing is sent anywhere. -->
+    </div>
+
+    <aside class="side">
+      <section class="card">
+        <h2 class="card__title">How to read a listing</h2>
+        <p>Each card is one block of the Prefab Generation scene. The top strip holds shots of the block from different angles. Under it are the block label, the prefab count and the lead, then every prefab in the block with its size. Sizes are active renderer bounds: width, height and depth in meters.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card__title">Where the shots come from</h2>
+        <p>The shots are renders of the Buildings blocks in the Unity Prefab Generation scene. The close-up shows _B5 in place with the other Buildings - Start Set prefabs. The other shots show one prefab at a time from the front and from a higher side angle, so the rest of the library stays in frame as the world behind it.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card__title">Start Set &middot; _B5</h2>
+        <p>_B5 is the new five-storey apartment block built with the Building Maker Toolset kit: red-brick ground floor, cream upper floors, double glass entrance, roof cornice, downpipe, air conditioners and fuse boxes. It sits at the east end of the start-set row.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card__title">World resources only</h2>
+        <p>This page lists world prefabs only. The Layr tools, the Back Page records and the other county pages stay where they are. The front page links here.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card__title">Reminder</h2>
+        <p>A Voice Beyond the Veil is fiction. Nothing here is a live record, and nothing on this page sends data anywhere.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <p class="footer__note">A Voice Beyond the Veil is a work of fiction. The Kessler County Records Office does not exist, and neither do the people, companies and documents on this site.</p>
+    <p class="footer__meta">Published for a game. Every telephone number is a 555 number. Do not contact anyone named here. <a href="./disclosure.html">Disclosure and safety</a>.</p>
+    <p class="footer__small"><a href="./disclosure.html">Disclosure</a><a href="./archive.html">Archive</a><a href="./index.html">Front page</a><span style="float:right">World resources &middot; prefab library</span></p>
+  </div>
+</footer>
+
+    </div>
+
+    <!-- Screen layers. They take no clicks. -->
+    <div class="crt__glow" aria-hidden="true"></div>
+    <div class="crt__haze" aria-hidden="true"></div>
+    <div class="crt__scan" aria-hidden="true"></div>
+    <div class="crt__glass" aria-hidden="true"></div>
+    <div class="crt__vignette" aria-hidden="true"></div>
+
+  </div>
+
+  <div class="monitor__plate" aria-hidden="true">
+    <span>AVBTV <b>// resources</b></span>
+    <span class="monitor__led"></span>
+  </div>
+</div>
+
+<!-- PC base. The monitor sits on this case. The badge brands the machine.
+     The county desk has no floppy tool; the Layr tool bar holds the Warez
+     floppy. The power button shuts down to shutdown.html and powers up from
+     there. -->
+<div class="pcbase" data-pcbase>
+  <div class="pcbase__front">
+    <div class="pcbase__badge">
+      <img src="./assets/img/periltek-badge.webp" alt="Periltek">
+    </div>
+    <div class="pcbase__id" aria-hidden="true">
+      <span>PERILTEK <b>PT-04</b></span>
+      <small>RECORDS TERMINAL &middot; 1996</small>
+    </div>
+    <div class="pcbase__bay">
+      <div class="pcbase__drive" data-floppy-drive title="3.5 inch disc drive">
+        <span class="pcbase__drive-label">FDD 3.5</span>
+        <span class="pcbase__slot" aria-hidden="true"></span>
+        <span class="pcbase__drive-led" data-drive-led aria-hidden="true"></span>
+        <button class="pcbase__eject" type="button" data-floppy-eject aria-label="Eject Warez disk" title="Eject disk">&uarr;</button>
+        <span class="pcbase__disk" data-floppy-disk aria-hidden="true">
+          <span class="pcbase__disk-shutter"></span>
+          <span class="pcbase__disk-label">Warez</span>
+        </span>
+      </div>
+      <span class="pcbase__lcd" data-floppy-lcd aria-live="polite">A:</span>
+    </div>
+    <div class="pcbase__power-wrap">
+      <span class="pcbase__power-led" aria-hidden="true"></span>
+      <button class="pcbase__power" type="button" data-power aria-label="Shut down the PC" title="Shut down the PC">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/></svg>
+      </button>
+      <span class="pcbase__power-txt" aria-hidden="true">PWR</span>
+    </div>
+  </div>
+</div>
+
+<script src="./assets/site.js" defer></script>
+<script src="./assets/gate.js" defer></script>
+<script src="./assets/fx.js" defer></script>
+<script src="./assets/machine.js" defer></script>
+<script src="./assets/resources-data.js" defer></script>
+<script src="./assets/resources.js" defer></script>
+</body>
+</html>
