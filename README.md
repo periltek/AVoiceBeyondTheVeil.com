@@ -33,11 +33,11 @@ website and the newsletter. That is the project name, not the game name.
   `assets/sat-data.js` (`window.SAT`); the view, zoom, pan, detail, local hub viewer
   and the Roads and Nodes layer toggles live in `assets/sat.js`. Kessler County is the
   active hub. Hubs carry a `localHub` for an NNV-style micro hub (Kessler County,
-  North Rockford, East Crater, Inyo County, Acid Flats, Burning Lake and Crater Lake)
+  North Rockford, Stonehaven, Highridge, Central Spire, Inyo County, Acid Flats, Burning Lake and Crater Lake)
   or `connectOnly` for an info node: York City Ruins, Seattle, Dallas, Denver, Atlanta
   and The Angelen Reach are open connections to ruins, data and archives with no
   local hub. The Ivory Temple at Washington, D.C. is an open node reachable only from
-  the East Crater Civic Hub. Select a hub or one of its nodes and use Open local hub
+  the Central Spire Civic Hub. Select a hub or one of its nodes and use Open local hub
   to zoom into the hub and open its local network in the Satellite stage, in normal
   and full screen mode; the local view uses the NNV 100 by 68 grid and a
   `localHub.region` crop of `assets/img/world-map.jpg`. The Satellite map shows all
@@ -52,7 +52,7 @@ website and the newsletter. That is the project name, not the game name.
   three routes, numbered exits and mile ticks every 10 miles over the primary map
   image. Interstate 1 (Continental Highway 1) connects Acid Flats to South Harbor
   Ruins. Interstate 2 (Great Lakes-Crater Loop) loops from South Harbor Ruins through
-  North Rockford, South Rockford, East Crater, Crater Bay and West Crater back to
+  North Rockford, South Rockford, Highridge, Central Spire and Stonehaven back to
   South Harbor Ruins. Interstate 3 (Inyo Loop) loops from Inyo County (Pearsonville
   Junction) through Crater Lake, Burning Lake and Acid Flats back to Inyo County. The
   loops meet Interstate 1 at Acid Flats and South Harbor Ruins. `window.SAT.roads` in
@@ -65,7 +65,7 @@ website and the newsletter. That is the project name, not the game name.
   step with `PhiberHighwayLevelBuilder`, `PhiberHighwaySigns` and
   `PhiberRoadMapProjection` under `Assets/_Phiber/MasterEditors/HighwayLevel`. The legend map
   `Assets/_Environments/World Map - Large With Legend.png` names the ten locations
-  (North Rockford, South Rockford, West Crater, Crater Bay, East Crater, South Harbor
+  (North Rockford, South Rockford, Stonehaven, Highridge, Central Spire, South Harbor
   Ruins, Acid Flats, Burning Lake, Inyo County and Crater Lake). Its numbers label
   places and are not exit numbers.
 - The map source files live in `Assets/_Environments/`: `World Map - Large.png`
@@ -133,13 +133,9 @@ website and the newsletter. That is the project name, not the game name.
 - The Tools widget opens the tools list from `TOOLS` in `assets/widgets.js`. Vehicle
   Registry, WhoIs, Archive, Inbox and Satellite open their pages. Inbox replaces
   Notices in the title only; the page content is still the notice page.
-- The two Steganography tools are placeholder promotional links for now: one opens
-  `https://periltek.com/` and one opens the direct Spit on It video on YouTube
-  (`https://www.youtube.com/watch?v=6r0_s1OUMrY`). Add both to the editor/wizard
-  list so they are not forgotten. Replace them with real tools later, or keep them
-  as links until those tools exist. Change `STEG_PLACEHOLDERS` in
-  `assets/widgets.js`, the Tool bar options build note and the editor/wizard entry
-  together.
+- The old Steganography promotional links are retired from the Tools list. The
+  Tools list now holds only the game pages: Vehicle Registry, WhoIs, Archive,
+  Inbox and Satellite.
 - The Warez library is a hidden Layr page at `warez.html`. It is noindex, nofollow
   and has no public menu link. It hides inside the county's own records network as a
   backdoor, under the Records Office's nose. It lists 10 common tool types from the
@@ -169,8 +165,8 @@ website and the newsletter. That is the project name, not the game name.
   When the icon runs, `assets/layr.js` sets the tab mark `avbv.backpage.entry.v1` in
   `sessionStorage` and then opens the page; without the mark the gallery stays sealed
   and shows the no-entry notice.   The gallery is a swipe carousel with one slide per
-  crater city from `assets/backpage-data.js` (`window.AVBV_BACKPAGE`): West Crater,
-  East Crater and Crater Bay. Each slide has a shot, the canon lines from the hub
+  crater city from `assets/backpage-data.js` (`window.AVBV_BACKPAGE`): Stonehaven,
+  Central Spire and Highridge. Each slide has a shot, the canon lines from the hub
   entries in `assets/sat-data.js`, and the latest Unity build line. After the city
   slides come the Archive slides (`window.AVBV_BACKPAGE.archive`, `ARC-01` to
   `ARC-09`): the swipe-able GDD and the world backstory from
@@ -209,15 +205,11 @@ website and the newsletter. That is the project name, not the game name.
 Keep these entries on the editor/wizard list so they are updated when the real pages
 and tools exist:
 
-- Steganography: Hide: placeholder link to `https://periltek.com/`
-  (`STEG_PLACEHOLDERS` in `assets/widgets.js`).
-- Steganography: Read: placeholder link to
-  `https://www.youtube.com/watch?v=6r0_s1OUMrY`.
 - Warez library: all 20 packages in `assets/warez-data.js`. Each package has an
   empty `download` field and a `hook` (`warez/download/<id>`). Set `download` to the
   secret in-game download page and add the package id to the software crafting list.
 - The Back Page shots: `assets/img/backpage/` holds current Unity progress shots for
-  West Crater, East Crater and Crater Bay. Replace a shot with a fresh build shot when
+  Stonehaven, Central Spire and Highridge. Replace a shot with a fresh build shot when
   the cities change, or let the Curator upload a new shot on `backpage.html` (kept in
   the browser only). Keep the canon lines in `assets/backpage-data.js` in step with
   the hub entries in `assets/sat-data.js` and the build line in step with the smoke
@@ -253,10 +245,10 @@ and tools exist:
   the door value, the Layr card and this note in step.
 - SubLayr hubs: `assets/sat-data.js` holds the hubs, hub positions and SubLayr trunks
   for the Satellite tool. Kessler County is the active hub; the other hubs are
-  placeholders in canon. Any hub still connected to SubLayr is canon and feeds the
-  node system; keep the hub list, the node lists and the Satellite copy in step. Add
-  the real city networks when their chapters are ready, and cut a hub from SubLayr
-  when it must leave canon.
+  canon trunk hubs, and South Harbor Ruins and South Rockford open their local
+  networks later. Any hub still connected to SubLayr is canon and feeds the node
+  system; keep the hub list, the node lists and the Satellite copy in step. Cut a
+  hub from SubLayr when it must leave canon.
 - World map: `Assets/_Environments/World Map - Large.png` is the 4096x2731
   sharpened source. `Assets/_Environments/World Map.jpg` is the 1248x832 site copy
   at `root/assets/img/world-map.jpg`. The game uses the PNG for full satellite
@@ -273,7 +265,7 @@ and tools exist:
   Update the Signs, road map and Satellite road layer together.
 - Resources page: `resources.html` lists the world prefabs from the Prefab
   Generation scene in the Back Page style (red CRT), linked from `index.html`
-  only (nav and Try the examples list), not from the Layr and not from the Back
+  only (nav and Open the record list), not from the Layr and not from the Back
   Page. `window.AVBV_RESOURCES` in `assets/resources-data.js` holds the eleven
   building blocks (`blocks`: id, name, tag, line, lead, scene, count, shots and
   prefabs with name, size and optional note) and the 50 set and prop blocks
@@ -295,3 +287,25 @@ and tools exist:
   scene and checks them (`Build` and `Verify`). Its block names are in
   `PhiberBuildingGen.OtherBlocks`. Sources sit under
   `_Electronics & Tech/_<Category>/<slug>/`.
+- Logic summary PDF: `root/assets/docs/phiber-wire-logic-summary.pdf` is the
+  eight-page plain-language summary of the logic systems under `Assets/_Logic`,
+  `Assets/_Phiber`, `Assets/Editor` and `Assets/#Internal`. The glossary page
+  links it from the download box with the label Download Logic Summary (PDF).
+  Rebuild the PDF when a logic system is added, wired or changed, and keep it
+  in step with `Phiber Wire Gameplay Inventory.md` and the system counts.
+  Update the glossary download box and `Changes & Edits.txt` with the PDF.
+- Site canon pass (31 December 2026): the three crater cities are Stonehaven
+  (industrial), Highridge (governmental) and Central Spire (corporate head and
+  old-world military remnants). Keep the old ids and file names unchanged:
+  `westcrater` is Stonehaven, `craterbay` is Highridge and `eastcrater` is Central
+  Spire. The old West/East/Crater Bay names must not return to site copy. The
+  Archive files `ARC-01` to `ARC-09` in `assets/backpage-data.js` and the city
+  slides carry the story canon: the Lightning War and MOAB, the long winter and
+  Rockford, the Crater Complex classes, President & CEO Coolidge and the Eugenics
+  program, Metro One and Metro Two, The Life Line and the Rural Ruins, Acid Flats
+  and Pearsonville, Agents and Hackers, hide and seek, re-education, gates and
+  fake-document quizzes, vehicles, jobs, LambdaCam, pacification weapons and the
+  Kessler County Archives website hook into the Layr. `assets/sat-data.js` holds
+  named NNV nodes for all three city hubs; no node or stitch uses placeholder IP
+  addresses. Update the Archive records, glossary, Satellite copy and README
+  together when the canon changes.

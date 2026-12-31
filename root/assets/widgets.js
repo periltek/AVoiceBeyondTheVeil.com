@@ -15,17 +15,17 @@
   // All county widgets start removed from the tool bar. The options page adds
   // them: the first four added fill hotkeys 1 to 4, and later ones wait in the
   // tray. LAYR_WIDGETS: the Curator tools. The Layr page shows all of them.
-  // state: "works now" opens a tool panel or a page. "at launch" is a placeholder.
+  // state: "works now" opens a tool panel or a page. Other states mark tools that open with later episodes.
   // tool: true means the widget opens a tool panel. It can still hold a hotkey.
   // href: the widget opens its page when its hotkey runs.
   var COUNTY_WIDGETS = [
     {
-      id: "help", name: "Help", state: "at launch",
-      what: "How to play, command examples, and short guides written as news reports.",
+      id: "help", name: "Help", state: "in-game tool",
+      what: "How to play, command reference, and short guides written as news reports.",
       icon: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.8 2.8 0 1 1 3.9 2.5c-.8.4-1.3 1-1.3 1.9"/><path d="M12 17.2h.01"/>',
     },
     {
-      id: "news", name: "News", state: "at launch",
+      id: "news", name: "News", state: "in-game tool",
       what: "Plays the reels and promos for the episode.",
       icon: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8 M8 13h8 M8 17h5"/>',
     },
@@ -36,7 +36,7 @@
     },
     {
       id: "tools", name: "Tools", state: "works now", tool: true,
-      what: "Opens the tools list: Vehicle Registry, WhoIs, Archive, Inbox and the Steganography tools.",
+      what: "Opens the tools list: Vehicle Registry, WhoIs, Archive, Inbox and Satellite.",
       icon: '<path d="M4 6h16v12H4z"/><path d="M7 10l2 2-2 2 M11 14h4"/>',
     },
     {
@@ -97,32 +97,32 @@
       icon: '<circle cx="12" cy="8" r="4.9"/><path d="M7.1 8h9.8 M12 3.1c1.8 2.1 1.8 7.7 0 9.8 M12 3.1c-1.8 2.1-1.8 7.7 0 9.8"/><path d="M4.4 14.6l15.2 5.4 M19.6 14.6L4.4 20"/><circle cx="4.2" cy="14.4" r="1.2"/><circle cx="19.8" cy="14.4" r="1.2"/><circle cx="4.2" cy="20.2" r="1.2"/><circle cx="19.8" cy="20.2" r="1.2"/>',
     },
     {
-      id: "tuner", name: "Tuner", state: "at launch",
+      id: "tuner", name: "Tuner", state: "in-game tool",
       what: "Reads a carrier on line 04. Finds a signal under the noise.",
       icon: '<circle cx="12" cy="12" r="8"/><path d="M12 12l4-4"/><circle cx="12" cy="12" r="1.6"/>',
     },
     {
-      id: "indexer", name: "Indexer", state: "at launch",
+      id: "indexer", name: "Indexer", state: "in-game tool",
       what: "Searches the public record for one name or one number.",
       icon: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l5 5"/>',
     },
     {
-      id: "tracewatch", name: "Tracewatch", state: "at launch",
+      id: "tracewatch", name: "Tracewatch", state: "in-game tool",
       what: "Watches an agent follow a line. Shows how far the trace has gone.",
       icon: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
     },
     {
-      id: "wire", name: "Wire", state: "at launch",
+      id: "wire", name: "Wire", state: "in-game tool",
       what: "Reads the PhiberWire, the hacker newspaper that prints inside the Layr.",
       icon: '<path d="M5 5h11v14H5z"/><path d="M16 8h3v9a2 2 0 0 1-2 2H7"/><path d="M8 9h5 M8 12h5 M8 15h3"/>',
     },
     {
-      id: "beacon", name: "Beacon", state: "at launch",
+      id: "beacon", name: "Beacon", state: "in-game tool",
       what: "Marks the next drop on the channel, so a clue is not missed.",
       icon: '<path d="M12 21v-9"/><circle cx="12" cy="10" r="2.4"/><path d="M7.6 5.6a6.4 6.4 0 0 0 0 8.8"/><path d="M16.4 5.6a6.4 6.4 0 0 1 0 8.8"/>',
     },
     {
-      id: "ledger", name: "Ledger", state: "at launch",
+      id: "ledger", name: "Ledger", state: "in-game tool",
       what: "Adds up a public account, such as a water bill or a rent line.",
       icon: '<path d="M4 5h16v14H4z"/><path d="M9 5v14"/><path d="M4 10h16"/>',
     },
@@ -134,25 +134,7 @@
   }
 
   // The tools list opened by the Tools widget. The site tools open their pages.
-  // The two Steganography entries are placeholder promotional links for now: one
-  // points to Periltek.com, the other to the Spit on It video on YouTube. For the
-  // build: keep both on the editor/wizard list so they are easy to find and
-  // replace with real tools later if they cannot be built now. The Warez library
-  // is hidden in the Layr, not in this public list.
-  var STEG_PLACEHOLDERS = [
-    {
-      id: "steg-hide", name: "Steganography: Hide", promo: true, external: true,
-      what: "Hides a message inside an image file.",
-      href: "https://periltek.com/",
-      icon: '<path d="M4 5h16v14H4z"/><circle cx="9" cy="10" r="1.4"/><path d="M4 17l5-4 4 3 3-2 4 3"/>',
-    },
-    {
-      id: "steg-read", name: "Steganography: Read", promo: true, external: true,
-      what: "Reads a hidden message out of an image file.",
-      href: "https://www.youtube.com/watch?v=6r0_s1OUMrY",
-      icon: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
-    },
-  ];
+  // The Warez library is hidden in the Layr, not in this public list.
 
   var TOOLS = [
     {
@@ -185,7 +167,7 @@
       href: "./sat.html",
       icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2.5v3 M12 18.5v3 M2.5 12h3 M18.5 12h3"/>',
     },
-  ].concat(STEG_PLACEHOLDERS);
+  ];
 
   function widget(id) {
     for (var i = 0; i < COUNTY_WIDGETS.length; i++) if (COUNTY_WIDGETS[i].id === id) return COUNTY_WIDGETS[i];

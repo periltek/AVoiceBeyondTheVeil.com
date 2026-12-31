@@ -813,8 +813,8 @@
   }
 
   // ------------------------------------------------------------ triple craters
-  // Detail map of the three canon crater cities (Triple Crater Archipelago: West
-  // Crater, East Crater and Crater Bay) on assets/img/crater-archipelago.jpg. The ring, rim, gates and radial avenues
+  // Detail map of the three canon crater cities (Crater Complex: Stonehaven,
+  // Highridge and Central Spire) on assets/img/crater-archipelago.jpg. The ring, rim, gates and radial avenues
   // use the same design numbers as PhiberCraterCities.cs (1500 m ring, 1900 m
   // rim, 8 ring exits, 7 N-S and 6 E-W streets each side, 130 m apart). Each
   // city carries the street grid and ring ellipse measured on the crater map
@@ -873,7 +873,7 @@
     return craterCol(g.grid, (g.grid.cols.length - 1) / 2)[0];
   }
   // Grid point for design metres from the crater centre (x east, z north). The design grid
-  // spans +-845 m across and +-780 m in z; the map grid may have fewer, wider blocks (Crater Bay).
+  // spans +-845 m across and +-780 m in z; the map grid may have fewer, wider blocks (Highridge).
   function craterMetres(g, mx, mz) {
     if (!g.grid) return [g.cx, g.cy];
     var xOut = CR_GRID_SP * 0.5 + (CR_NS - 1) * CR_GRID_SP, zOut = CR_EW * CR_GRID_SP;
@@ -887,7 +887,7 @@
     var svg = svgEl("svg", {
       viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "xMidYMid meet",
       class: "sat-crater__svg", role: "img",
-      "aria-label": "Triple Crater Archipelago map",
+      "aria-label": "Crater Complex map",
     });
     svg.appendChild(svgEl("image", { href: CRATERS.src, x: "0", y: "0", width: String(W), height: String(H), preserveAspectRatio: "none", class: "sat-crater__img" }));
     var defsG = svgEl("defs", {});
@@ -1008,7 +1008,7 @@
     var box = c && Array.isArray(c.box) && c.box.length >= 4 ? c.box.map(Number) : [0, 0, craterView.W, craterView.H];
     craterView.svg.setAttribute("viewBox", box.join(" "));
     craterView.svg.classList.toggle("is-zoom", !!c);
-    if (craterTitleEl) craterTitleEl.textContent = c ? (c.name + " · " + c.hubName) : "Triple Crater Archipelago";
+    if (craterTitleEl) craterTitleEl.textContent = c ? (c.name + " · " + c.hubName) : "Crater Complex";
     if (craterViewEl) craterViewEl.textContent = c ? ("Zoomed in · " + (c.tagline ? c.tagline + " · " : "") + "street grid · " + c.stats) : "Overview · 3 crater cities · 8 ring exits each";
     if (craterTabsEl) {
       Array.prototype.forEach.call(craterTabsEl.querySelectorAll("[data-crater-tab]"), function (b) {
@@ -1029,7 +1029,7 @@
     cratersEl.hidden = false;
     cratersEl.classList.add("is-open");
     focusCrater(activeCrater);
-    sayView("Triple Crater Archipelago");
+    sayView("Crater Complex");
   }
 
   function closeCraters() {

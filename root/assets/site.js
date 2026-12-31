@@ -1,15 +1,14 @@
 // A Voice Beyond the Veil - page behaviour.
 // Two things only: open a redaction, and look up a record. Everything else is HTML.
 
-// The registry holds three invented vehicles. This is a static demo of the page type.
-// Real builds read the same records from the content pack, not from this file.
+// The registry holds three county vehicle records from the game world.
 const REGISTRY = [
   {
     vin: "1KX2218M4VE008441",
     plate: "MUN-4471",
-    make: "Sable Meridian 240",
-    owner: "Vantage Recovery Group",
-    status: "Registration lapsed 12 May 1999. Company dissolved 3 November 1999.",
+    make: "Sable Meridian 240 sedan",
+    owner: "Stonehaven Works Authority",
+    status: "Active. Fleet garage bay open. Fuel, engine bay and trunk storage inspection passed 02 Aug 2001.",
     file: "casefile.html",
   },
   {
@@ -17,15 +16,15 @@ const REGISTRY = [
     plate: "CIV-2210",
     make: "Halloway R-6 flatbed",
     owner: "Halloway & Sons Haulage",
-    status: "Active. Lien recorded 4 April 2001 to Kessler Municipal Credit Union.",
+    status: "Active. Life Line freight plate. Lien recorded 4 April 2001 to Kessler Municipal Credit Union.",
     file: null,
   },
   {
     vin: "5BX1120D5SE339021",
     plate: "MUN-0192",
-    make: "Vollen A3 sedan",
+    make: "TeleHelm road bike",
     owner: "City of Kessler, Fleet Services",
-    status: "Active. Transfer to auction authorised 30 July 2001.",
+    status: "Active. Bike class: speed only, no trunk or engine bay. Transfer to auction authorised 30 July 2001.",
     file: null,
   },
 ];
@@ -93,43 +92,52 @@ function wireRegistry() {
   });
 }
 
-// The WhoIs tool reads five invented names. It looks up nothing outside this site.
+// The WhoIs tool reads six names from the game world. It looks up nothing outside this site.
 const WHOIS = [
   {
-    name: "kesslerrecords.kc",
-    holder: "Kessler County Records Office",
+    name: "avoicebeyondtheveil.com",
+    holder: "Kessler County Office of Archives",
     taken: "12 Jan 1996",
     changed: "03 Nov 2001",
     status: "Active. Public record.",
     ns: "ns1.ksr-dns.kc / ns2.ksr-dns.kc",
+    note: "Simulated county Archive site. The in-page hook opens the Layr inside the game.",
+  },
+  {
+    name: "kesslerarchives.kc",
+    holder: "Kessler County Office of Archives",
+    taken: "12 Jan 1996",
+    changed: "28 Oct 2001",
+    status: "Active. Public index.",
+    ns: "ns1.ksr-dns.kc / ns2.ksr-dns.kc",
     note: "Holds the public index. The office answers name questions in writing only.",
   },
   {
-    name: "vantage-recovery.kc",
-    holder: "Vantage Recovery Group",
+    name: "stonehaven-works.kc",
+    holder: "Stonehaven Works Authority",
     taken: "07 Jun 1997",
-    changed: "03 Nov 1999",
-    status: "Closed. Holder dissolved.",
-    ns: "ns1.meridian.kc",
-    note: "The name froze on dissolution. The office keeps the record for lien checks.",
+    changed: "14 Aug 2001",
+    status: "Active. Works record.",
+    ns: "ns1.works.kc / ns2.works.kc",
+    note: "Runs the block grid, ring gates, freight yard and scrap works for the industrial city.",
   },
   {
-    name: "halloway-haulage.kc",
-    holder: "Halloway & Sons Haulage",
+    name: "newcontinuity.gov.kc",
+    holder: "New Continuity, Highridge",
     taken: "22 Mar 1996",
     changed: "04 Apr 2001",
-    status: "Active. Lien recorded.",
-    ns: "ns1.meridian.kc / ns3.meridian.kc",
-    note: "Lien held by Kessler Municipal Credit Union.",
+    status: "Active. Ministry record.",
+    ns: "ns1.ministry.kc / ns3.ministry.kc",
+    note: "Ministries, records, the Permit Office and the Eugenics division file under this name.",
   },
   {
-    name: "line04.kc",
-    holder: "Kessler Municipal Light",
+    name: "lambdacam.kc",
+    holder: "LambdaCam Network",
     taken: "18 Sep 1998",
     changed: "06 Aug 2001",
-    status: "Active. Status page only.",
-    ns: "ns1.kml.kc",
-    note: "Line 04 restored on 6 August 2001, after nine days.",
+    status: "Active. Agency camera network.",
+    ns: "ns1.watch.kc",
+    note: "Fixed cameras across the cities and some ruins. Posters advertise the network; graffiti calls it LambXXCam.",
   },
   {
     name: "curators.kc",
@@ -167,7 +175,7 @@ function wireWhois() {
       out.innerHTML =
         '<p class="empty">No public record for <span class="mono">' +
         escapeHtml(q) +
-        '</span>. The office holds five example names in this preview.</p>';
+        '</span>. The public index holds six names from the game world.</p>';
       return;
     }
 
@@ -176,7 +184,7 @@ function wireWhois() {
       '<span class="doc__crest" aria-hidden="true"></span>' +
       '<p class="doc__office">Name record &middot; ' +
       escapeHtml(r.name) +
-      "</p><p class=\"doc__sub\">Kessler County Records Office &middot; example set</p></div>" +
+      "</p><p class=\"doc__sub\">Kessler County Records Office &middot; public index</p></div>" +
       '<div class="doc__body"><dl class="meta-grid" style="margin-bottom:16px">' +
       "<dt>Holder</dt><dd>" + escapeHtml(r.holder) + "</dd>" +
       "<dt>Taken</dt><dd>" + r.taken + "</dd>" +
@@ -184,7 +192,7 @@ function wireWhois() {
       "<dt>Status</dt><dd>" + escapeHtml(r.status) + "</dd>" +
       "<dt>Nameservers</dt><dd class=\"mono\" style=\"font-size:12px\">" + r.ns + "</dd>" +
       "</dl><p>" + escapeHtml(r.note) + "</p></div>" +
-      '<div class="doc__foot"><span>Returned 1 of 5 &middot; preview copy</span><span>Query not sent</span></div></div>';
+      '<div class="doc__foot"><span>Returned 1 of 6 &middot; public index</span><span>Query not sent</span></div></div>';
   });
 }
 
@@ -201,7 +209,7 @@ function wireNoticeList() {
       out.textContent = "Enter an address in the form name@host.";
       return;
     }
-    out.textContent = "The list is not live. Nothing was sent, and no address was saved.";
+    out.textContent = "The Dispatch list is not live yet. Nothing was sent, and no address was saved.";
     input.value = "";
   });
 }
