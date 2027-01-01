@@ -294,6 +294,12 @@ and tools exist:
   Rebuild the PDF when a logic system is added, wired or changed, and keep it
   in step with `Phiber Wire Gameplay Inventory.md` and the system counts.
   Update the glossary download box and `Changes & Edits.txt` with the PDF.
+- Game synopsis PDF: `root/assets/docs/phiber-wire-game-synopsis.pdf` is the
+  six-page Phiber Wire: Agency vs Anarchy synopsis, built from
+  `Phiber Wire - Game Synopsis.md` at the project root. The front page links it
+  from the Open the record list with a Game synopsis (PDF) download link.
+  Rebuild the PDF and update the front page link when the synopsis markdown
+  changes. Keep the markdown, the PDF, the front page link and this note in step.
 - Site canon pass (31 December 2026): the three crater cities are Stonehaven
   (industrial), Highridge (governmental) and Central Spire (corporate head and
   old-world military remnants). Keep the old ids and file names unchanged:
